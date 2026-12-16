@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* NUZO palette, sampled from the mockup and the brand charter. */
+@theme {
+  --color-cream: #faf3ef;
+  --color-ivory: #fdf8f5;
+  --color-blush: #f6e9e4;
+  --color-shell: #f2e1db;
+  --color-petal: #edccc4;
+  --color-powder: #e2b6be;
+  --color-rose: #b37770;
+  --color-sand: #d5b39a;
+  --color-mauve: #9e605b;
+  --color-mauve-deep: #834b47;
+  --color-ink: #5a3236;
+  --color-ink-soft: #7d5a58;
+  --color-line: #e5d0ca;
+
+  --animate-sheet-right: sheet-right 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-sheet-left: sheet-left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-sheet-top: sheet-top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-fade-in: fade-in 0.6s ease both;
+
+  @keyframes sheet-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes sheet-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes sheet-top {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@theme inline {
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-serif: var(--font-garamond), "EB Garamond", Georgia, serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Freeze the page behind an open sheet (cart, menu, search). */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    font-kerning: normal;
+  }
+
+  ::selection {
+    background-color: var(--color-powder);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-mauve);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+/* Soft pink wall behind the hero, matching the edges of the hero photo. */
+@utility hero-wall {
+  background: radial-gradient(130% 110% at 75% 35%, #f0d2ca 0%, #ecc9c0 55%, #e2b9ae 100%);
+}
+
+/* Blends a photo into the background: bottom edge on mobile, left edge on desktop. */
+@utility fade-edge {
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+
+  @media (width >= 64rem) {
+    mask-image: linear-gradient(to right, transparent 0%, #000 24%);
+  }
+}

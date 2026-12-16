@@ -1,0 +1,57 @@
+import type { Metadata, Viewport } from "next";
+import { Cormorant_Garamond, EB_Garamond } from "next/font/google";
+import { CartDrawerProvider } from "@/components/cart/cart-drawer-provider";
+import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { Footer } from "@/components/layout/footer";
+import { Header } from "@/components/layout/header";
+import { SITE } from "@/lib/site";
+import "./globals.css";
+
+const display = Cormorant_Garamond({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
+  display: "swap",
+});
+
+const text = EB_Garamond({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-garamond",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: `${SITE.name} · Rangement beauté élégant`,
+    template: `%s · ${SITE.name}`,
+  },
+  description: SITE.description,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#faf3ef",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="fr" className={`${display.variable} ${text.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col bg-cream font-serif text-ink">
+        <a
+          href="#contenu"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[3px] focus:bg-ivory focus:px-4 focus:py-2"
+        >
+          Aller au contenu
+        </a>
+        <CartDrawerProvider>
+          <AnnouncementBar />
+          <Header />
+          <main id="contenu" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </CartDrawerProvider>
+      </body>
+    </html>
+  );
+}

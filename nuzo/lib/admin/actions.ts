@@ -1,0 +1,96 @@
+"use server";
+
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { getDb } from "../db/client";
+import { ORDER_STATUSES, supportRequests, type OrderStatus } from "../db/schema";
+import { canMove } from "../orders/transitions";
+import { adminFromSession } from "./session";
+
+export interface AdminFormState {
+  readonly error: string | null;
+  readonly done: boolean;
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const fail = (error: string): AdminFormState => ({ error, done: false });
+
+function field(formData: FormData, name: string, max: number): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function statusFrom(value: string): OrderStatus | null {
+  return ORDER_STATUSES.find((status) => status === value) ?? null;
+}
+
+/**
+ * Moves an order to its next status and records the event the customer sees as a
+ * notification, in one statement. The update only applies if the order is still in
+ * the status the form was shown with, so two tabs cannot overwrite each other.
+ */
+export async function updateOrderStatusAction(_previous: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const db = getDb();
+  if (!(await adminFromSession())) return fail("Accès refusé.");
+  if (!db) return fail("Base de données indisponible.");
+
+  const id = field(formData, "id", 36);
+  const from = statusFrom(field(formData, "from", 30));
+  const to = statusFrom(field(formData, "status", 30));
+  const note = field(formData, "note", 500) || null;
+  const carrier = field(formData, "carrier", 60) || null;
+  const tracking = field(formData, "tracking", 100) || null;
+  if (!UUID_PATTERN.test(id) || !from || !to) return fail("Formulaire invalide.");
+  if (!canMove(from, to)) return fail("Ce changement de statut n’est pas possible.");
+  if (to === "shipped" && !tracking) return fail("Indiquez le numéro de suivi pour une commande expédiée.");
+
+  const result = await db.execute(sql`
+    WITH moved AS (
+      UPDATE orders
+      SET status = ${to}::order_status,
+          carrier = COALESCE(${carrier}, carrier),
+          tracking_number = COALESCE(${tracking}, tracking_number),
+          updated_at = now()
+      WHERE id = ${id} AND status = ${from}::order_status
+      RETURNING id
+    )
+    INSERT INTO order_events (order_id, status, note)
+    SELECT id, ${to}::order_status, ${note} FROM moved
+    RETURNING id
+  `);
+  if (result.rows.length === 0) return fail("La commande a changé entre-temps : rechargez la page.");
+  revalidatePath("/admin", "layout");
+  return { error: null, done: true };
+}
+
+/** Answers a customer's message; they see it in their space and get a notification. */
+export async function replySupportAction(_previous: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const db = getDb();
+  if (!(await adminFromSession())) return fail("Accès refusé.");
+  if (!db) return fail("Base de données indisponible.");
+  const id = field(formData, "id", 36);
+  const reply = field(formData, "reply", 4000);
+  if (!UUID_PATTERN.test(id)) return fail("Formulaire invalide.");
+  if (reply.length < 2) return fail("Écrivez une réponse.");
+  const updated = await db
+    .update(supportRequests)
+    .set({ reply, repliedAt: new Date(), status: "answered" })
+    // Only open requests without an answer: a sent reply is never silently replaced.
+    .where(and(eq(supportRequests.id, id), isNull(supportRequests.reply), ne(supportRequests.status, "closed")))
+    .returning({ id: supportRequests.id });
+  if (updated.length === 0) return fail("Cette demande a déjà une réponse ou est close : rechargez la page.");
+  revalidatePath("/admin/demandes");
+  return { error: null, done: true };
+}
+
+export async function closeSupportAction(formData: FormData): Promise<void> {
+  const db = getDb();
+  if (!(await adminFromSession()) || !db) return;
+  const id = field(formData, "id", 36);
+  if (!UUID_PATTERN.test(id)) return;
+  await db
+    .update(supportRequests)
+    .set({ status: "closed" })
+    .where(and(eq(supportRequests.id, id), ne(supportRequests.status, "closed")));
+  revalidatePath("/admin/demandes");
+}

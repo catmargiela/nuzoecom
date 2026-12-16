@@ -1,0 +1,180 @@
+import { sql } from "drizzle-orm";
+import { boolean, check, index, integer, pgEnum, pgTable, primaryKey, serial, text, timestamp, uuid } from "drizzle-orm/pg-core";
+
+/**
+ * Life of an order, in the order the shop moves it forward.
+ * "paid" is set by the Stripe webhook; every later step is set from the back office.
+ */
+export const ORDER_STATUSES = [
+  "paid",
+  "processing",
+  "shipped",
+  "delivered",
+  "return_requested",
+  "returned",
+  "refunded",
+  "cancelled",
+] as const;
+
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const orderStatus = pgEnum("order_status", ORDER_STATUSES);
+
+const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").primaryKey(),
+    /** Short number shown to the customer ("Commande n° 1024"). */
+    number: serial("number").notNull().unique(),
+    stripeSessionId: text("stripe_session_id").notNull().unique(),
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    /**
+     * Google account (lowercased) that was signed in at checkout. Null for guest orders:
+     * the payment e-mail is typed freely, so it never grants access to an order.
+     */
+    accountEmail: text("account_email"),
+    email: text("email").notNull(),
+    customerName: text("customer_name").notNull(),
+    phone: text("phone"),
+    shippingLine1: text("shipping_line1").notNull(),
+    shippingLine2: text("shipping_line2"),
+    shippingPostalCode: text("shipping_postal_code").notNull(),
+    shippingCity: text("shipping_city").notNull(),
+    shippingCountry: text("shipping_country").notNull(),
+    subtotalCents: integer("subtotal_cents").notNull(),
+    shippingCents: integer("shipping_cents").notNull(),
+    totalCents: integer("total_cents").notNull(),
+    currency: text("currency").notNull(),
+    status: orderStatus("status").notNull().default("paid"),
+    carrier: text("carrier"),
+    trackingNumber: text("tracking_number"),
+    createdAt: createdAt(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    index("orders_account_email_idx").on(table.accountEmail, table.createdAt),
+    check("orders_amounts_check", sql`${table.subtotalCents} >= 0 AND ${table.shippingCents} >= 0 AND ${table.totalCents} >= 0`),
+  ],
+);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    productSlug: text("product_slug").notNull(),
+    colorId: text("color_id").notNull(),
+    /** Name as paid, kept even if the catalog changes later. */
+    name: text("name").notNull(),
+    unitCents: integer("unit_cents").notNull(),
+    quantity: integer("quantity").notNull(),
+  },
+  (table) => [
+    index("order_items_order_id_idx").on(table.orderId),
+    check("order_items_quantity_check", sql`${table.quantity} > 0`),
+    check("order_items_unit_check", sql`${table.unitCents} >= 0`),
+  ],
+);
+
+/** Status history of an order; also feeds the customer's notifications. */
+export const orderEvents = pgTable(
+  "order_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    status: orderStatus("status").notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (table) => [index("order_events_order_id_idx").on(table.orderId, table.createdAt)],
+);
+
+/**
+ * Paid sessions the webhook could not turn into an order (missing data, amounts that
+ * do not add up). Kept so no payment is lost; the back office lists them for review.
+ */
+export const failedCheckouts = pgTable("failed_checkouts", {
+  stripeSessionId: text("stripe_session_id").primaryKey(),
+  /** Short code without personal data, e.g. "missing_address". */
+  reason: text("reason").notNull(),
+  createdAt: createdAt(),
+});
+
+/** One row per signed-in customer, keyed by their Google e-mail (lowercased). */
+export const customers = pgTable("customers", {
+  email: text("email").primaryKey(),
+  /** Notifications created after this moment are shown as unread. */
+  notificationsSeenAt: timestamp("notifications_seen_at", { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+/** Saved delivery addresses; at most one is the default. */
+export const addresses = pgTable(
+  "addresses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountEmail: text("account_email").notNull(),
+    firstName: text("first_name").notNull(),
+    lastName: text("last_name").notNull(),
+    phone: text("phone").notNull(),
+    line1: text("line1").notNull(),
+    line2: text("line2"),
+    postalCode: text("postal_code").notNull(),
+    city: text("city").notNull(),
+    country: text("country").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (table) => [index("addresses_account_email_idx").on(table.accountEmail)],
+);
+
+export const SUPPORT_STATUSES = ["open", "answered", "closed"] as const;
+export type SupportStatus = (typeof SUPPORT_STATUSES)[number];
+export const supportStatus = pgEnum("support_status", SUPPORT_STATUSES);
+
+/** Messages sent from "Nous contacter"; the shop answers from the back office. */
+export const supportRequests = pgTable(
+  "support_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    accountEmail: text("account_email").notNull(),
+    orderNumber: integer("order_number"),
+    subject: text("subject").notNull(),
+    message: text("message").notNull(),
+    status: supportStatus("status").notNull().default("open"),
+    reply: text("reply"),
+    repliedAt: timestamp("replied_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [index("support_requests_account_email_idx").on(table.accountEmail, table.createdAt)],
+);
+
+/**
+ * Fixed-window counters (one row per key, e.g. "checkout:<email>"), to cap how often
+ * an account can do costly things. One row per key keeps the table small.
+ */
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+  count: integer("count").notNull().default(1),
+});
+
+/** Favourites of signed-in customers, mirrored from their browser so the shop can see them. */
+export const wishlistItems = pgTable(
+  "wishlist_items",
+  {
+    accountEmail: text("account_email").notNull(),
+    productSlug: text("product_slug").notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.accountEmail, table.productSlug] })],
+);
