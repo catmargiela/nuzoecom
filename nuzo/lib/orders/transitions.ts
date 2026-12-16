@@ -10,6 +10,7 @@ export const NEXT_STATUSES: Readonly<Record<OrderStatus, readonly OrderStatus[]>
   processing: ["shipped", "cancelled"],
   shipped: ["delivered", "return_requested"],
   delivered: ["return_requested"],
+  // Back to "delivered" = return refused; the 14-day window still counts from the first delivery.
   return_requested: ["returned", "delivered"],
   returned: ["refunded"],
   refunded: [],

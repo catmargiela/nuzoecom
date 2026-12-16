@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { orderEvents, orderItems, orders, type OrderStatus } from "../db/schema";
+import { RETURN_WINDOW_DAYS } from "./returns";
 import type { OrderFilter } from "./status";
 
 /*
@@ -65,4 +66,18 @@ export async function getOrderDetail(db: Database, accountEmail: string, id: str
     db.select().from(orderEvents).where(eq(orderEvents.orderId, id)).orderBy(asc(orderEvents.createdAt)),
   ]);
   return { ...order, items, events };
+}
+
+/**
+ * Last day the customer can ask to return this order, or null when the order is not
+ * delivered or the window has closed. The database clock decides, as in the action.
+ */
+export async function getOpenReturnDeadline(db: Database, orderId: string): Promise<Date | null> {
+  // From the first delivery, as in requestReturnAction: a refused return does not reopen it.
+  const [row] = await db
+    .select({ deadline: sql<string>`min(${orderEvents.createdAt}) + make_interval(days => ${RETURN_WINDOW_DAYS})` })
+    .from(orderEvents)
+    .where(and(eq(orderEvents.orderId, orderId), eq(orderEvents.status, "delivered")))
+    .having(sql`min(${orderEvents.createdAt}) > now() - make_interval(days => ${RETURN_WINDOW_DAYS})`);
+  return row ? new Date(row.deadline) : null;
 }

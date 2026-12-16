@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
 import { StatusBadge } from "@/components/account/status-badge";
+import { AdminNoteForm } from "@/components/admin/admin-note-form";
 import { StatusForm } from "@/components/admin/status-form";
 import { getAdminOrder, type AdminOrder } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/admin/session";
@@ -77,6 +78,12 @@ async function AdminOrderContent({ params }: Pick<PageProps<"/admin/commandes/[i
             </div>
             <p className="mt-3 text-sm text-ink-soft">Pour un remboursement, faites-le d’abord dans le tableau de bord Stripe, puis passez la commande en « Remboursée ».</p>
           </section>
+          <section aria-labelledby="note">
+            <h2 id="note" className="font-display text-2xl">Note interne</h2>
+            <div className="mt-3">
+              <AdminNoteForm orderId={order.id} note={order.adminNote} />
+            </div>
+          </section>
           <section aria-labelledby="events">
             <h2 id="events" className="font-display text-2xl">Historique</h2>
             <ol className="mt-2 space-y-1 border-l border-line pl-4">
@@ -97,7 +104,7 @@ async function AdminOrderContent({ params }: Pick<PageProps<"/admin/commandes/[i
 export default function AdminOrderPage({ params }: PageProps<"/admin/commandes/[id]">) {
   return (
     <>
-      <Link href={routes.admin} className="text-ink-soft hover:text-mauve-deep">← Commandes</Link>
+      <Link href={routes.adminOrders} className="text-ink-soft hover:text-mauve-deep">← Commandes</Link>
       <div className="mt-6">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-[4px] bg-shell/60" />}>
           <AdminOrderContent params={params} />

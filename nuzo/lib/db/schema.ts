@@ -50,6 +50,8 @@ export const orders = pgTable(
     status: orderStatus("status").notNull().default("paid"),
     carrier: text("carrier"),
     trackingNumber: text("tracking_number"),
+    /** Back-office only, never shown to the customer. */
+    adminNote: text("admin_note"),
     createdAt: createdAt(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()

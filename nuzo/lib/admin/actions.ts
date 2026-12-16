@@ -3,7 +3,7 @@
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "../db/client";
-import { ORDER_STATUSES, supportRequests, type OrderStatus } from "../db/schema";
+import { ORDER_STATUSES, orders, supportRequests, type OrderStatus } from "../db/schema";
 import { canMove } from "../orders/transitions";
 import { adminFromSession } from "./session";
 
@@ -93,4 +93,18 @@ export async function closeSupportAction(formData: FormData): Promise<void> {
     .set({ status: "closed" })
     .where(and(eq(supportRequests.id, id), ne(supportRequests.status, "closed")));
   revalidatePath("/admin/demandes");
+}
+
+/** Saves the shop's private note on an order (never shown to the customer). */
+export async function saveAdminNoteAction(_previous: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const db = getDb();
+  if (!(await adminFromSession())) return fail("Accès refusé.");
+  if (!db) return fail("Base de données indisponible.");
+  const id = field(formData, "id", 36);
+  const note = field(formData, "note", 2000) || null;
+  if (!UUID_PATTERN.test(id)) return fail("Formulaire invalide.");
+  const updated = await db.update(orders).set({ adminNote: note }).where(eq(orders.id, id)).returning({ id: orders.id });
+  if (updated.length === 0) return fail("Cette commande n’existe plus.");
+  revalidatePath(`/admin/commandes/${id}`);
+  return { error: null, done: true };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ReturnRequestForm } from "@/components/account/return-request-form";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
 import { StatusBadge } from "@/components/account/status-badge";
 import { requireAccount } from "@/lib/account/session";
@@ -9,7 +10,7 @@ import { SHIPPING_COUNTRIES } from "@/lib/checkout/address";
 import { COLORS } from "@/lib/catalog/colors";
 import { getDb } from "@/lib/db/client";
 import { formatDate, formatPrice } from "@/lib/format";
-import { getOrderDetail, type OrderDetail } from "@/lib/orders/queries";
+import { getOpenReturnDeadline, getOrderDetail, type OrderDetail } from "@/lib/orders/queries";
 import { STATUS_LABELS } from "@/lib/orders/status";
 import { routes } from "@/lib/routes";
 
@@ -95,6 +96,7 @@ async function OrderContent({ params }: Pick<PageProps<"/compte/commandes/[id]">
   if (!db) return <DatabaseUnavailable />;
   const order = await getOrderDetail(db, account.email, id);
   if (!order) notFound();
+  const returnDeadline = order.status === "delivered" ? await getOpenReturnDeadline(db, order.id) : null;
 
   return (
     <article className="space-y-10">
@@ -105,6 +107,7 @@ async function OrderContent({ params }: Pick<PageProps<"/compte/commandes/[id]">
         </div>
         <StatusBadge status={order.status} />
       </header>
+      {returnDeadline ? <ReturnRequestForm orderId={order.id} deadline={formatDate(returnDeadline)} /> : null}
       <Items order={order} />
       <div className="grid gap-10 sm:grid-cols-2">
         <Delivery order={order} />

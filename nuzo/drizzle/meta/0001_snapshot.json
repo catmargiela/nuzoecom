@@ -1,5 +1,5 @@
 {
-  "id": "0d47baaf-65da-4b8b-929d-c594ad613c16",
+  "id": "e9f3dbf8-8ebd-4d23-939f-c2b75a93df64",
   "prevId": "4f0067d1-a11a-4451-a33e-88854b175f0f",
   "version": "7",
   "dialect": "postgresql",
@@ -471,6 +471,12 @@
         },
         "tracking_number": {
           "name": "tracking_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "admin_note": {
+          "name": "admin_note",
           "type": "text",
           "primaryKey": false,
           "notNull": false

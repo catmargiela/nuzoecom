@@ -10,3 +10,5 @@ CREATE TABLE "wishlist_items" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "wishlist_items_account_email_product_slug_pk" PRIMARY KEY("account_email","product_slug")
 );
+--> statement-breakpoint
+ALTER TABLE "orders" ADD COLUMN "admin_note" text;

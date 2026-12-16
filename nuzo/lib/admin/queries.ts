@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../db/client";
-import { failedCheckouts, orderEvents, orderItems, orders, supportRequests, type SupportStatus } from "../db/schema";
+import { failedCheckouts, ORDER_STATUSES, orderEvents, orderItems, orders, supportRequests, type SupportStatus } from "../db/schema";
 import type { OrderFilter } from "../orders/status";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,4 +62,31 @@ export function listAllSupportRequests(db: Database, status: SupportStatus | nul
     .where(status ? eq(supportRequests.status, status) : undefined)
     .orderBy(desc(supportRequests.createdAt))
     .limit(200);
+}
+
+/** Orders in the return flow, with the customer's reason (from the return request event). */
+export async function listReturns(db: Database) {
+  const result = await db.execute(sql`
+    SELECT o.id, o.number, o.status, o.customer_name, o.email, o.total_cents,
+           e.note AS reason, e.created_at AS requested_at
+    FROM orders o
+    LEFT JOIN LATERAL (
+      SELECT note, created_at FROM order_events
+      WHERE order_id = o.id AND status = 'return_requested'
+      ORDER BY created_at DESC LIMIT 1
+    ) e ON true
+    WHERE o.status IN ('return_requested', 'returned')
+    ORDER BY e.created_at ASC NULLS LAST
+    LIMIT 200
+  `);
+  return result.rows.map((row) => ({
+    id: String(row.id),
+    number: Number(row.number),
+    status: ORDER_STATUSES.find((status) => status === row.status) ?? "return_requested",
+    customerName: String(row.customer_name),
+    email: String(row.email),
+    totalCents: Number(row.total_cents) || 0,
+    reason: typeof row.reason === "string" ? row.reason : null,
+    requestedAt: row.requested_at ? new Date(String(row.requested_at)) : null,
+  }));
 }
