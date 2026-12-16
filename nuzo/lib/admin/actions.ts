@@ -1,10 +1,13 @@
 "use server";
 
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "../db/client";
-import { ORDER_STATUSES, orders, supportRequests, type OrderStatus } from "../db/schema";
+import { getProduct } from "../catalog/queries";
+import { CATALOG_TAG } from "../catalog/settings";
+import { ORDER_STATUSES, orders, productSettings, supportRequests, type OrderStatus } from "../db/schema";
 import { canMove } from "../orders/transitions";
+import { parseProductForm } from "./product-form";
 import { adminFromSession } from "./session";
 
 export interface AdminFormState {
@@ -107,4 +110,31 @@ export async function saveAdminNoteAction(_previous: AdminFormState, formData: F
   if (updated.length === 0) return fail("Cette commande n’existe plus.");
   revalidatePath(`/admin/commandes/${id}`);
   return { error: null, done: true };
+}
+
+/** Saves the back-office changes of one catalog product; the shop shows them at once. */
+export async function saveProductAction(_previous: AdminFormState, formData: FormData): Promise<AdminFormState> {
+  const db = getDb();
+  if (!(await adminFromSession())) return fail("Accès refusé.");
+  if (!db) return fail("Base de données indisponible.");
+  const product = getProduct(field(formData, "slug", 80));
+  if (!product) return fail("Produit introuvable.");
+  const parsed = parseProductForm(formData, product);
+  if (!parsed.ok) return fail(parsed.error);
+  await db
+    .insert(productSettings)
+    .values({ slug: product.slug, ...parsed.values })
+    .onConflictDoUpdate({ target: productSettings.slug, set: { ...parsed.values } });
+  updateTag(CATALOG_TAG);
+  return { error: null, done: true };
+}
+
+/** Drops every back-office change of a product: the defaults from the code apply again. */
+export async function resetProductAction(formData: FormData): Promise<void> {
+  const db = getDb();
+  if (!(await adminFromSession()) || !db) return;
+  const product = getProduct(field(formData, "slug", 80));
+  if (!product) return;
+  await db.delete(productSettings).where(eq(productSettings.slug, product.slug));
+  updateTag(CATALOG_TAG);
 }

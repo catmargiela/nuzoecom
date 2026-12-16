@@ -6,7 +6,8 @@ import Stripe from "stripe";
 import { sessionEmail } from "../auth/session-email";
 import { getDb } from "../db/client";
 import { claimRateLimit } from "../rate-limit";
-import { parseCartLines, summarizeCart, type CartSummary } from "../cart/cart-lines";
+import { priceCartFresh } from "./live-cart";
+import type { CartSummary } from "../cart/cart-lines";
 import { getStripeSetup } from "../stripe/server";
 import { parseShippingAddress, type AddressErrors, type ShippingAddress } from "./address";
 import { buildSessionParams } from "./session-params";
@@ -87,8 +88,13 @@ export async function startCheckout(rawLines: unknown, rawAddress: unknown): Pro
   if (!accountEmail) return { error: MESSAGES.signedOut };
   if (!Array.isArray(rawLines) || rawLines.length > MAX_RAW_LINES) return { error: MESSAGES.empty };
 
-  const cart = summarizeCart(parseCartLines(rawLines));
-  if (cart.items.length === 0) return { error: MESSAGES.empty };
+  const db = getDb();
+  const priced = await priceCartFresh(db, rawLines);
+  if (!priced.ok) {
+    if (priced.reason === "stock") return { error: `${priced.name ?? "Un article"} n’est plus disponible en quantité suffisante. Ajustez votre panier.` };
+    return { error: priced.reason === "empty" ? MESSAGES.empty : MESSAGES.unavailable };
+  }
+  const { cart } = priced;
 
   // The receipt goes to the signed-in account, whatever the request says: the shop's
   // receipts must not become a way to write to strangers.
@@ -99,7 +105,6 @@ export async function startCheckout(rawLines: unknown, rawAddress: unknown): Pro
 
   // Each attempt creates objects at Stripe: cap them per account. Without a database
   // (local setups) there is nothing to count against, and orders cannot be recorded either.
-  const db = getDb();
   if (db && !(await claimRateLimit(db, `checkout:${accountEmail}`, MAX_CHECKOUTS_PER_HOUR))) {
     return { error: MESSAGES.tooMany };
   }

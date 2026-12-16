@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { formatPrice, pluralize } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { searchProducts } from "@/lib/search";
+import { useLiveProducts } from "../catalog/catalog-provider";
 import { IconButton } from "../ui/icon-button";
 import { CloseIcon, SearchIcon } from "../ui/icons";
 import { Sheet } from "../ui/sheet";
@@ -13,7 +14,8 @@ import { Sheet } from "../ui/sheet";
 export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const results = useMemo(() => searchProducts(query), [query]);
+  const products = useLiveProducts();
+  const results = useMemo(() => searchProducts(products, query), [products, query]);
   const close = (): void => setOpen(false);
 
   return (

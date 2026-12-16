@@ -19,6 +19,7 @@ const LINKS: readonly AdminLink[] = [
   { label: "Tableau de bord", href: routes.admin },
   { label: "Commandes", href: routes.adminOrders, badge: "toPrepare" },
   { label: "Retours", href: routes.adminReturns, badge: "returns" },
+  { label: "Produits", href: routes.adminProducts },
   { label: "Clients", href: routes.adminCustomers },
   { label: "Demandes clients", href: routes.adminSupport, badge: "openRequests" },
   { label: "Paiements à vérifier", href: routes.adminFailedCheckouts, badge: "failedPayments" },

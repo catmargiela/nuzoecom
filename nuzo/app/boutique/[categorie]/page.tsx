@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogSkeleton, CatalogView } from "@/components/catalog/catalog-view";
 import { CATEGORIES } from "@/lib/catalog/categories";
-import { getCategory, getProductsByCategory } from "@/lib/catalog/queries";
+import { getLiveProductsByCategory } from "@/lib/catalog/live";
+import { getCategory } from "@/lib/catalog/queries";
 import { routes } from "@/lib/routes";
 
 type Props = PageProps<"/boutique/[categorie]">;
@@ -26,7 +27,7 @@ async function CategoryContent({ params }: Pick<Props, "params">) {
       eyebrow="La boutique"
       title={category.name}
       description={category.description}
-      products={getProductsByCategory(category.slug)}
+      products={await getLiveProductsByCategory(category.slug)}
       activeHref={routes.category(category.slug)}
     />
   );

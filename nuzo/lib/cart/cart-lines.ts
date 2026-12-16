@@ -1,5 +1,6 @@
 import { isColorId } from "../catalog/colors";
 import { getProduct } from "../catalog/queries";
+import type { ProductLookup } from "../catalog/availability";
 import type { ColorId, Product } from "../catalog/types";
 
 export interface CartLine {
@@ -66,9 +67,13 @@ export function removeLine(
   return lines.filter((line) => !isSameLine(line, slug, colorId));
 }
 
-export function summarizeCart(lines: readonly CartLine[]): CartSummary {
+/**
+ * Resolves lines against a catalog: the live one in the browser (CatalogProvider) and,
+ * at checkout, settings read fresh from the database. Unknown or hidden products drop out.
+ */
+export function summarizeCart(lines: readonly CartLine[], lookup: ProductLookup): CartSummary {
   const items = lines.flatMap((line): CartItem[] => {
-    const product = getProduct(line.slug);
+    const product = lookup(line.slug);
     if (!product) return [];
     return [{ ...line, product, lineTotalCents: product.priceCents * line.quantity }];
   });

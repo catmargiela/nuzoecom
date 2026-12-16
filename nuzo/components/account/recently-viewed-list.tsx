@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { getProduct } from "@/lib/catalog/queries";
+import { useProductLookup } from "../catalog/catalog-provider";
 import { clearHistory, useRecentlyViewed } from "@/lib/history/recently-viewed-store";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { routes } from "@/lib/routes";
@@ -11,7 +11,8 @@ import { AccountNotice } from "./account-notice";
 
 export function RecentlyViewedList() {
   const slugs = useRecentlyViewed();
-  const products = useMemo(() => slugs.flatMap((slug) => getProduct(slug) ?? []), [slugs]);
+  const lookup = useProductLookup();
+  const products = useMemo(() => slugs.flatMap((slug) => lookup(slug) ?? []), [slugs, lookup]);
 
   const hydrated = useHydrated();
   // Saved in this browser only: wait for it rather than flash an empty list.

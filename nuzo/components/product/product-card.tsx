@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/catalog/types";
-import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { ColorDots } from "./color-dots";
+import { PriceTag, StockNote } from "./price-tag";
 import { WishlistButton } from "./wishlist-button";
 
 interface ProductCardProps {
@@ -28,7 +28,8 @@ export function ProductCard({ product }: ProductCardProps) {
           <span className="font-display text-[1.3rem] leading-tight font-medium sm:text-[1.4rem]">
             {product.name}
           </span>
-          <span className="text-[1.05rem] tabular-nums">{formatPrice(product.priceCents)}</span>
+          <PriceTag product={product} className="text-[1.05rem]" />
+          <StockNote stock={product.stock} />
           <span className="mt-2.5">
             <ColorDots colors={product.colors} />
           </span>

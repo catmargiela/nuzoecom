@@ -180,3 +180,35 @@ export const wishlistItems = pgTable(
   },
   (table) => [primaryKey({ columns: [table.accountEmail, table.productSlug] })],
 );
+
+/**
+ * Back-office changes to a catalog product (lib/catalog/products.ts holds the defaults
+ * and the photos). A null column means "use the default from the code".
+ */
+export const productSettings = pgTable(
+  "product_settings",
+  {
+    slug: text("slug").primaryKey(),
+    name: text("name"),
+    tagline: text("tagline"),
+    description: text("description"),
+    highlights: text("highlights").array(),
+    priceCents: integer("price_cents"),
+    /** Former price shown struck through (promotion). Must be above the price. */
+    compareAtCents: integer("compare_at_cents"),
+    /** Units left; null means stock is not tracked. */
+    stock: integer("stock"),
+    hidden: boolean("hidden").notNull().default(false),
+    isNew: boolean("is_new"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [
+    check(
+      "product_settings_values_check",
+      sql`(${table.priceCents} IS NULL OR ${table.priceCents} > 0) AND (${table.compareAtCents} IS NULL OR ${table.compareAtCents} > 0) AND (${table.stock} IS NULL OR ${table.stock} >= 0)`,
+    ),
+  ],
+);

@@ -59,6 +59,8 @@ function shippingOption(): Stripe.Checkout.SessionCreateParams.ShippingOption {
  * every amount comes from the server-side product data, never from the browser.
  * The customer carries the address checked on the review page, which Stripe prefills.
  */
+const SESSION_LIFETIME_SECONDS = 35 * 60;
+
 export function buildSessionParams(
   cart: CartSummary,
   siteUrl: URL,
@@ -86,5 +88,8 @@ export function buildSessionParams(
     branding_settings: BRANDING,
     success_url: successUrl,
     cancel_url: new URL(routes.orderCancelled, siteUrl).href,
+    // Short-lived (Stripe's minimum is 30 min): an open payment page keeps the price and
+    // stock checked when it was created, so it must not linger for the default 24 h.
+    expires_at: Math.floor(Date.now() / 1000) + SESSION_LIFETIME_SECONDS,
   };
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { getProduct } from "@/lib/catalog/queries";
+import { useProductLookup } from "../catalog/catalog-provider";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { routes } from "@/lib/routes";
 import { useWishlist } from "@/lib/wishlist/wishlist-store";
@@ -11,9 +11,10 @@ import { HeartIcon } from "../ui/icons";
 
 export function FavoritesList() {
   const slugs = useWishlist();
+  const lookup = useProductLookup();
   const products = useMemo(
-    () => slugs.flatMap((slug) => getProduct(slug) ?? []),
-    [slugs],
+    () => slugs.flatMap((slug) => lookup(slug) ?? []),
+    [slugs, lookup],
   );
 
   const hydrated = useHydrated();

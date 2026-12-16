@@ -1,11 +1,12 @@
 import { galleriesByColor } from "@/lib/catalog/gallery";
-import { getCategory, getRelatedProducts } from "@/lib/catalog/queries";
+import { getLiveRelatedProducts } from "@/lib/catalog/live";
+import { getCategory } from "@/lib/catalog/queries";
 import type { Product } from "@/lib/catalog/types";
-import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { Breadcrumb } from "../ui/breadcrumb";
 import { BoxIcon, ShieldIcon, TruckIcon } from "../ui/icons";
 import { SectionTitle } from "../ui/section-title";
+import { PriceTag, StockNote } from "./price-tag";
 import { RecentlyViewedTracker } from "./recently-viewed-tracker";
 import { ColorSelectionProvider } from "./color-selection";
 import { ProductGallery } from "./product-gallery";
@@ -18,7 +19,7 @@ const PROMISES = [
   { icon: ShieldIcon, text: "Paiement 100 % sécurisé" },
 ] as const;
 
-export function ProductDetails({ product }: { product: Product }) {
+export async function ProductDetails({ product }: { product: Product }) {
   const category = getCategory(product.category);
 
   return (
@@ -41,13 +42,17 @@ export function ProductDetails({ product }: { product: Product }) {
               <h1 className="mt-3 font-display text-[2.8rem] leading-[1.05] font-medium sm:text-6xl">
                 {product.name}
               </h1>
-              <p className="mt-3 text-2xl tabular-nums">{formatPrice(product.priceCents)}</p>
+              <p className="mt-3 flex flex-wrap items-baseline gap-4 text-2xl">
+                <PriceTag product={product} />
+                <StockNote stock={product.stock} />
+              </p>
               <p className="mt-5 max-w-lg text-lg text-ink-soft italic">{product.tagline}</p>
               <ProductPurchase
                 slug={product.slug}
                 name={product.name}
                 priceCents={product.priceCents}
                 colors={product.colors}
+                soldOut={product.stock === 0}
               />
               <ul className="mt-8 space-y-3 border-t border-line pt-6 text-[0.98rem]">
                 {PROMISES.map(({ icon: Icon, text }) => (
@@ -77,7 +82,7 @@ export function ProductDetails({ product }: { product: Product }) {
       </div>
       <section aria-labelledby="related" className="mx-auto max-w-7xl px-5 pb-20 lg:px-10">
         <SectionTitle id="related">Vous aimerez aussi</SectionTitle>
-        <ProductGrid products={getRelatedProducts(product)} className="mt-10" />
+        <ProductGrid products={await getLiveRelatedProducts(product)} className="mt-10" />
       </section>
     </>
   );

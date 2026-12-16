@@ -2,7 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import type { Database } from "../db/client";
-import { failedCheckouts, orderEvents, orderItems, orders } from "../db/schema";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
+import { failedCheckouts, orderEvents, orderItems, orders, productSettings } from "../db/schema";
 import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY } from "../checkout/source";
 
 export type RecordResult = "recorded" | "duplicate" | "ignored" | "needs_review";
@@ -116,11 +117,23 @@ export async function recordPaidSession(
     return "needs_review";
   }
 
+  // Units sold per product (all colours), taken off tracked stock in the same batch:
+  // a duplicate webhook fails on the unique session id and decrements nothing.
+  const sold = new Map<string, number>();
+  for (const item of built.items) sold.set(item.productSlug, (sold.get(item.productSlug) ?? 0) + item.quantity);
+  const stockUpdates = [...sold].map(([slug, quantity]) =>
+    db
+      .update(productSettings)
+      .set({ stock: sql`greatest(${productSettings.stock} - ${quantity}, 0)` })
+      .where(and(eq(productSettings.slug, slug), isNotNull(productSettings.stock))),
+  );
+
   try {
     await db.batch([
       db.insert(orders).values(built.order),
       db.insert(orderItems).values([...built.items]),
       db.insert(orderEvents).values({ orderId: built.order.id, status: "paid" }),
+      ...stockUpdates,
     ]);
     return "recorded";
   } catch (error: unknown) {

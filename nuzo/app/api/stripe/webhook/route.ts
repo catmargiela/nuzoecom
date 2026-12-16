@@ -1,5 +1,7 @@
 import Stripe from "stripe";
 import { getDb } from "@/lib/db/client";
+import { revalidateTag } from "next/cache";
+import { CATALOG_TAG } from "@/lib/catalog/settings";
 import { recordPaidSession } from "@/lib/orders/record";
 import { getStripeSetup } from "@/lib/stripe/server";
 
@@ -52,6 +54,8 @@ export async function POST(request: Request): Promise<Response> {
     const lines = await sessions.listLineItems(session.id, { limit: 100, expand: ["data.price.product"] });
     if (lines.has_more) throw new Error("More line items than one page");
     const result = await recordPaidSession(db, session, lines.data);
+    // Stock may have changed: the shop pages pick it up on their next visit.
+    if (result === "recorded") revalidateTag(CATALOG_TAG, "max");
     console.info(`[stripe-webhook] ${event.type} ${session.id}: ${result}`);
     return new Response(result, { status: 200 });
   } catch (error: unknown) {

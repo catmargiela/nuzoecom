@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/catalog/catalog-view";
-import { ALL_PRODUCTS } from "@/lib/catalog/queries";
+import { getLiveProducts } from "@/lib/catalog/live";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   description: "Rangements, miroirs et accessoires beauté NUZO : l’ordre, en toute élégance.",
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
   return (
     <CatalogView
       eyebrow="La boutique"
       title="Tous nos rangements"
       description="Des pièces élégantes et fonctionnelles pour que chaque chose trouve sa belle place."
-      products={ALL_PRODUCTS}
+      products={await getLiveProducts()}
       activeHref={routes.shop}
     />
   );

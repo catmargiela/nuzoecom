@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductDetails } from "@/components/product/product-details";
-import { ALL_PRODUCTS, getProduct } from "@/lib/catalog/queries";
+import { getLiveProduct } from "@/lib/catalog/live";
+import { ALL_PRODUCTS } from "@/lib/catalog/queries";
 
 type Props = PageProps<"/produits/[slug]">;
 
@@ -11,12 +12,13 @@ export async function generateStaticParams(): Promise<{ slug: string }[]> {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = getProduct((await params).slug);
+  const product = await getLiveProduct((await params).slug);
   return product ? { title: product.name, description: product.tagline } : {};
 }
 
 async function ProductContent({ params }: Pick<Props, "params">) {
-  const product = getProduct((await params).slug);
+  // Hidden from the back office: the page answers "not found".
+  const product = await getLiveProduct((await params).slug);
   if (!product) notFound();
   return <ProductDetails product={product} />;
 }

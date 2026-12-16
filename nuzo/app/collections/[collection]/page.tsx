@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogSkeleton, CatalogView } from "@/components/catalog/catalog-view";
 import { COLLECTIONS } from "@/lib/catalog/categories";
-import { getCollection, getProductsByCollection } from "@/lib/catalog/queries";
+import { getLiveProductsByCollection } from "@/lib/catalog/live";
+import { getCollection } from "@/lib/catalog/queries";
 import { routes } from "@/lib/routes";
 
 type Props = PageProps<"/collections/[collection]">;
@@ -26,7 +27,7 @@ async function CollectionContent({ params }: Pick<Props, "params">) {
       eyebrow="Collection"
       title={collection.name}
       description={collection.description}
-      products={getProductsByCollection(collection.slug)}
+      products={await getLiveProductsByCollection(collection.slug)}
       activeHref={routes.collection(collection.slug)}
     />
   );

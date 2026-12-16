@@ -47,4 +47,10 @@ export type Product = {
   readonly description: string;
   readonly highlights: readonly string[];
   readonly colors: readonly [ColorId, ...ColorId[]];
+  /** Former price, struck through (set from the back office). */
+  readonly compareAtCents?: number;
+  /** Units left; undefined when stock is not tracked (set from the back office). */
+  readonly stock?: number;
+  /** Hidden from the shop (set from the back office). */
+  readonly hidden?: boolean;
 };

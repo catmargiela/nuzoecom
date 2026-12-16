@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, EB_Garamond } from "next/font/google";
 import { CartDrawerProvider } from "@/components/cart/cart-drawer-provider";
+import { LiveCatalog } from "@/components/catalog/live-catalog";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -43,14 +44,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Aller au contenu
         </a>
-        <CartDrawerProvider>
-          <AnnouncementBar />
-          <Header />
-          <main id="contenu" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-        </CartDrawerProvider>
+        <LiveCatalog>
+          <CartDrawerProvider>
+            <AnnouncementBar />
+            <Header />
+            <main id="contenu" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </CartDrawerProvider>
+        </LiveCatalog>
       </body>
     </html>
   );

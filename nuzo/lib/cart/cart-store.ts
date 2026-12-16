@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
+import { useProductLookup } from "@/components/catalog/catalog-provider";
 import type { ColorId } from "../catalog/types";
 import { createPersistentStore } from "../store/persistent-store";
 import {
@@ -42,5 +43,6 @@ export function useCart(): CartSummary {
     cartStore.getSnapshot,
     cartStore.getServerSnapshot,
   );
-  return useMemo(() => summarizeCart(lines), [lines]);
+  const lookup = useProductLookup();
+  return useMemo(() => summarizeCart(lines, lookup), [lines, lookup]);
 }

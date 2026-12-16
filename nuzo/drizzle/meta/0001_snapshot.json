@@ -1,5 +1,5 @@
 {
-  "id": "e9f3dbf8-8ebd-4d23-939f-c2b75a93df64",
+  "id": "dbccc637-29b1-4f0c-b0dc-2a3f144d7277",
   "prevId": "4f0067d1-a11a-4451-a33e-88854b175f0f",
   "version": "7",
   "dialect": "postgresql",
@@ -542,6 +542,92 @@
         "orders_amounts_check": {
           "name": "orders_amounts_check",
           "value": "\"orders\".\"subtotal_cents\" >= 0 AND \"orders\".\"shipping_cents\" >= 0 AND \"orders\".\"total_cents\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.product_settings": {
+      "name": "product_settings",
+      "schema": "",
+      "columns": {
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tagline": {
+          "name": "tagline",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "highlights": {
+          "name": "highlights",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price_cents": {
+          "name": "price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "compare_at_cents": {
+          "name": "compare_at_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stock": {
+          "name": "stock",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hidden": {
+          "name": "hidden",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_new": {
+          "name": "is_new",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "product_settings_values_check": {
+          "name": "product_settings_values_check",
+          "value": "(\"product_settings\".\"price_cents\" IS NULL OR \"product_settings\".\"price_cents\" > 0) AND (\"product_settings\".\"compare_at_cents\" IS NULL OR \"product_settings\".\"compare_at_cents\" > 0) AND (\"product_settings\".\"stock\" IS NULL OR \"product_settings\".\"stock\" >= 0)"
         }
       },
       "isRLSEnabled": false

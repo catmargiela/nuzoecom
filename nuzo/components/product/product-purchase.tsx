@@ -17,9 +17,11 @@ interface ProductPurchaseProps {
   name: string;
   priceCents: number;
   colors: readonly [ColorId, ...ColorId[]];
+  /** Out of stock (back office): the button is disabled. */
+  soldOut?: boolean;
 }
 
-export function ProductPurchase({ slug, name, priceCents, colors }: ProductPurchaseProps) {
+export function ProductPurchase({ slug, name, priceCents, colors, soldOut = false }: ProductPurchaseProps) {
   const { colorId, setColorId } = useColorSelection();
   const [quantity, setQuantity] = useState(1);
   const { open } = useCartDrawer();
@@ -60,8 +62,13 @@ export function ProductPurchase({ slug, name, priceCents, colors }: ProductPurch
 
       <div className="flex flex-wrap items-center gap-3">
         <QuantityStepper value={quantity} onChange={setQuantity} max={MAX_QUANTITY} label="Quantité" />
-        <button type="button" onClick={handleAdd} className={buttonClasses("primary", "flex-1 whitespace-nowrap")}>
-          Ajouter au panier · {formatPrice(priceCents * quantity)}
+        <button
+          type="button"
+          onClick={handleAdd}
+          disabled={soldOut}
+          className={buttonClasses("primary", "flex-1 whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50")}
+        >
+          {soldOut ? "Rupture de stock" : `Ajouter au panier · ${formatPrice(priceCents * quantity)}`}
         </button>
         <WishlistButton slug={slug} name={name} variant="outline" />
       </div>
