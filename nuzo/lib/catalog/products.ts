@@ -62,7 +62,7 @@ export const PRODUCTS: readonly Product[] = [
     },
     tagline: "La trousse matelassée qui range sèche-cheveux et soins.",
     description:
-      "Sèche-cheveux, embouts, brosses et soins y trouvent chacun leur compartiment. Douce et matelassée, elle s’ouvre en grand sur la coiffeuse et se glisse dans la valise pour le voyage.",
+      "Sèche-cheveux, embouts, brosses et soins y ont chacun leur compartiment. Douce et matelassée, elle s’ouvre en grand sur la coiffeuse et se glisse dans la valise le temps d’un voyage.",
     highlights: [
       "Compartiments intérieurs pour sèche-cheveux et embouts",
       "Tissu matelassé doux et léger",
@@ -85,7 +85,7 @@ export const PRODUCTS: readonly Product[] = [
     },
     tagline: "Le miroir lumineux qui sublime chaque détail.",
     description:
-      "Son cadre lumineux s’allume d’une simple pression et passe d’une lumière froide à neutre ou chaude, à l’intensité réglable. Un petit miroir grossissant ×10 pour les détails, et un socle plateau pour garder bijoux et rouges à lèvres à portée de main.",
+      "Son cadre lumineux s’allume d’une simple pression et passe d’une lumière froide à une lumière neutre ou chaude, à l’intensité réglable. Un petit miroir grossissant ×10 révèle chaque détail, et son socle-plateau garde bijoux et rouges à lèvres à portée de main.",
     highlights: [
       "3 tons de lumière LED et intensité réglable",
       "Commande tactile",
@@ -105,7 +105,7 @@ export const PRODUCTS: readonly Product[] = [
     gallery: [pMuse, catAccessoires],
     tagline: "Le pot à pinceaux cannelé, simple et précieux.",
     description:
-      "Pinceaux, crayons et goupillons s’y tiennent droits, prêts à servir. Sa silhouette cannelée habille votre coiffeuse avec douceur.",
+      "Pinceaux, crayons et goupillons s’y tiennent bien droits, prêts à servir. Sa silhouette cannelée habille votre coiffeuse avec douceur.",
     highlights: [
       "Finition cannelée signature",
       "Accueille pinceaux et crayons",

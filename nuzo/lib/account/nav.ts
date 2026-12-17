@@ -18,6 +18,7 @@ export const ACCOUNT_NAV: readonly AccountNavSection[] = [
     links: [
       { label: "Tableau de bord", href: routes.account },
       { label: "Mes adresses", href: routes.addresses },
+      { label: "Ma fidélité", href: routes.loyalty },
     ],
   },
   { title: "Mes commandes", links: ORDER_FILTERS.map((filter) => orderLink(filter.slug, filter.label)) },
@@ -51,6 +52,7 @@ export const ACCOUNT_NAV: readonly AccountNavSection[] = [
 export const ACCOUNT_MENU: readonly NavLink[] = [
   { label: "Mes commandes", href: routes.orders },
   { label: "Mes adresses", href: routes.addresses },
+  { label: "Ma fidélité", href: routes.loyalty },
   { label: "Mes favoris", href: routes.favorites },
   { label: "Récemment vus", href: routes.recentlyViewed },
   { label: "Mes notifications", href: routes.notifications },

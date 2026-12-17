@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductDetails } from "@/components/product/product-details";
+import { ProductReviews } from "@/components/reviews/product-reviews";
 import { getLiveProduct } from "@/lib/catalog/live";
 import { ALL_PRODUCTS } from "@/lib/catalog/queries";
 
@@ -20,7 +21,15 @@ async function ProductContent({ params }: Pick<Props, "params">) {
   // Hidden from the back office: the page answers "not found".
   const product = await getLiveProduct((await params).slug);
   if (!product) notFound();
-  return <ProductDetails product={product} />;
+  return (
+    <>
+      <ProductDetails product={product} />
+      {/* Its own boundary: a slow reviews read must not hold back the product itself. */}
+      <Suspense fallback={<div className="min-h-64" />}>
+        <ProductReviews slug={product.slug} />
+      </Suspense>
+    </>
+  );
 }
 
 function ProductSkeleton() {

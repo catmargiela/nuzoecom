@@ -15,6 +15,20 @@
       "when": 1797459334781,
       "tag": "0001_abandoned_maddog",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797498420746,
+      "tag": "0002_tough_black_crow",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797498691425,
+      "tag": "0003_burly_mole_man",
+      "breakpoints": true
     }
   ]
 }

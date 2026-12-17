@@ -10,11 +10,13 @@ interface OrderRecapProps {
   cart: CartSummary;
   /** Reopens the cart drawer so quantities can still be changed. */
   onEditCart: () => void;
+  /** Shipping paid with loyalty points. */
+  freeShipping: boolean;
 }
 
 /** Read-only summary of the order: lines, shipping and total, as Stripe will charge them. */
-export function OrderRecap({ cart, onEditCart }: OrderRecapProps) {
-  const shippingCents = flatShippingCents();
+export function OrderRecap({ cart, onEditCart, freeShipping }: OrderRecapProps) {
+  const shippingCents = freeShipping ? 0 : flatShippingCents();
 
   return (
     <section aria-labelledby="recap-title" className="rounded-[4px] bg-blush/70 p-6 sm:p-8">
@@ -61,11 +63,11 @@ export function OrderRecap({ cart, onEditCart }: OrderRecapProps) {
               ({SITE.deliveryDays.min} à {SITE.deliveryDays.max} jours ouvrés)
             </span>
           </dt>
-          <dd className="tabular-nums">{formatPrice(shippingCents)}</dd>
+          <dd className="tabular-nums">{freeShipping ? "Offerte" : formatPrice(shippingCents)}</dd>
         </div>
         <div className="flex items-baseline justify-between pt-1.5">
           <dt className="text-lg">Total TTC</dt>
-          <dd className="font-display text-2xl tabular-nums">{formatPrice(cart.subtotalCents + shippingCents)}</dd>
+          <dd aria-live="polite" className="font-display text-2xl tabular-nums">{formatPrice(cart.subtotalCents + shippingCents)}</dd>
         </div>
       </dl>
     </section>

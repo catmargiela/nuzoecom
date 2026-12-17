@@ -5,6 +5,7 @@ import type { CartItem, CartSummary } from "../cart/cart-lines";
 import { routes } from "../routes";
 import { SITE } from "../site";
 import { SHIPPING_COUNTRIES } from "./address";
+import { FREE_SHIPPING_REWARD, LOYALTY_RESERVATION_KEY, LOYALTY_REWARD_KEY } from "../loyalty/rules";
 import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY } from "./source";
 import { shippingCents } from "./shipping";
 
@@ -40,12 +41,12 @@ function toLineItem(item: CartItem, siteUrl: URL): Stripe.Checkout.SessionCreate
   };
 }
 
-function shippingOption(): Stripe.Checkout.SessionCreateParams.ShippingOption {
+function shippingOption(freeShipping: boolean): Stripe.Checkout.SessionCreateParams.ShippingOption {
   return {
     shipping_rate_data: {
       type: "fixed_amount",
-      display_name: "Livraison standard",
-      fixed_amount: { amount: shippingCents(), currency: "eur" },
+      display_name: freeShipping ? "Livraison offerte (fidélité)" : "Livraison standard",
+      fixed_amount: { amount: freeShipping ? 0 : shippingCents(), currency: "eur" },
       delivery_estimate: {
         minimum: { unit: "business_day", value: SITE.deliveryDays.min },
         maximum: { unit: "business_day", value: SITE.deliveryDays.max },
@@ -66,6 +67,8 @@ export function buildSessionParams(
   siteUrl: URL,
   customerId: string,
   accountEmail: string,
+  /** Points reservation paying for free shipping (lib/loyalty/reserve.ts), if any. */
+  rewardReservation: string | null = null,
 ): SessionParams {
   // Stripe replaces {CHECKOUT_SESSION_ID} itself, so the braces must stay unencoded.
   const successUrl = `${new URL(routes.orderConfirmed, siteUrl).href}?session_id={CHECKOUT_SESSION_ID}`;
@@ -78,12 +81,15 @@ export function buildSessionParams(
     metadata: {
       [CHECKOUT_SOURCE_KEY]: CHECKOUT_SOURCE,
       [ACCOUNT_EMAIL_KEY]: accountEmail,
+      ...(rewardReservation
+        ? { [LOYALTY_REWARD_KEY]: FREE_SHIPPING_REWARD, [LOYALTY_RESERVATION_KEY]: rewardReservation }
+        : {}),
     },
     customer: customerId,
     customer_update: { name: "auto", shipping: "auto" },
     line_items: cart.items.map((item) => toLineItem(item, siteUrl)),
     shipping_address_collection: { allowed_countries: ALLOWED_COUNTRIES },
-    shipping_options: [shippingOption()],
+    shipping_options: [shippingOption(rewardReservation !== null)],
     phone_number_collection: { enabled: true },
     branding_settings: BRANDING,
     success_url: successUrl,

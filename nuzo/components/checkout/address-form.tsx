@@ -47,10 +47,12 @@ export type CheckoutDefaults = Pick<ShippingAddress, "email"> & Partial<Omit<Shi
 interface AddressFormProps {
   items: readonly CartItem[];
   defaults: CheckoutDefaults;
+  /** Spend loyalty points for free shipping (checked again on the server). */
+  useReward: boolean;
 }
 
 /** Contact and delivery details, checked here then on the server before Stripe takes over. */
-export function AddressForm({ items, defaults }: AddressFormProps) {
+export function AddressForm({ items, defaults, useReward }: AddressFormProps) {
   const [pending, startTransition] = useTransition();
   const [errors, setErrors] = useState<AddressErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export function AddressForm({ items, defaults }: AddressFormProps) {
     const lines = items.map(({ slug, colorId, quantity }) => ({ slug, colorId, quantity }));
     startTransition(async () => {
       try {
-        const result = await startCheckout(lines, parsed.address);
+        const result = await startCheckout(lines, parsed.address, useReward);
         showErrors(result.fieldErrors ?? {}, result.error);
       } catch (cause: unknown) {
         console.error("[checkout]", cause);

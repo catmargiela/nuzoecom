@@ -22,12 +22,12 @@ const PILLARS = [
   {
     numeral: "II",
     title: "La fonction",
-    text: "Compartiments, tiroirs, rotation : chaque création est pensée pour simplifier votre routine au quotidien.",
+    text: "Compartiments, rotation, lumière réglable : chaque pièce simplifie votre routine au quotidien.",
   },
   {
     numeral: "III",
     title: "Le soin",
-    text: "De la conception à l’écrin qui vous parvient, chaque étape est pensée comme un rituel.",
+    text: "De la sélection de chaque pièce au colis qui vous parvient, chaque étape est soignée comme un rituel.",
   },
 ] as const;
 

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, pgEnum, pgTable, primaryKey, serial, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Life of an order, in the order the shop moves it forward.
@@ -210,5 +210,65 @@ export const productSettings = pgTable(
       "product_settings_values_check",
       sql`(${table.priceCents} IS NULL OR ${table.priceCents} > 0) AND (${table.compareAtCents} IS NULL OR ${table.compareAtCents} > 0) AND (${table.stock} IS NULL OR ${table.stock} >= 0)`,
     ),
+  ],
+);
+
+/**
+ * Reviews left by customers on products they received. One per account and product;
+ * the back office can hide one (insulting, off-topic) without deleting it.
+ */
+export const productReviews = pgTable(
+  "product_reviews",
+  {
+    id: serial("id").primaryKey(),
+    productSlug: text("product_slug").notNull(),
+    accountEmail: text("account_email").notNull(),
+    /** Shown publicly: first name and initial ("Camille D."). */
+    authorName: text("author_name").notNull(),
+    rating: integer("rating").notNull(),
+    body: text("body").notNull(),
+    hidden: boolean("hidden").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex("product_reviews_account_product_uq").on(table.accountEmail, table.productSlug),
+    index("product_reviews_product_idx").on(table.productSlug, table.createdAt),
+    check("product_reviews_rating_check", sql`${table.rating} BETWEEN 1 AND 5`),
+  ],
+);
+
+export const LOYALTY_REASONS = ["order", "order_reversed", "reward_used", "reward_refunded", "review"] as const;
+
+export type LoyaltyReason = (typeof LOYALTY_REASONS)[number];
+
+export const loyaltyReason = pgEnum("loyalty_reason", LOYALTY_REASONS);
+
+/**
+ * Loyalty points ledger: the balance is the sum of an account's rows. Rows are only
+ * added, never changed; the unique indexes make each award or reversal happen once.
+ */
+export const loyaltyEntries = pgTable(
+  "loyalty_entries",
+  {
+    id: serial("id").primaryKey(),
+    accountEmail: text("account_email").notNull(),
+    points: integer("points").notNull(),
+    reason: loyaltyReason("reason").notNull(),
+    orderId: uuid("order_id").references(() => orders.id),
+    reviewId: integer("review_id").references(() => productReviews.id),
+    /**
+     * Free-shipping reward reserved when the payment page opens (see lib/loyalty/reserve.ts).
+     * Until the paid order claims it, the row only counts while `expiresAt` is in the future.
+     */
+    checkoutRef: uuid("checkout_ref"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("loyalty_entries_account_idx").on(table.accountEmail, table.createdAt),
+    uniqueIndex("loyalty_entries_order_reason_uq").on(table.orderId, table.reason),
+    uniqueIndex("loyalty_entries_review_uq").on(table.reviewId),
+    uniqueIndex("loyalty_entries_checkout_ref_uq").on(table.checkoutRef),
+    check("loyalty_entries_points_check", sql`${table.points} <> 0`),
   ],
 );

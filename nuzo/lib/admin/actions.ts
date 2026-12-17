@@ -1,11 +1,12 @@
 "use server";
 
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { getDb } from "../db/client";
 import { getProduct } from "../catalog/queries";
 import { CATALOG_TAG } from "../catalog/settings";
 import { ORDER_STATUSES, orders, productSettings, supportRequests, type OrderStatus } from "../db/schema";
+import { applyStatusChange, changesStock } from "../orders/status-change";
 import { canMove } from "../orders/transitions";
 import { parseProductForm } from "./product-form";
 import { adminFromSession } from "./session";
@@ -47,21 +48,9 @@ export async function updateOrderStatusAction(_previous: AdminFormState, formDat
   if (!canMove(from, to)) return fail("Ce changement de statut n’est pas possible.");
   if (to === "shipped" && !tracking) return fail("Indiquez le numéro de suivi pour une commande expédiée.");
 
-  const result = await db.execute(sql`
-    WITH moved AS (
-      UPDATE orders
-      SET status = ${to}::order_status,
-          carrier = COALESCE(${carrier}, carrier),
-          tracking_number = COALESCE(${tracking}, tracking_number),
-          updated_at = now()
-      WHERE id = ${id} AND status = ${from}::order_status
-      RETURNING id
-    )
-    INSERT INTO order_events (order_id, status, note)
-    SELECT id, ${to}::order_status, ${note} FROM moved
-    RETURNING id
-  `);
-  if (result.rows.length === 0) return fail("La commande a changé entre-temps : rechargez la page.");
+  const moved = await applyStatusChange(db, { id, from, to, note, carrier, tracking });
+  if (!moved) return fail("La commande a changé entre-temps : rechargez la page.");
+  if (changesStock(to)) updateTag(CATALOG_TAG);
   revalidatePath("/admin", "layout");
   return { error: null, done: true };
 }

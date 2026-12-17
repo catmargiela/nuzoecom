@@ -7,6 +7,7 @@ import { requireAccount } from "@/lib/account/session";
 import type { CheckoutDefaults } from "@/components/checkout/address-form";
 import { isShippingCountry } from "@/lib/checkout/address";
 import { getDb } from "@/lib/db/client";
+import { getLoyaltyBalance } from "@/lib/loyalty/queries";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -38,7 +39,14 @@ async function SignedInCheckout() {
         country: isShippingCountry(saved.country) ? saved.country : undefined,
       }
     : { email: account.email };
-  return <CheckoutReview defaults={defaults} />;
+  // Without the balance, the reward option is simply not offered.
+  const loyaltyPoints = db
+    ? await getLoyaltyBalance(db, account.email).catch((cause: unknown) => {
+        console.error("[checkout] Loyalty balance unavailable:", cause instanceof Error ? cause.name : "unknown error");
+        return null;
+      })
+    : null;
+  return <CheckoutReview defaults={defaults} loyaltyPoints={loyaltyPoints} />;
 }
 
 export default function CheckoutPage() {

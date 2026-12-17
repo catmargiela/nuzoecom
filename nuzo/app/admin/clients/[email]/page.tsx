@@ -5,6 +5,7 @@ import { DatabaseUnavailable } from "@/components/account/account-notice";
 import { StatusBadge } from "@/components/account/status-badge";
 import { getCustomerFile } from "@/lib/admin/customers";
 import { requireAdmin } from "@/lib/admin/session";
+import { getLoyaltyBalance } from "@/lib/loyalty/queries";
 import { normaliseEmail } from "@/lib/auth/session-email";
 import { getProduct } from "@/lib/catalog/queries";
 import { getDb } from "@/lib/db/client";
@@ -114,7 +115,7 @@ async function CustomerContent({ params }: Pick<PageProps<"/admin/clients/[email
   if (!email) notFound();
   const db = getDb();
   if (!db) return <DatabaseUnavailable />;
-  const file = await getCustomerFile(db, email);
+  const [file, points] = await Promise.all([getCustomerFile(db, email), getLoyaltyBalance(db, email)]);
   const returns = { ...file, orders: file.orders.filter((order) => RETURN_STATUSES.has(order.status)) };
   const spent = file.orders
     .filter((order) => order.status !== "refunded" && order.status !== "cancelled")
@@ -124,7 +125,7 @@ async function CustomerContent({ params }: Pick<PageProps<"/admin/clients/[email
     <div className="space-y-10">
       <header>
         <h1 className="font-display text-4xl italic">{email}</h1>
-        <p className="mt-1 text-ink-soft">{file.orders.length} commande(s) · {formatPrice(spent)} dépensés</p>
+        <p className="mt-1 text-ink-soft">{file.orders.length} commande(s) · {formatPrice(spent)} dépensés · {points} point(s) de fidélité</p>
       </header>
       <Section title="Commandes" empty="Aucune commande." count={file.orders.length}><OrdersList file={file} /></Section>
       <Section title="Retours et remboursements" empty="Aucun retour." count={returns.orders.length}><OrdersList file={returns} /></Section>
