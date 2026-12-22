@@ -79,3 +79,50 @@ export function CustomerReviewList({ reviews }: ReviewListProps) {
     </ul>
   );
 }
+
+const GENDER_LABELS: Readonly<Record<string, string>> = {
+  female: "Femme",
+  male: "Homme",
+  other: "Autre",
+  unspecified: "Non précisé",
+};
+
+interface CustomerProfileProps {
+  profile: {
+    readonly firstName: string | null;
+    readonly lastName: string | null;
+    readonly birthDate: string | null;
+    readonly gender: string | null;
+    readonly completedAt: Date | null;
+  } | null;
+  passwordConfirmed: boolean | null;
+}
+
+function signInMethods(passwordConfirmed: boolean | null): string {
+  if (passwordConfirmed === null) return "Google";
+  return passwordConfirmed ? "E-mail et mot de passe (et Google si utilisé)" : "E-mail et mot de passe, adresse pas encore confirmée";
+}
+
+/** What the customer told about themselves; "Non précisé" when they chose not to say. */
+export function CustomerProfile({ profile, passwordConfirmed }: CustomerProfileProps) {
+  const answered = profile?.completedAt != null;
+  const show = (value: string | null): string => value ?? (answered ? "Non précisé" : "Pas encore renseigné");
+  const birth = profile?.birthDate ? formatDate(new Date(`${profile.birthDate}T12:00:00Z`)) : null;
+  const rows = [
+    ["Prénom", show(profile?.firstName ?? null)],
+    ["Nom", show(profile?.lastName ?? null)],
+    ["Date de naissance", show(birth)],
+    ["Sexe", profile?.gender ? GENDER_LABELS[profile.gender] ?? profile.gender : show(null)],
+    ["Connexion", signInMethods(passwordConfirmed)],
+  ] as const;
+  return (
+    <dl className="grid gap-x-6 gap-y-2 rounded-[4px] border border-line bg-ivory p-4 sm:grid-cols-[10rem_1fr]">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-ink-soft">{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, date, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Life of an order, in the order the shop moves it forward.
@@ -112,12 +112,23 @@ export const failedCheckouts = pgTable("failed_checkouts", {
 });
 
 /** One row per signed-in customer, keyed by their Google e-mail (lowercased). */
+export const GENDERS = ["female", "male", "other", "unspecified"] as const;
+export type Gender = (typeof GENDERS)[number];
+export const gender = pgEnum("gender", GENDERS);
+
 export const customers = pgTable("customers", {
   email: text("email").primaryKey(),
   /** Notifications created after this moment are shown as unread. */
   notificationsSeenAt: timestamp("notifications_seen_at", { withTimezone: true }),
   /** Back-office notifications (new orders, returns, messages) created after this moment are unread. */
   adminNotificationsSeenAt: timestamp("admin_notifications_seen_at", { withTimezone: true }),
+  /** Profile. Null: not given, or "prefer not to say" (profileCompletedAt tells which). */
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  birthDate: date("birth_date"),
+  gender: gender("gender"),
+  /** Set once the customer saved the profile form, even with every field left out. */
+  profileCompletedAt: timestamp("profile_completed_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -325,3 +336,33 @@ export const accountSnapshots = pgTable("account_snapshots", {
   recentlyViewed: jsonb("recently_viewed").notNull().default(sql`'[]'::jsonb`),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * E-mail and password sign-in. The account itself is the e-mail, shared with Google
+ * sign-in. Passwords are scrypt hashes; sign-in waits for the e-mail to be confirmed.
+ */
+export const passwordCredentials = pgTable("password_credentials", {
+  email: text("email").primaryKey(),
+  passwordHash: text("password_hash").notNull(),
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const AUTH_TOKEN_PURPOSES = ["verify_email", "reset_password"] as const;
+export type AuthTokenPurpose = (typeof AUTH_TOKEN_PURPOSES)[number];
+export const authTokenPurpose = pgEnum("auth_token_purpose", AUTH_TOKEN_PURPOSES);
+
+/** One-time links sent by e-mail. Only a SHA-256 of the token is stored. */
+export const authTokens = pgTable(
+  "auth_tokens",
+  {
+    tokenHash: text("token_hash").primaryKey(),
+    email: text("email").notNull(),
+    purpose: authTokenPurpose("purpose").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [index("auth_tokens_email_idx").on(table.email, table.purpose)],
+);

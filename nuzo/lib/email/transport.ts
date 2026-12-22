@@ -30,7 +30,7 @@ export function getMailer(): Mailer | null {
   const transport = createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass: password } });
   mailer = {
     async send(email) {
-      await transport.sendMail({ from: { name: SITE.name, address: user }, to: email.to, subject: email.subject, text: email.body });
+      await transport.sendMail({ from: { name: SITE.name, address: user }, to: { name: "", address: email.to }, subject: email.subject, text: email.body });
     },
   };
   return mailer;

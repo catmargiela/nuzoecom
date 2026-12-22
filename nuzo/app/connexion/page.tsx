@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getSession } from "@/lib/auth/session";
 import { GoogleSubmitButton } from "@/components/account/google-submit-button";
-import { ArchMark } from "@/components/brand/logo";
+import { PasswordSignInForm } from "@/components/auth/account-forms";
+import { AuthPage, FieldsPlaceholder, OrDivider } from "@/components/auth/auth-page";
 import { signInWithGoogle } from "@/lib/auth/actions";
 import { safeRedirectPath } from "@/lib/auth/safe-redirect";
+import { getSession } from "@/lib/auth/session";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = {
@@ -45,26 +47,31 @@ async function SignInPanel({ searchParams }: Pick<Props, "searchParams">) {
         <input type="hidden" name="redirectTo" value={redirectTo} />
         <GoogleSubmitButton />
       </form>
+      <OrDivider />
+      <PasswordSignInForm redirectTo={redirectTo} />
     </>
   );
 }
 
 export default function SignInPage({ searchParams }: Props) {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center px-6 py-20 text-center lg:py-24">
-      <ArchMark className="h-20 w-auto text-ink" />
-      <p className="eyebrow mt-8">Mon compte</p>
-      <h1 className="mt-4 font-display text-5xl italic">Bienvenue chez NUZO</h1>
-      <p className="mt-4 text-lg text-ink-soft">
-        Connectez-vous pour retrouver vos favoris. Première visite ? Votre compte
-        se crée en un clic.
-      </p>
-      <Suspense fallback={<div aria-hidden="true" className="mt-8 h-[3.4rem] w-full animate-pulse rounded-[3px] bg-shell" />}>
+    <AuthPage
+      eyebrow="Mon compte"
+      title="Bienvenue chez NUZO"
+      intro="Connectez-vous pour retrouver votre panier, vos favoris et vos commandes."
+    >
+      <Suspense fallback={<FieldsPlaceholder />}>
         <SignInPanel searchParams={searchParams} />
       </Suspense>
-      <p className="mt-6 text-sm text-ink-soft">
-        Nous ne recevons de Google que votre nom, votre e-mail et votre photo de profil.
+      <p className="mt-8 text-ink-soft">
+        Pas encore de compte ?{" "}
+        <Link href={routes.signUp} className="text-mauve-deep underline underline-offset-4">
+          Créer un compte
+        </Link>
       </p>
-    </div>
+      <p className="mt-4 text-sm text-ink-soft">
+        Avec Google, nous ne recevons que votre nom, votre e-mail et votre photo de profil.
+      </p>
+    </AuthPage>
   );
 }

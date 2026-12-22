@@ -17,6 +17,7 @@ export const ACCOUNT_NAV: readonly AccountNavSection[] = [
     title: "Mon compte",
     links: [
       { label: "Tableau de bord", href: routes.account },
+      { label: "Mes informations", href: routes.profile },
       { label: "Mes adresses", href: routes.addresses },
       { label: "Ma fidélité", href: routes.loyalty },
     ],
@@ -50,6 +51,7 @@ export const ACCOUNT_NAV: readonly AccountNavSection[] = [
 
 /** Short menu of the header's account icon. */
 export const ACCOUNT_MENU: readonly NavLink[] = [
+  { label: "Mes informations", href: routes.profile },
   { label: "Mes commandes", href: routes.orders },
   { label: "Mes adresses", href: routes.addresses },
   { label: "Ma fidélité", href: routes.loyalty },

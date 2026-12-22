@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
 import { StatusBadge } from "@/components/account/status-badge";
-import { CustomerReviewList, SavedCartList, ViewedList } from "@/components/admin/customer-saved-lists";
+import { CustomerProfile, CustomerReviewList, SavedCartList, ViewedList } from "@/components/admin/customer-saved-lists";
 import { getCustomerFile } from "@/lib/admin/customers";
 import { requireAdmin } from "@/lib/admin/session";
 import { getLoyaltyBalance } from "@/lib/loyalty/queries";
@@ -133,6 +133,10 @@ async function CustomerContent({ params }: Pick<PageProps<"/admin/clients/[email
           {file.savedAt ? ` · Dernière activité enregistrée le ${formatDate(file.savedAt)}` : ""}
         </p>
       </header>
+      <section className="space-y-3">
+        <h2 className="font-display text-2xl">Informations</h2>
+        <CustomerProfile profile={file.profile} passwordConfirmed={file.passwordConfirmed} />
+      </section>
       <Section title="Commandes" empty="Aucune commande." count={file.orders.length}><OrdersList file={file} /></Section>
       <Section title="Retours et remboursements" empty="Aucun retour." count={returns.orders.length}><OrdersList file={returns} /></Section>
       <Section title="Panier en cours" empty="Panier vide." count={file.cart.length}><SavedCartList lines={file.cart} /></Section>

@@ -50,6 +50,13 @@
       "when": 1797904431221,
       "tag": "0006_blushing_lionheart",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797936766421,
+      "tag": "0007_neat_whistler",
+      "breakpoints": true
     }
   ]
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { parseCartLines } from "../cart/cart-lines";
-import { accountSnapshots, addresses, customers, orders, productReviews, supportRequests, wishlistItems } from "../db/schema";
+import { accountSnapshots, addresses, customers, orders, passwordCredentials, productReviews, supportRequests, wishlistItems } from "../db/schema";
 
 export interface CustomerSummary {
   readonly email: string;
@@ -58,7 +58,7 @@ export async function listCustomers(db: Database, search: string): Promise<Custo
 
 /** Everything the shop holds about one account. */
 export async function getCustomerFile(db: Database, email: string) {
-  const [customerOrders, customerAddresses, requests, favourites, [snapshot], reviews, [account]] = await Promise.all([
+  const [customerOrders, customerAddresses, requests, favourites, [snapshot], reviews, [account], [password]] = await Promise.all([
     db
       .select({
         id: orders.id,
@@ -75,7 +75,8 @@ export async function getCustomerFile(db: Database, email: string) {
     db.select().from(wishlistItems).where(eq(wishlistItems.accountEmail, email)).orderBy(asc(wishlistItems.createdAt)),
     db.select().from(accountSnapshots).where(eq(accountSnapshots.accountEmail, email)),
     db.select().from(productReviews).where(eq(productReviews.accountEmail, email)).orderBy(desc(productReviews.createdAt)),
-    db.select({ createdAt: customers.createdAt }).from(customers).where(eq(customers.email, email)),
+    db.select().from(customers).where(eq(customers.email, email)),
+    db.select({ verifiedAt: passwordCredentials.emailVerifiedAt }).from(passwordCredentials).where(eq(passwordCredentials.email, email)),
   ]);
   return {
     orders: customerOrders,
@@ -90,5 +91,10 @@ export async function getCustomerFile(db: Database, email: string) {
       : [],
     savedAt: snapshot?.updatedAt ?? null,
     signedUpAt: account?.createdAt ?? null,
+    profile: account
+      ? { firstName: account.firstName, lastName: account.lastName, birthDate: account.birthDate, gender: account.gender, completedAt: account.profileCompletedAt }
+      : null,
+    /** E-mail and password sign-in: null if none, otherwise whether the address is confirmed. */
+    passwordConfirmed: password ? password.verifiedAt !== null : null,
   };
 }
