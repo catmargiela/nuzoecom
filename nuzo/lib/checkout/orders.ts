@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { getStripeSetup } from "../stripe/server";
 import { CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY } from "./source";
 
@@ -30,6 +31,9 @@ export async function getOrderConfirmation(sessionId: unknown): Promise<OrderCon
   if (typeof sessionId !== "string" || !SESSION_ID_PATTERN.test(sessionId)) return null;
   const setup = getStripeSetup();
   if (!setup) return null;
+  // The Stripe SDK reads the clock before its request, which Cache Components refuses
+  // while prerendering: io() keeps this lookup at request time.
+  await io();
   try {
     const session = await setup.stripe.checkout.sessions.retrieve(sessionId);
     if (session.status !== "complete") return null;

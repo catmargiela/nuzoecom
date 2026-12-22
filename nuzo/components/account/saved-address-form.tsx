@@ -10,6 +10,7 @@ import { routes } from "@/lib/routes";
 import { AddressAutocomplete } from "../checkout/address-autocomplete";
 import { AddressField, INPUT_CLASS } from "../checkout/address-field";
 import { fillFromSuggestion } from "../checkout/fill-address";
+import { PhoneInput } from "../checkout/phone-input";
 import { buttonClasses } from "../ui/button";
 
 export interface SavedAddressValues {
@@ -25,12 +26,11 @@ export interface SavedAddressValues {
   readonly isDefault: boolean;
 }
 
-type TextName = Exclude<FieldName, "email" | "country" | "line1">;
+type TextName = Exclude<FieldName, "email" | "country" | "line1" | "phone">;
 
 const FIELDS: readonly { name: TextName; label: string; autoComplete: string; optional?: boolean; wide?: boolean }[] = [
   { name: "firstName", label: "Prénom", autoComplete: "given-name" },
   { name: "lastName", label: "Nom", autoComplete: "family-name" },
-  { name: "phone", label: "Téléphone", autoComplete: "tel", wide: true },
   { name: "line2", label: "Appartement, bâtiment, étage", autoComplete: "address-line2", optional: true, wide: true },
   { name: "postalCode", label: "Code postal", autoComplete: "postal-code" },
   { name: "city", label: "Ville", autoComplete: "address-level2" },
@@ -121,7 +121,7 @@ export function SavedAddressForm({ initial }: SavedAddressFormProps) {
             <input
               id={field.name}
               name={field.name}
-              type={field.name === "phone" ? "tel" : "text"}
+              type="text"
               autoComplete={field.autoComplete}
               defaultValue={initial?.[field.name]}
               required={!field.optional}
@@ -132,6 +132,9 @@ export function SavedAddressForm({ initial }: SavedAddressFormProps) {
             />
           </AddressField>
         ))}
+        <AddressField name="phone" label="Téléphone" error={errors.phone} className="sm:col-span-2">
+          <PhoneInput defaultValue={initial?.phone} invalid={Boolean(errors.phone)} />
+        </AddressField>
       </div>
       {initial?.isDefault ? null : (
         <label className="flex items-center gap-3">

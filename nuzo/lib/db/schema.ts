@@ -116,6 +116,8 @@ export const customers = pgTable("customers", {
   email: text("email").primaryKey(),
   /** Notifications created after this moment are shown as unread. */
   notificationsSeenAt: timestamp("notifications_seen_at", { withTimezone: true }),
+  /** Back-office notifications (new orders, returns, messages) created after this moment are unread. */
+  adminNotificationsSeenAt: timestamp("admin_notifications_seen_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 
@@ -270,5 +272,44 @@ export const loyaltyEntries = pgTable(
     uniqueIndex("loyalty_entries_review_uq").on(table.reviewId),
     uniqueIndex("loyalty_entries_checkout_ref_uq").on(table.checkoutRef),
     check("loyalty_entries_points_check", sql`${table.points} <> 0`),
+  ],
+);
+
+/** E-mails the shop sends: an alert to the shop, and order updates to the customer. */
+export const EMAIL_KINDS = ["admin_new_order", "order_confirmation", "order_status"] as const;
+export type EmailKind = (typeof EMAIL_KINDS)[number];
+export const emailKind = pgEnum("email_kind", EMAIL_KINDS);
+
+export const EMAIL_STATUSES = ["pending", "sending", "sent", "failed"] as const;
+export type EmailStatus = (typeof EMAIL_STATUSES)[number];
+export const emailStatus = pgEnum("email_status", EMAIL_STATUSES);
+
+/**
+ * Outbox and history of e-mails. A row is written with the event that causes it (in the
+ * same batch for new orders), then sent; the back office lists them and can resend.
+ */
+export const emails = pgTable(
+  "emails",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: emailKind("kind").notNull(),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
+    toAddress: text("to_address").notNull(),
+    subject: text("subject").notNull(),
+    body: text("body").notNull(),
+    status: emailStatus("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    /** Short error code of the last failed attempt (e.g. "EAUTH"), never the message. */
+    lastError: text("last_error"),
+    /** When a sender took the row: a "sending" row older than a few minutes is taken again. */
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("emails_status_idx").on(table.status, table.createdAt),
+    index("emails_created_idx").on(table.createdAt),
+    // One alert and one confirmation per order, however often Stripe repeats the webhook.
+    uniqueIndex("emails_order_kind_uq").on(table.orderId, table.kind).where(sql`${table.kind} <> 'order_status'`),
   ],
 );

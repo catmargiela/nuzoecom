@@ -1,22 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { AdminAutoRefresh } from "@/components/admin/admin-auto-refresh";
 import { getAdminCounters, type AdminCounters } from "@/lib/admin/dashboard";
+import { countUnreadAdminNotifications } from "@/lib/admin/notifications";
 import { requireAdmin } from "@/lib/admin/session";
 import { getDb } from "@/lib/db/client";
 import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Back-office", robots: { index: false, follow: false } };
 
+interface MenuCounters extends AdminCounters {
+  /** Back-office notifications not seen yet. */
+  readonly notifications: number;
+}
+
 interface AdminLink {
   readonly label: string;
   readonly href: string;
   /** Counter shown as a badge: what is waiting in that section. */
-  readonly badge?: keyof AdminCounters;
+  readonly badge?: keyof MenuCounters;
 }
 
 const LINKS: readonly AdminLink[] = [
   { label: "Tableau de bord", href: routes.admin },
+  { label: "Notifications", href: routes.adminNotifications, badge: "notifications" },
+  { label: "E-mails", href: routes.adminEmails },
   { label: "Commandes", href: routes.adminOrders, badge: "toPrepare" },
   { label: "Retours", href: routes.adminReturns, badge: "returns" },
   { label: "Produits", href: routes.adminProducts },
@@ -26,14 +35,16 @@ const LINKS: readonly AdminLink[] = [
   { label: "Paiements à vérifier", href: routes.adminFailedCheckouts, badge: "failedPayments" },
 ];
 
-async function loadCounters(): Promise<AdminCounters | null> {
+async function loadCounters(adminEmail: string): Promise<MenuCounters | null> {
   const db = getDb();
   if (!db) return null;
   // The menu must still show if the counters fail; the pages report the outage themselves.
-  return getAdminCounters(db).catch((cause: unknown) => {
-    console.error("[admin] Counters unavailable:", cause instanceof Error ? cause.name : "unknown error");
-    return null;
-  });
+  return Promise.all([getAdminCounters(db), countUnreadAdminNotifications(db, adminEmail)])
+    .then(([counters, notifications]) => ({ ...counters, notifications }))
+    .catch((cause: unknown) => {
+      console.error("[admin] Counters unavailable:", cause instanceof Error ? cause.name : "unknown error");
+      return null;
+    });
 }
 
 interface AdminGateProps {
@@ -42,10 +53,11 @@ interface AdminGateProps {
 
 /** Nothing of the back office, not even its menu, reaches someone who is not an admin. */
 async function AdminGate({ children }: AdminGateProps) {
-  await requireAdmin();
-  const counters = await loadCounters();
+  const adminEmail = await requireAdmin();
+  const counters = await loadCounters(adminEmail);
   return (
     <>
+      <AdminAutoRefresh />
       <p className="eyebrow">Back-office</p>
       <nav aria-label="Back-office" className="mt-4 flex flex-wrap gap-2 border-b border-line pb-5">
         {LINKS.map((link) => {

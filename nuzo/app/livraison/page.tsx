@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/legal/policy-page";
 import { formatPrice } from "@/lib/format";
+import { FREE_SHIPPING_POINTS } from "@/lib/loyalty/rules";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Livraison" };
 
 export default function ShippingPolicyPage() {
   return (
-    <PolicyPage title="Livraison" updated="16 décembre 2026">
+    <PolicyPage title="Livraison" updated="21 décembre 2026">
       <h2>Pays livrés</h2>
       <p>Nous livrons en France métropolitaine, en Belgique, au Luxembourg et à Monaco.</p>
       <h2>Frais de livraison</h2>
       <p>
         La livraison suivie coûte {formatPrice(SITE.standardShippingCents)} par commande, quel que soit le nombre
-        d’articles. Le montant exact est affiché avant le paiement.
+        d’articles. Le montant exact est affiché avant le paiement. Elle est offerte en échange de {FREE_SHIPPING_POINTS} points de
+        fidélité, à choisir au moment de commander.
       </p>
       <h2>Délais</h2>
       <p>

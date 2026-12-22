@@ -1,7 +1,10 @@
 import Stripe from "stripe";
 import { getDb } from "@/lib/db/client";
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 import { CATALOG_TAG } from "@/lib/catalog/settings";
+import { deliverPendingEmails } from "@/lib/email/outbox";
+import { queueNewOrderEmails } from "@/lib/email/order-emails";
 import { recordPaidSession } from "@/lib/orders/record";
 import { getStripeSetup } from "@/lib/stripe/server";
 
@@ -56,6 +59,11 @@ export async function POST(request: Request): Promise<Response> {
     const result = await recordPaidSession(db, session, lines.data);
     // Stock may have changed: the shop pages pick it up on their next visit.
     if (result === "recorded") revalidateTag(CATALOG_TAG, "max");
+    if (result === "recorded" || result === "duplicate") {
+      // A failure here answers 500: Stripe retries, the order is a "duplicate", the e-mails get queued then.
+      await queueNewOrderEmails(db, session.id);
+      after(() => deliverPendingEmails(db));
+    }
     console.info(`[stripe-webhook] ${event.type} ${session.id}: ${result}`);
     return new Response(result, { status: 200 });
   } catch (error: unknown) {

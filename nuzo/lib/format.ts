@@ -19,3 +19,10 @@ const longDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long
 export function formatDate(date: Date): string {
   return longDate.format(date);
 }
+
+const dateTime = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+
+/** Formats a moment for the back office, e.g. "22 déc., 14:05" (Paris time). */
+export function formatDateTime(date: Date): string {
+  return dateTime.format(date);
+}

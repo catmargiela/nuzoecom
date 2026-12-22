@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import colisImage from "@/assets/images/colis.webp";
+import vanityImage from "@/assets/images/halo-rose-1.webp";
 import { BrandLockup } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowRightIcon, MailIcon } from "@/components/ui/icons";
@@ -27,7 +27,7 @@ const PILLARS = [
   {
     numeral: "III",
     title: "Le soin",
-    text: "De la sélection de chaque pièce au colis qui vous parvient, chaque étape est soignée comme un rituel.",
+    text: "De la sélection de chaque pièce au suivi de votre commande, chaque étape est pensée pour vous.",
   },
 ] as const;
 
@@ -45,9 +45,9 @@ export default function AboutPage() {
           Le beau commence par l’ordre.
         </h1>
         <p className="mt-6 text-lg leading-relaxed sm:text-xl">
-          NUZO imagine des rangements beauté qui allient fonction et raffinement. Parce qu’une
+          NUZO sélectionne des rangements beauté qui allient fonction et raffinement. Parce qu’une
           coiffeuse ordonnée rend chaque geste plus simple et chaque rituel plus doux, nous
-          dessinons des pièces qui donnent à vos produits la place qu’ils méritent, et à votre
+          choisissons des pièces qui donnent à vos produits la place qu’ils méritent, et à votre
           espace l’élégance qui vous ressemble.
         </p>
       </section>
@@ -70,8 +70,8 @@ export default function AboutPage() {
         <div className="grid overflow-hidden rounded-[28px] bg-shell lg:grid-cols-2">
           <div className="relative aspect-[515/219] lg:aspect-auto lg:min-h-[22rem]">
             <Image
-              src={colisImage}
-              alt="Coffret NUZO rose ouvert sur du papier de soie"
+              src={vanityImage}
+              alt="Miroir lumineux Le Halo sur une coiffeuse, avec bijoux et fleurs séchées"
               fill
               placeholder="blur"
               sizes="(min-width: 1024px) 50vw, 100vw"
@@ -79,13 +79,13 @@ export default function AboutPage() {
             />
           </div>
           <div className="flex flex-col items-start justify-center px-7 py-12 sm:px-12">
-            <p className="eyebrow">L’écrin NUZO</p>
+            <p className="eyebrow">L’univers NUZO</p>
             <h2 className="mt-4 font-display text-4xl leading-tight italic sm:text-5xl">
-              Un colis soigné, comme un rituel.
+              Une place pour chaque chose.
             </h2>
             <p className="mt-5 max-w-md text-lg">
-              Chaque commande voyage dans un coffret rose à notre monogramme, enveloppée de papier de
-              soie : le plaisir commence dès l’ouverture.
+              Choisis pour leur douceur et leur utilité, nos rangements font de votre coiffeuse un coin à
+              soi, ordonné et lumineux.
             </p>
             <ButtonLink href={routes.shop} className="mt-8">
               Découvrir la boutique

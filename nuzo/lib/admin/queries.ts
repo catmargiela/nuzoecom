@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../db/client";
-import { failedCheckouts, ORDER_STATUSES, orderEvents, orderItems, orders, supportRequests, type SupportStatus } from "../db/schema";
+import { emails, failedCheckouts, ORDER_STATUSES, orderEvents, orderItems, orders, supportRequests, type SupportStatus } from "../db/schema";
 import type { OrderFilter } from "../orders/status";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -89,4 +89,9 @@ export async function listReturns(db: Database) {
     reason: typeof row.reason === "string" ? row.reason : null,
     requestedAt: row.requested_at ? new Date(String(row.requested_at)) : null,
   }));
+}
+
+/** Latest e-mails sent or waiting, newest first. */
+export function listEmails(db: Database) {
+  return db.select().from(emails).orderBy(desc(emails.createdAt)).limit(100);
 }

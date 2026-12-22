@@ -2,33 +2,36 @@
 
 import { useEffect, useState } from "react";
 import { SITE } from "@/lib/site";
-import { ChevronLeftIcon, ChevronRightIcon } from "../ui/icons";
 
 const MESSAGES = SITE.announcements;
-const ROTATION_MS = 6000;
+/** Each message stays this long before the next one slides in. */
+const ROTATION_MS = 10_000;
+const SLIDE_MS = 800;
+// The first message repeated at the end: sliding onto it looks like a loop, then the
+// strip jumps back to the real first one without animation.
+const SLIDES = [...MESSAGES, MESSAGES[0]];
 
 export function AnnouncementBar() {
-  const [index, setIndex] = useState(0);
+  const [position, setPosition] = useState(0);
+  const [animated, setAnimated] = useState(true);
   const [paused, setPaused] = useState(false);
-  // Once the visitor navigates by hand (the only control on touch screens), rotation stops for good.
-  const [stopped, setStopped] = useState(false);
 
   useEffect(() => {
-    if (paused || stopped || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(
-      () => setIndex((current) => (current + 1) % MESSAGES.length),
-      ROTATION_MS,
-    );
+    if (paused) return;
+    // With reduced motion, messages still change but without sliding.
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setInterval(() => {
+      setAnimated(!reduceMotion);
+      setPosition((current) => (reduceMotion ? (current + 1) % MESSAGES.length : current + 1));
+    }, ROTATION_MS);
     return () => window.clearInterval(timer);
-  }, [paused, stopped]);
+  }, [paused]);
 
-  const step = (offset: number): void => {
-    setStopped(true);
-    setIndex((current) => (current + offset + MESSAGES.length) % MESSAGES.length);
+  const onSlideEnd = (): void => {
+    if (position < MESSAGES.length) return;
+    setAnimated(false);
+    setPosition(0);
   };
-
-  const arrowClass =
-    "inline-flex size-10 items-center justify-center text-xl text-ivory/90 transition-colors hover:text-ivory";
 
   return (
     <div
@@ -37,19 +40,26 @@ export function AnnouncementBar() {
       className="bg-mauve text-ivory"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
     >
-      <div className="mx-auto flex h-10 max-w-7xl items-center justify-between px-2 sm:px-6">
-        <button type="button" aria-label="Message précédent" onClick={() => step(-1)} className={arrowClass}>
-          <ChevronLeftIcon />
-        </button>
-        <p key={index} className="animate-fade-in text-center text-[0.95rem] tracking-wide sm:text-base">
-          {MESSAGES[index]}
-        </p>
-        <button type="button" aria-label="Message suivant" onClick={() => step(1)} className={arrowClass}>
-          <ChevronRightIcon />
-        </button>
+      <div className="mx-auto h-10 max-w-7xl overflow-hidden">
+        <div
+          className="flex h-full"
+          onTransitionEnd={onSlideEnd}
+          style={{
+            transform: `translateX(-${position * 100}%)`,
+            transition: animated ? `transform ${SLIDE_MS}ms cubic-bezier(0.65, 0, 0.35, 1)` : "none",
+          }}
+        >
+          {SLIDES.map((message, slide) => (
+            <p
+              key={slide}
+              aria-hidden={slide !== position}
+              className="flex w-full shrink-0 items-center justify-center px-4 text-center text-[0.95rem] tracking-wide sm:text-base"
+            >
+              {message}
+            </p>
+          ))}
+        </div>
       </div>
     </div>
   );

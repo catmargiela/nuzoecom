@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { PolicyPage, ToComplete } from "@/components/legal/policy-page";
+import Link from "next/link";
+import { routes } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Retours et remboursements" };
 
 export default function ReturnsPolicyPage() {
   return (
-    <PolicyPage title="Retours et remboursements" updated="16 décembre 2026">
+    <PolicyPage title="Retours et remboursements" updated="21 décembre 2026">
       <h2>14 jours pour changer d’avis</h2>
       <p>
         Vous disposez de 14 jours à compter de la réception de votre commande pour nous la retourner, sans avoir à vous
@@ -14,7 +16,12 @@ export default function ReturnsPolicyPage() {
       </p>
       <h2>Comment faire</h2>
       <ul>
-        <li>Prévenez-nous depuis « Nous contacter » (sujet « Un retour ou un remboursement ») ou à {SITE.email}, en indiquant votre numéro de commande.</li>
+        <li>
+          Prévenez-nous depuis « Nous contacter » (sujet « Un retour ou un remboursement »), à {SITE.email}, ou avec le{" "}
+          <Link href={routes.terms}>formulaire de rétractation</Link> des conditions générales de vente, en indiquant votre
+          numéro de commande. Pour une commande livrée, vous pouvez aussi demander le retour depuis la commande, dans
+          « Mes commandes ».
+        </li>
         <li>Renvoyez les articles dans les 14 jours suivant votre demande, complets et dans leur emballage d’origine, à l’adresse : <ToComplete>adresse de retour en France</ToComplete>.</li>
         <li>Les frais de retour sont à votre charge, sauf article défectueux ou erreur de notre part.</li>
       </ul>
@@ -22,7 +29,7 @@ export default function ReturnsPolicyPage() {
       <p>
         Nous vous remboursons le prix des articles et les frais de livraison initiaux au plus tard 14 jours après votre
         demande, avec le moyen de paiement utilisé. Nous pouvons attendre d’avoir reçu les articles, ou la preuve de leur
-        envoi, avant de rembourser.
+        envoi, avant de rembourser. Les points de fidélité gagnés sur une commande retournée sont retirés.
       </p>
       <h2>Article défectueux</h2>
       <p>

@@ -29,6 +29,20 @@
       "when": 1797498691425,
       "tag": "0003_burly_mole_man",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797902577262,
+      "tag": "0004_small_venus",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797902945520,
+      "tag": "0005_ambiguous_captain_universe",
+      "breakpoints": true
     }
   ]
 }

@@ -2,7 +2,10 @@
 
 import { and, eq, isNull, ne } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
+import { after } from "next/server";
 import { getDb } from "../db/client";
+import { deliverPendingEmails } from "../email/outbox";
+import { queueStatusEmail } from "../email/order-emails";
 import { getProduct } from "../catalog/queries";
 import { CATALOG_TAG } from "../catalog/settings";
 import { ORDER_STATUSES, orders, productSettings, supportRequests, type OrderStatus } from "../db/schema";
@@ -51,6 +54,12 @@ export async function updateOrderStatusAction(_previous: AdminFormState, formDat
   const moved = await applyStatusChange(db, { id, from, to, note, carrier, tracking });
   if (!moved) return fail("La commande a changé entre-temps : rechargez la page.");
   if (changesStock(to)) updateTag(CATALOG_TAG);
+  // The status has changed either way: a missing e-mail is reported, not turned into a failure.
+  const emailed = await queueStatusEmail(db, id, to, { carrier, tracking }).catch((cause: unknown) => {
+    console.error("[admin] Status e-mail not queued:", cause instanceof Error ? cause.name : "unknown error");
+    return false;
+  });
+  if (emailed) after(() => deliverPendingEmails(db));
   revalidatePath("/admin", "layout");
   return { error: null, done: true };
 }

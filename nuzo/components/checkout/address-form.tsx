@@ -18,6 +18,7 @@ import { LockIcon } from "../ui/icons";
 import { AddressAutocomplete } from "./address-autocomplete";
 import { AddressField, INPUT_CLASS } from "./address-field";
 import { fillFromSuggestion } from "./fill-address";
+import { PhoneInput } from "./phone-input";
 
 interface TextField {
   readonly name: Exclude<FieldName, "country" | "line1">;
@@ -32,7 +33,6 @@ const CONTACT_FIELDS: readonly TextField[] = [
   { name: "email", label: "E-mail de votre compte (pour le reçu et le suivi)", autoComplete: "email", type: "email", wide: true },
   { name: "firstName", label: "Prénom", autoComplete: "given-name" },
   { name: "lastName", label: "Nom", autoComplete: "family-name" },
-  { name: "phone", label: "Téléphone (pour le transporteur)", autoComplete: "tel", type: "tel", wide: true },
 ];
 
 const ADDRESS_FIELDS: readonly TextField[] = [
@@ -125,7 +125,16 @@ export function AddressForm({ items, defaults, useReward }: AddressFormProps) {
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-10">
       <fieldset>
         <legend className="font-display text-[1.9rem] leading-none">Vos coordonnées</legend>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">{CONTACT_FIELDS.map(renderField)}</div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          {CONTACT_FIELDS.map(renderField)}
+          <AddressField name="phone" label="Téléphone" error={errors.phone} className="sm:col-span-2">
+            <PhoneInput
+              defaultValue={defaults.phone}
+              invalid={Boolean(errors.phone)}
+              onEdit={() => setErrors((current) => (current.phone ? { ...current, phone: undefined } : current))}
+            />
+          </AddressField>
+        </div>
       </fieldset>
 
       <fieldset>

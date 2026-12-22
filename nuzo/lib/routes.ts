@@ -23,6 +23,8 @@ export const routes = {
   adminSupport: "/admin/demandes",
   adminProducts: "/admin/produits",
   adminReviews: "/admin/avis",
+  adminNotifications: "/admin/notifications",
+  adminEmails: "/admin/emails",
   adminProduct: (slug: string) => `/admin/produits/${slug}`,
   adminCustomers: "/admin/clients",
   adminCustomer: (email: string) => `/admin/clients/${encodeURIComponent(email)}`,

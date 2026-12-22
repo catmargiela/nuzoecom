@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Mentions légales" };
 
 export default function LegalNoticePage() {
   return (
-    <PolicyPage title="Mentions légales" updated="16 décembre 2026">
+    <PolicyPage title="Mentions légales" updated="21 décembre 2026">
       <h2>Éditeur du site</h2>
       <ul>
         <li>{SITE.name} : <ToComplete>raison sociale et forme juridique (micro-entreprise, SAS…)</ToComplete></li>
@@ -17,7 +17,11 @@ export default function LegalNoticePage() {
         <li>Contact : {SITE.email}</li>
       </ul>
       <h2>Hébergeur</h2>
-      <p>Vercel Inc., États-Unis (vercel.com).</p>
+      <p>
+        Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Site : vercel.com ; contact :
+        vercel.com/help.
+      </p>
+      <p>Base de données : Neon (neon.com). Paiements : Stripe (stripe.com).</p>
       <h2>Propriété intellectuelle</h2>
       <p>
         Le nom {SITE.name}, le logo, les textes et la mise en page du site sont protégés. Toute reproduction sans
