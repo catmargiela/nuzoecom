@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
 import { Suspense } from "react";
+import { AccountSync } from "@/components/account/account-sync";
+import { ForgetExpiredAccount } from "@/components/account/forget-expired-account";
 import { getSession } from "@/lib/auth/session";
 import { AccountMenu } from "./account-menu";
 
@@ -6,8 +9,22 @@ import { AccountMenu } from "./account-menu";
 async function SignedAccountMenu() {
   const session = await getSession();
   const user = session?.user;
-  if (!user?.email) return <AccountMenu viewer={null} />;
-  return <AccountMenu viewer={{ firstName: user.name?.trim().split(/\s+/)[0] || null }} />;
+  if (!user?.email) {
+    return (
+      <>
+        <AccountMenu viewer={null} />
+        <ForgetExpiredAccount />
+      </>
+    );
+  }
+  // Opaque id of the account for this browser's storage: never the e-mail itself.
+  const accountKey = createHash("sha256").update(user.email.trim().toLowerCase()).digest("hex").slice(0, 24);
+  return (
+    <>
+      <AccountMenu viewer={{ firstName: user.name?.trim().split(/\s+/)[0] || null }} />
+      <AccountSync key={accountKey} accountKey={accountKey} />
+    </>
+  );
 }
 
 /**

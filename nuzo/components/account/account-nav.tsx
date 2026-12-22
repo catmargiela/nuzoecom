@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { forgetLocalAccount } from "@/lib/account/local-owner";
 import { ACCOUNT_NAV } from "@/lib/account/nav";
 import { signOutAction } from "@/lib/auth/actions";
 import { routes } from "@/lib/routes";
@@ -39,7 +40,7 @@ export function AccountNavList({ pathname }: AccountNavListProps) {
           </ul>
         </div>
       ))}
-      <form action={signOutAction}>
+      <form action={signOutAction} onSubmit={forgetLocalAccount}>
         <button type="submit" className="font-display text-2xl transition-colors hover:text-mauve-deep">
           Se déconnecter
         </button>

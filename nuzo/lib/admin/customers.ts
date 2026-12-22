@@ -1,7 +1,8 @@
 import "server-only";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "../db/client";
-import { addresses, orders, supportRequests, wishlistItems } from "../db/schema";
+import { parseCartLines } from "../cart/cart-lines";
+import { accountSnapshots, addresses, customers, orders, productReviews, supportRequests, wishlistItems } from "../db/schema";
 
 export interface CustomerSummary {
   readonly email: string;
@@ -29,6 +30,7 @@ export async function listCustomers(db: Database, search: string): Promise<Custo
       UNION ALL SELECT account_email, created_at FROM addresses
       UNION ALL SELECT account_email, created_at FROM support_requests
       UNION ALL SELECT account_email, created_at FROM wishlist_items
+      UNION ALL SELECT account_email, updated_at FROM account_snapshots
     )
     SELECT s.email,
            min(s.at) AS first_seen,
@@ -56,7 +58,7 @@ export async function listCustomers(db: Database, search: string): Promise<Custo
 
 /** Everything the shop holds about one account. */
 export async function getCustomerFile(db: Database, email: string) {
-  const [customerOrders, customerAddresses, requests, favourites] = await Promise.all([
+  const [customerOrders, customerAddresses, requests, favourites, [snapshot], reviews, [account]] = await Promise.all([
     db
       .select({
         id: orders.id,
@@ -71,6 +73,22 @@ export async function getCustomerFile(db: Database, email: string) {
     db.select().from(addresses).where(eq(addresses.accountEmail, email)).orderBy(desc(addresses.isDefault)),
     db.select().from(supportRequests).where(eq(supportRequests.accountEmail, email)).orderBy(desc(supportRequests.createdAt)),
     db.select().from(wishlistItems).where(eq(wishlistItems.accountEmail, email)).orderBy(asc(wishlistItems.createdAt)),
+    db.select().from(accountSnapshots).where(eq(accountSnapshots.accountEmail, email)),
+    db.select().from(productReviews).where(eq(productReviews.accountEmail, email)).orderBy(desc(productReviews.createdAt)),
+    db.select({ createdAt: customers.createdAt }).from(customers).where(eq(customers.email, email)),
   ]);
-  return { orders: customerOrders, addresses: customerAddresses, requests, favourites };
+  return {
+    orders: customerOrders,
+    addresses: customerAddresses,
+    requests,
+    favourites,
+    reviews,
+    /** The cart and history saved from the customer's browser (re-validated: stored as raw JSON). */
+    cart: parseCartLines(snapshot?.cart),
+    recentlyViewed: Array.isArray(snapshot?.recentlyViewed)
+      ? snapshot.recentlyViewed.filter((slug: unknown): slug is string => typeof slug === "string")
+      : [],
+    savedAt: snapshot?.updatedAt ?? null,
+    signedUpAt: account?.createdAt ?? null,
+  };
 }

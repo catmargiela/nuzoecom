@@ -21,6 +21,11 @@ export function toggleWishlist(slug: string): void {
   );
 }
 
+/** Replaces all favourites (account sync); unknown products are dropped. */
+export function replaceWishlist(slugs: unknown): void {
+  wishlistStore.update(() => parseWishlist(slugs));
+}
+
 /** Current favourites, outside React (e.g. right after a toggle). */
 export function readWishlist(): readonly string[] {
   return wishlistStore.getSnapshot();

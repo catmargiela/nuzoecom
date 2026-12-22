@@ -107,3 +107,12 @@ export function parseCartLines(raw: unknown): readonly CartLine[] {
     return line ? addLine(lines, line.slug, line.colorId, line.quantity) : lines;
   }, EMPTY_CART);
 }
+
+/** Both carts in one: each line once, with the larger of the two quantities. */
+export function mergeCartLines(first: readonly CartLine[], second: readonly CartLine[]): readonly CartLine[] {
+  return second.reduce<readonly CartLine[]>((lines, line) => {
+    const existing = lines.find((current) => isSameLine(current, line.slug, line.colorId));
+    if (!existing) return [...lines, line];
+    return setLineQuantity(lines, line.slug, line.colorId, Math.max(existing.quantity, line.quantity));
+  }, first);
+}

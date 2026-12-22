@@ -31,6 +31,21 @@ export function removeFromCart(slug: string, colorId: ColorId): void {
   cartStore.update((lines) => removeLine(lines, slug, colorId));
 }
 
+/** Replaces the whole cart (account sync). The lines are parsed again, like stored ones. */
+export function replaceCart(lines: unknown): void {
+  cartStore.update(() => parseCartLines(lines));
+}
+
+/** Current cart lines, outside React. */
+export function readCartLines(): readonly CartLine[] {
+  return cartStore.getSnapshot();
+}
+
+/** Client-only hook: the raw cart lines, as stored. */
+export function useCartLines(): readonly CartLine[] {
+  return useSyncExternalStore(cartStore.subscribe, cartStore.getSnapshot, cartStore.getServerSnapshot);
+}
+
 /** Empties the cart once Stripe has confirmed the order. */
 export function clearCart(): void {
   cartStore.update(() => EMPTY_CART);

@@ -20,6 +20,16 @@ export function recordView(slug: string): void {
   historyStore.update((slugs) => (slugs[0] === slug ? slugs : [slug, ...slugs.filter((s) => s !== slug)].slice(0, MAX_ITEMS)));
 }
 
+/** Current history, outside React. */
+export function readHistory(): readonly string[] {
+  return historyStore.getSnapshot();
+}
+
+/** Replaces the history (account sync); unknown products are dropped. */
+export function replaceHistory(slugs: unknown): void {
+  historyStore.update(() => parseHistory(slugs));
+}
+
 export function clearHistory(): void {
   historyStore.update(() => EMPTY);
 }

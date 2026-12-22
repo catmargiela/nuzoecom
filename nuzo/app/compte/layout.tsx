@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { AccountNav, AccountNavList } from "@/components/account/account-nav";
-import { WishlistSync } from "@/components/account/wishlist-sync";
 
 /** Account area: sidebar of sections on the left, the chosen section on the right. */
 export default function AccountLayout({ children }: LayoutProps<"/compte">) {
@@ -16,8 +15,6 @@ export default function AccountLayout({ children }: LayoutProps<"/compte">) {
         {/* Content first on small screens: the sidebar would push it far down. */}
         <div className="lg:order-2">
           {children}
-          {/* Catches favourites saved before signing in or on this device only. */}
-          <WishlistSync />
         </div>
         <aside className="border-t border-line pt-10 lg:order-1 lg:border-t-0 lg:pt-0">
           {/* Dynamic pages are not prerendered with a path: show the sidebar unmarked meanwhile. */}

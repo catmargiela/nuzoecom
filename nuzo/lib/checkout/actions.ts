@@ -3,6 +3,7 @@
 import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import Stripe from "stripe";
+import { rememberCheckoutAddress } from "../account/remember-address";
 import { sessionEmail } from "../auth/session-email";
 import { getDb } from "../db/client";
 import { releaseReservation, reserveFreeShipping } from "../loyalty/reserve";
@@ -134,6 +135,12 @@ export async function startCheckout(rawLines: unknown, rawAddress: unknown, rawU
     return { error: MESSAGES.failed };
   }
   if (!paymentUrl) return { error: MESSAGES.failed };
+  // The next order starts from this address. Never blocks the payment.
+  if (db) {
+    await rememberCheckoutAddress(db, accountEmail, parsed.address).catch((cause: unknown) => {
+      console.error("[checkout] Address not remembered:", cause instanceof Error ? cause.name : "unknown error");
+    });
+  }
   // Outside the try block: redirect() works by throwing.
   redirect(paymentUrl);
 }

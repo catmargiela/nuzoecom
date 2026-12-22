@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
@@ -52,7 +53,7 @@ async function ProductEditor({ params }: Pick<PageProps<"/admin/produits/[slug]"
 export default function AdminProductPage({ params }: PageProps<"/admin/produits/[slug]">) {
   return (
     <>
-      <Link href={routes.adminProducts} className="text-ink-soft hover:text-mauve-deep">← Produits</Link>
+      <BackLink href={routes.adminProducts}>Produits</BackLink>
       <div className="mt-6">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-[4px] bg-shell/60" />}>
           <ProductEditor params={params} />

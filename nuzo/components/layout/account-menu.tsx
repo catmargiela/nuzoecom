@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId } from "react";
+import { forgetLocalAccount } from "@/lib/account/local-owner";
 import { ACCOUNT_MENU } from "@/lib/account/nav";
 import { signOutAction } from "@/lib/auth/actions";
 import { useDisclosure } from "@/lib/hooks/use-disclosure";
@@ -67,7 +68,7 @@ export function AccountMenu({ viewer }: AccountMenuProps) {
           {viewer ? (
             <>
               <hr className="mx-4 my-2 border-line" />
-              <form action={signOutAction}>
+              <form action={signOutAction} onSubmit={forgetLocalAccount}>
                 <button type="submit" className={`${ITEM_CLASS} w-full text-left`}>
                   Se déconnecter
                 </button>

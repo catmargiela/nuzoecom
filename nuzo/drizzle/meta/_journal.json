@@ -43,6 +43,13 @@
       "when": 1797902945520,
       "tag": "0005_ambiguous_captain_universe",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797904431221,
+      "tag": "0006_blushing_lionheart",
+      "breakpoints": true
     }
   ]
 }

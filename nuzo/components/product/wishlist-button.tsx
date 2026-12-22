@@ -1,7 +1,6 @@
 "use client";
 
-import { syncWishlistAction } from "@/lib/wishlist/sync-action";
-import { readWishlist, toggleWishlist, useWishlist } from "@/lib/wishlist/wishlist-store";
+import { toggleWishlist, useWishlist } from "@/lib/wishlist/wishlist-store";
 import { HeartIcon } from "../ui/icons";
 
 interface WishlistButtonProps {
@@ -25,11 +24,8 @@ export function WishlistButton({ slug, name, variant = "floating", className = "
       aria-label={`Favori : ${name}`}
       aria-pressed={saved}
       onClick={() => {
+        // Signed-in customers' favourites are saved to their account by AccountSync.
         toggleWishlist(slug);
-        // Signed-in customers' favourites are mirrored to their account; ignored otherwise.
-        syncWishlistAction(readWishlist()).catch((cause: unknown) => {
-          console.warn("[wishlist] sync failed", cause instanceof Error ? cause.name : cause);
-        });
       }}
       className={`inline-flex items-center justify-center rounded-full text-[1.3rem] text-ink transition-colors ${VARIANTS[variant]} ${className}`}
     >

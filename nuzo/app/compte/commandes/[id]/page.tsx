@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -127,9 +128,7 @@ async function OrderContent({ params }: Pick<PageProps<"/compte/commandes/[id]">
 export default function OrderPage({ params }: PageProps<"/compte/commandes/[id]">) {
   return (
     <>
-      <Link href={routes.orders} className="text-ink-soft hover:text-mauve-deep">
-        ← Mes commandes
-      </Link>
+      <BackLink href={routes.orders}>Mes commandes</BackLink>
       <div className="mt-6">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-[4px] bg-shell/60" />}>
           <OrderContent params={params} />

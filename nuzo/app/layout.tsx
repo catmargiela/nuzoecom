@@ -3,6 +3,7 @@ import { Cormorant_Garamond, EB_Garamond } from "next/font/google";
 import { CartDrawerProvider } from "@/components/cart/cart-drawer-provider";
 import { LiveCatalog } from "@/components/catalog/live-catalog";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
+import { AdminAlertSlot } from "@/components/admin/admin-alert-slot";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { SITE } from "@/lib/site";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <Footer />
+            <AdminAlertSlot />
           </CartDrawerProvider>
         </LiveCatalog>
       </body>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
@@ -104,7 +104,7 @@ async function AdminOrderContent({ params }: Pick<PageProps<"/admin/commandes/[i
 export default function AdminOrderPage({ params }: PageProps<"/admin/commandes/[id]">) {
   return (
     <>
-      <Link href={routes.adminOrders} className="text-ink-soft hover:text-mauve-deep">← Commandes</Link>
+      <BackLink href={routes.adminOrders}>Commandes</BackLink>
       <div className="mt-6">
         <Suspense fallback={<div className="h-96 animate-pulse rounded-[4px] bg-shell/60" />}>
           <AdminOrderContent params={params} />

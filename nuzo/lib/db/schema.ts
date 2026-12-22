@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, jsonb, pgEnum, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 /**
  * Life of an order, in the order the shop moves it forward.
@@ -313,3 +313,15 @@ export const emails = pgTable(
     uniqueIndex("emails_order_kind_uq").on(table.orderId, table.kind).where(sql`${table.kind} <> 'order_status'`),
   ],
 );
+
+/**
+ * What a signed-in customer keeps in the browser (cart, recently viewed), saved per
+ * account so it follows them to another device or after signing out and back in.
+ * Favourites live in wishlist_items. Contents are re-validated on every read.
+ */
+export const accountSnapshots = pgTable("account_snapshots", {
+  accountEmail: text("account_email").primaryKey(),
+  cart: jsonb("cart").notNull().default(sql`'[]'::jsonb`),
+  recentlyViewed: jsonb("recently_viewed").notNull().default(sql`'[]'::jsonb`),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
