@@ -4,7 +4,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GoogleSubmitButton } from "@/components/account/google-submit-button";
 import { SignUpForm } from "@/components/auth/account-forms";
-import { AuthPage, FieldsPlaceholder, OrDivider } from "@/components/auth/auth-page";
+import {
+  AuthPage,
+  FieldsPlaceholder,
+  OrDivider,
+} from "@/components/auth/auth-page";
 import { signInWithGoogle } from "@/lib/auth/actions";
 import { getSession } from "@/lib/auth/session";
 import { routes } from "@/lib/routes";
@@ -19,12 +23,12 @@ async function SignUpPanel() {
   if (session?.user) redirect(routes.account);
   return (
     <>
-      <form action={signInWithGoogle} className="mt-8 w-full">
+      <SignUpForm />
+      <OrDivider />
+      <form action={signInWithGoogle} className="mt-6 w-full">
         <input type="hidden" name="redirectTo" value={routes.account} />
         <GoogleSubmitButton />
       </form>
-      <OrDivider />
-      <SignUpForm />
     </>
   );
 }
@@ -34,17 +38,22 @@ export default function SignUpPage() {
     <AuthPage
       eyebrow="Mon compte"
       title="Créer un compte"
-      intro="En un clic avec Google, ou avec votre e-mail : nous vous enverrons un lien pour confirmer l’adresse."
+      intro="Avec votre e-mail, nous vous enverrons un lien pour confirmer l’adresse. Ou en un clic avec Google."
+      footer={
+        <p>
+          Déjà un compte ?{" "}
+          <Link
+            href={routes.signIn}
+            className="text-mauve-deep underline underline-offset-4"
+          >
+            Se connecter
+          </Link>
+        </p>
+      }
     >
       <Suspense fallback={<FieldsPlaceholder />}>
         <SignUpPanel />
       </Suspense>
-      <p className="mt-8 text-ink-soft">
-        Déjà un compte ?{" "}
-        <Link href={routes.signIn} className="text-mauve-deep underline underline-offset-4">
-          Se connecter
-        </Link>
-      </p>
     </AuthPage>
   );
 }

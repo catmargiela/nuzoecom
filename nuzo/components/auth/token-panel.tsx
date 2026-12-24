@@ -16,7 +16,7 @@ interface MissingTokenProps {
 /** Shown when the page is opened without a usable link. */
 export function MissingToken({ retryHref, retryLabel }: MissingTokenProps): ReactNode {
   return (
-    <div className="mt-8 w-full space-y-4 rounded-[3px] bg-blush px-4 py-4 text-left">
+    <div className="mt-6 w-full space-y-4 rounded-[3px] bg-blush px-4 py-4 text-left">
       <p>Ce lien est incomplet. Ouvrez-le directement depuis l’e-mail reçu, ou demandez-en un nouveau.</p>
       <p className="flex flex-wrap gap-4">
         <Link href={retryHref} className="text-mauve-deep underline underline-offset-4">

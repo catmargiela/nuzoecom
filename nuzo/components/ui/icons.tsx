@@ -158,3 +158,13 @@ export const BellIcon = (props: IconProps) => (
     <path d="M10 20.5a2 2 0 0 0 4 0" />
   </Icon>
 );
+
+export const GiftIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4.5 11h15v9h-15z" />
+    <path d="M3.5 7.5h17V11h-17z" />
+    <path d="M12 7.5V20" />
+    <path d="M12 7.5c-1-2.6-4.6-3.2-4.6-1.2 0 1.3 2.4 1.2 4.6 1.2Z" />
+    <path d="M12 7.5c1-2.6 4.6-3.2 4.6-1.2 0 1.3-2.4 1.2-4.6 1.2Z" />
+  </Icon>
+);

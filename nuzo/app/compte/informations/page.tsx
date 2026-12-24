@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
 import { ProfileForm, type ProfileValues } from "@/components/account/profile-form";
-import { getProfile, type Profile } from "@/lib/account/profile";
+import { getProfile, isProfileComplete, type Profile } from "@/lib/account/profile";
 import { requireAccount } from "@/lib/account/session";
 import { getDb } from "@/lib/db/client";
 import { routes } from "@/lib/routes";
@@ -18,16 +18,11 @@ function formValues(profile: Profile | null, googleName: string | null): Profile
       firstName: profile.firstName ?? "",
       lastName: profile.lastName ?? "",
       birthDate: profile.birthDate ?? "",
-      gender: profile.gender ?? "",
-      declined: [
-        ...(profile.firstName ? [] : ["firstName" as const]),
-        ...(profile.lastName ? [] : ["lastName" as const]),
-        ...(profile.birthDate ? [] : ["birthDate" as const]),
-      ],
+      gender: profile.gender === "unspecified" ? "" : (profile.gender ?? ""),
     };
   }
   const [first = "", ...rest] = googleName?.trim().split(/\s+/) ?? [];
-  return { firstName: first, lastName: rest.join(" "), birthDate: "", gender: "", declined: [] };
+  return { firstName: first, lastName: rest.join(" "), birthDate: "", gender: "" };
 }
 
 async function ProfileContent({ searchParams }: Pick<Props, "searchParams">) {
@@ -36,16 +31,16 @@ async function ProfileContent({ searchParams }: Pick<Props, "searchParams">) {
   const db = getDb();
   if (!db) return <DatabaseUnavailable />;
   const profile = await getProfile(db, account.email);
+  const asking = welcome || !isProfileComplete(profile);
   return (
     <>
-      {welcome || !profile?.completedAt ? (
+      {asking ? (
         <p className="mb-8 max-w-xl text-lg text-ink-soft">
-          Bienvenue ! Quelques informations pour personnaliser votre espace. Chacune est facultative :
-          cochez « Je préfère ne pas préciser » si vous ne souhaitez pas la donner.
+          Bienvenue ! Quelques informations pour personnaliser votre espace.
         </p>
       ) : null}
       <p className="mb-6 text-ink-soft">E-mail du compte : {account.email}</p>
-      <ProfileForm values={formValues(profile, account.name)} welcome={welcome || !profile?.completedAt} />
+      <ProfileForm values={formValues(profile, account.name)} welcome={asking} />
     </>
   );
 }

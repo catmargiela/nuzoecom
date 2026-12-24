@@ -70,13 +70,13 @@ export function AuthForm({ action, submitLabel, pendingLabel, children, footer }
   const [state, formAction] = useActionState(action, INITIAL);
   if (state.done) {
     return (
-      <p role="status" className="mt-8 w-full rounded-[3px] bg-blush px-4 py-4 text-left text-ink">
+      <p role="status" className="mt-6 w-full rounded-[3px] bg-blush px-4 py-4 text-left text-ink">
         {state.done}
       </p>
     );
   }
   return (
-    <form action={formAction} className="mt-8 w-full space-y-4">
+    <form action={formAction} className="mt-6 w-full space-y-4">
       {state.error ? (
         <p role="alert" className="rounded-[3px] bg-blush px-4 py-3 text-left text-mauve-deep">
           {state.error}

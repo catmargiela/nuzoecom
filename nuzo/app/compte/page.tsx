@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
-import { getProfile } from "@/lib/account/profile";
+import { getProfile, isProfileComplete } from "@/lib/account/profile";
 import { requireAccount } from "@/lib/account/session";
 import { isAdmin } from "@/lib/admin/session";
 import { ButtonLink } from "@/components/ui/button";
@@ -58,8 +58,8 @@ async function Dashboard() {
   const account = await requireAccount(routes.account);
   const db = getDb();
   const profile = db ? await getProfile(db, account.email) : null;
-  // First visit to the account (new sign-up, or first Google sign-in): the profile comes first.
-  if (db && !profile?.completedAt) redirect(`${routes.profile}?bienvenue=1`);
+  // First visit to the account, or a profile with a gap: the profile comes first.
+  if (db && !isProfileComplete(profile)) redirect(`${routes.profile}?bienvenue=1`);
   const firstName = profile?.firstName ?? firstNameOf(account.name);
 
   return (

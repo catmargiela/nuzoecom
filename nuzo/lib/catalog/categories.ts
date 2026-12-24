@@ -1,7 +1,7 @@
 import catAccessoires from "@/assets/images/cat-accessoires.webp";
 import catMiroirs from "@/assets/images/cat-miroirs-halo.webp";
 import catNouveautes from "@/assets/images/cat-nouveautes.webp";
-import catRangements from "@/assets/images/cat-rangements.webp";
+import catRangements from "@/assets/images/essentiel-rose-1.webp";
 import hero from "@/assets/images/hero.webp";
 import type { Category, Collection } from "./types";
 

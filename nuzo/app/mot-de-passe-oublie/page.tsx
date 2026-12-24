@@ -15,15 +15,20 @@ export default function ForgotPasswordPage() {
       eyebrow="Mon compte"
       title="Mot de passe oublié"
       intro="Indiquez l’e-mail de votre compte : nous vous enverrons un lien pour en choisir un nouveau."
+      footer={
+        <p className="text-sm">
+          Vous vous connectez avec Google ? Pas de mot de passe à retrouver :{" "}
+          <Link
+            href={routes.signIn}
+            className="text-mauve-deep underline underline-offset-4"
+          >
+            continuer avec Google
+          </Link>
+          .
+        </p>
+      }
     >
       <ForgotPasswordForm />
-      <p className="mt-8 text-sm text-ink-soft">
-        Vous vous connectez avec Google ? Pas de mot de passe à retrouver :{" "}
-        <Link href={routes.signIn} className="text-mauve-deep underline underline-offset-4">
-          continuer avec Google
-        </Link>
-        .
-      </p>
     </AuthPage>
   );
 }
