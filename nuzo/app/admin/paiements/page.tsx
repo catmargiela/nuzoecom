@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
+import { AdminCard, AdminEmpty, AdminPage, AdminSkeleton } from "@/components/admin/admin-ui";
 import { listFailedCheckouts } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/admin/session";
 import { getDb } from "@/lib/db/client";
@@ -13,40 +14,41 @@ const REASONS: Readonly<Record<string, string>> = {
   amount_mismatch: "Montants incohérents",
 };
 
-async function FailedList() {
+async function FailedCheckouts() {
   await requireAdmin();
   const db = getDb();
   if (!db) return <DatabaseUnavailable />;
   const rows = await listFailedCheckouts(db);
-  if (rows.length === 0) return <p className="text-ink-soft">Aucun paiement à vérifier.</p>;
   return (
-    <ul className="divide-y divide-line border-y border-line">
-      {rows.map((row) => (
-        <li key={row.stripeSessionId} className="flex flex-wrap justify-between gap-3 py-3">
-          <span>
-            {REASONS[row.reason] ?? row.reason}
-            <span className="block text-sm text-ink-soft">{row.stripeSessionId}</span>
-          </span>
-          <span className="text-ink-soft">{formatDate(row.createdAt)}</span>
-        </li>
-      ))}
-    </ul>
+    <AdminPage
+      title="Paiements à vérifier"
+      subtitle="Paiements reçus que le site n’a pas pu transformer en commande. Retrouvez chacun dans Stripe en collant son identifiant dans la recherche du tableau de bord, puis traitez-le à la main (envoi ou remboursement)."
+    >
+      <AdminCard flush>
+        {rows.length === 0 ? (
+          <AdminEmpty title="Aucun paiement à vérifier">Tous les paiements ont bien donné une commande.</AdminEmpty>
+        ) : (
+          <ul className="divide-y divide-[#ebebeb]">
+            {rows.map((row) => (
+              <li key={row.stripeSessionId} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-4 py-3">
+                <span className="min-w-0">
+                  <span className="font-semibold">{REASONS[row.reason] ?? row.reason}</span>
+                  <span className="block text-xs break-all text-ink-soft">{row.stripeSessionId}</span>
+                </span>
+                <span className="text-ink-soft">{formatDate(row.createdAt)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </AdminCard>
+    </AdminPage>
   );
 }
 
 export default function FailedCheckoutsPage() {
   return (
-    <section aria-labelledby="failed">
-      <h1 id="failed" className="font-display text-4xl italic">Paiements à vérifier</h1>
-      <p className="mt-2 max-w-2xl text-ink-soft">
-        Paiements reçus que le site n’a pas pu transformer en commande. Retrouvez chacun dans Stripe en collant son
-        identifiant dans la recherche du tableau de bord, puis traitez-le à la main (envoi ou remboursement).
-      </p>
-      <div className="mt-6">
-        <Suspense fallback={<div className="h-40 animate-pulse rounded-[4px] bg-shell/60" />}>
-          <FailedList />
-        </Suspense>
-      </div>
-    </section>
+    <Suspense fallback={<AdminSkeleton title="Paiements à vérifier" />}>
+      <FailedCheckouts />
+    </Suspense>
   );
 }

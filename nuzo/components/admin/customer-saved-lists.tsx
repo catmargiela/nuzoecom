@@ -4,6 +4,7 @@ import { COLORS, isColorId } from "@/lib/catalog/colors";
 import { getProduct } from "@/lib/catalog/queries";
 import { formatDate, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import { ADMIN_LINK } from "./admin-ui";
 
 interface CartListProps {
   lines: readonly CartLine[];
@@ -12,14 +13,14 @@ interface CartListProps {
 /** The customer's current cart, as saved from their browser. */
 export function SavedCartList({ lines }: CartListProps) {
   return (
-    <ul className="divide-y divide-line rounded-[4px] border border-line bg-ivory">
+    <ul className="divide-y divide-[#ebebeb]">
       {lines.map((line) => {
         const product = getProduct(line.slug);
         const color = isColorId(line.colorId) ? COLORS[line.colorId].name : line.colorId;
         return (
-          <li key={`${line.slug}-${line.colorId}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <li key={`${line.slug}-${line.colorId}`} className="flex flex-wrap items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
             <span>
-              {product ? <Link href={routes.product(product.slug)} className="hover:text-mauve-deep">{product.name}</Link> : line.slug}
+              {product ? <Link href={routes.product(product.slug)} className={ADMIN_LINK}>{product.name}</Link> : line.slug}
               <span className="text-ink-soft"> · {color} · × {line.quantity}</span>
             </span>
             {product ? <span>{formatPrice(product.priceCents * line.quantity)}</span> : null}
@@ -41,7 +42,7 @@ export function ViewedList({ slugs }: SlugListProps) {
       {slugs.map((slug) => {
         const product = getProduct(slug);
         return (
-          <li key={slug} className="rounded-full border border-line px-4 py-1.5">
+          <li key={slug} className="rounded-lg bg-[#ebebeb] px-2.5 py-1">
             {product ? <Link href={routes.product(product.slug)}>{product.name}</Link> : slug}
           </li>
         );
@@ -66,10 +67,10 @@ interface ReviewListProps {
 /** Reviews the customer wrote, hidden ones included. */
 export function CustomerReviewList({ reviews }: ReviewListProps) {
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-[#ebebeb]">
       {reviews.map((review) => (
-        <li key={review.id} className="rounded-[4px] border border-line bg-ivory p-4">
-          <p className="text-sm text-ink-soft">
+        <li key={review.id} className="py-3 first:pt-0 last:pb-0">
+          <p className="text-xs text-ink-soft">
             {getProduct(review.productSlug)?.name ?? review.productSlug} · {review.rating}/5 · {formatDate(review.createdAt)}
             {review.hidden ? " · masqué" : ""}
           </p>
@@ -116,9 +117,9 @@ export function CustomerProfile({ profile, passwordConfirmed }: CustomerProfileP
     ["Connexion", signInMethods(passwordConfirmed)],
   ] as const;
   return (
-    <dl className="grid gap-x-6 gap-y-2 rounded-[4px] border border-line bg-ivory p-4 sm:grid-cols-[10rem_1fr]">
+    <dl className="space-y-2">
       {rows.map(([label, value]) => (
-        <div key={label} className="contents">
+        <div key={label}>
           <dt className="text-ink-soft">{label}</dt>
           <dd>{value}</dd>
         </div>

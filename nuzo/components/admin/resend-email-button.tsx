@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { resendEmailAction, type ResendState } from "@/lib/admin/email-actions";
+import { adminButton } from "./admin-ui";
 
 interface ResendEmailButtonProps {
   id: string;
@@ -17,11 +18,11 @@ export function ResendEmailButton({ id }: ResendEmailButtonProps) {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full border border-mauve px-4 py-1 text-sm text-mauve-deep transition-colors hover:bg-mauve hover:text-ivory disabled:opacity-60"
+        className={adminButton("secondary")}
       >
         {pending ? "Envoi…" : "Renvoyer"}
       </button>
-      <p role="status" className="text-sm text-mauve-deep empty:hidden">{state.message ?? ""}</p>
+      <p role="status" className="text-ink-soft empty:hidden">{state.message ?? ""}</p>
     </form>
   );
 }

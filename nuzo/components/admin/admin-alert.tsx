@@ -69,7 +69,9 @@ export function AdminAlert() {
           </div>
         </div>
       ) : null}
+      {/* Hidden in the back office, whose top bar has its own bell. */}
       <Link
+        data-site-chrome
         href={routes.adminNotifications}
         className="inline-flex items-center gap-2 rounded-full bg-mauve px-4 py-2 text-ivory shadow-lg transition-colors hover:bg-mauve-deep"
       >

@@ -6,8 +6,8 @@ import type { OrderStatus } from "@/lib/db/schema";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { STATUS_LABELS } from "@/lib/orders/status";
 import { NEXT_STATUSES } from "@/lib/orders/transitions";
-import { buttonClasses } from "../ui/button";
 import { ADMIN_INPUT, AdminField, FormFeedback } from "./admin-form-pieces";
+import { adminButton } from "./admin-ui";
 
 const INITIAL: AdminFormState = { error: null, done: false };
 
@@ -26,10 +26,11 @@ export function StatusForm({ orderId, current, carrier, tracking }: StatusFormPr
   const hydrated = useHydrated();
 
   if (options.length === 0) return <p className="text-ink-soft">Aucune étape suivante pour ce statut.</p>;
-  if (!hydrated) return <div className="h-48 animate-pulse rounded-[4px] bg-shell/60" />;
+  if (!hydrated) return <div className="h-48 animate-pulse rounded-lg bg-[#f1f1f1]" />;
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
+    if (next === "cancelled" && !window.confirm("Annuler cette commande ? Le client sera prévenu.")) return;
     const data = new FormData(event.currentTarget);
     startTransition(() => action(data));
   };
@@ -66,8 +67,8 @@ export function StatusForm({ orderId, current, carrier, tracking }: StatusFormPr
         <textarea name="note" maxLength={500} rows={2} className={ADMIN_INPUT} />
       </AdminField>
       <FormFeedback error={state.error} done={state.done} doneText="Statut mis à jour, le client est notifié." />
-      <button type="submit" disabled={pending} className={buttonClasses("primary")}>
-        {pending ? "Mise à jour…" : "Mettre à jour"}
+      <button type="submit" disabled={pending} className={adminButton(next === "cancelled" ? "critical" : "primary")}>
+        {pending ? "Mise à jour…" : next === "" ? "Mettre à jour" : `Passer en « ${STATUS_LABELS[next]} »`}
       </button>
     </form>
   );

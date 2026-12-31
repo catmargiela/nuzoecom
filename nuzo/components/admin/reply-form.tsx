@@ -3,8 +3,8 @@
 import { startTransition, useActionState, type FormEvent } from "react";
 import { replySupportAction, type AdminFormState } from "@/lib/admin/actions";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
-import { buttonClasses } from "../ui/button";
 import { ADMIN_INPUT, AdminField, FormFeedback } from "./admin-form-pieces";
+import { adminButton } from "./admin-ui";
 
 const INITIAL: AdminFormState = { error: null, done: false };
 
@@ -15,7 +15,7 @@ interface ReplyFormProps {
 export function ReplyForm({ requestId }: ReplyFormProps) {
   const [state, action, pending] = useActionState(replySupportAction, INITIAL);
   const hydrated = useHydrated();
-  if (!hydrated) return <div className="h-32 animate-pulse rounded-[4px] bg-shell/60" />;
+  if (!hydrated) return <div className="h-32 animate-pulse rounded-lg bg-[#f1f1f1]" />;
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -30,7 +30,7 @@ export function ReplyForm({ requestId }: ReplyFormProps) {
         <textarea name="reply" required maxLength={4000} rows={4} className={ADMIN_INPUT} />
       </AdminField>
       <FormFeedback error={state.error} done={state.done} doneText="Réponse envoyée dans l’espace du client." />
-      <button type="submit" disabled={pending} className={buttonClasses("primary", "py-2.5")}>
+      <button type="submit" disabled={pending} className={adminButton()}>
         {pending ? "Envoi…" : "Répondre"}
       </button>
     </form>

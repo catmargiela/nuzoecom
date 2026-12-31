@@ -38,7 +38,7 @@ function FooterColumn({ title, links }: FooterColumnProps) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-shell/55">
+    <footer data-site-chrome className="border-t border-line bg-shell/55">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10 lg:py-16">
         <div className="flex flex-col items-center text-center sm:col-span-3 lg:col-span-1">
           <BrandLockup />

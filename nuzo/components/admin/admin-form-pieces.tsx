@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
-export const ADMIN_INPUT = "mt-1 w-full rounded-[3px] border border-line bg-ivory px-3 py-2 text-ink focus:border-mauve focus:outline-none focus-visible:ring-2 focus-visible:ring-mauve/40";
+export const ADMIN_INPUT = 
+  // 16px on phones: below that, iOS zooms into the field.
+  "min-h-9 w-full rounded-lg border border-[#8a8a8a] bg-white px-3 py-1.5 text-base text-ink placeholder:text-[#616161] hover:border-[#616161] focus:border-[#005bd3] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#005bd3] sm:text-sm";
 
 interface AdminFieldProps {
   label: string;
@@ -10,8 +12,8 @@ interface AdminFieldProps {
 /** A labelled control of the back office (label wraps the control). */
 export function AdminField({ label, children }: AdminFieldProps) {
   return (
-    <label className="block text-[0.95rem]">
-      {label}
+    <label className="block">
+      <span className="mb-1 block">{label}</span>
       {children}
     </label>
   );
@@ -25,7 +27,7 @@ interface FormFeedbackProps {
 
 export function FormFeedback({ error, done, doneText }: FormFeedbackProps) {
   return (
-    <p role="status" className="text-sm text-mauve-deep empty:hidden">
+    <p role="status" className={`rounded-lg px-3 py-2 font-medium empty:hidden ${error ? "bg-[#fedad9] text-[#8e1f0b]" : "bg-[#cdfee1] text-[#014b40]"}`}>
       {error ?? (done ? doneText : "")}
     </p>
   );

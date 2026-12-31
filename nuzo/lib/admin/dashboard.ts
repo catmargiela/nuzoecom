@@ -10,12 +10,22 @@ export interface AdminCounters {
   readonly failedPayments: number;
 }
 
+/** Sales of one day, Paris time. */
+export interface DailySales {
+  /** "2026-12-31". */
+  readonly day: string;
+  readonly cents: number;
+  readonly orders: number;
+}
+
 export interface AdminDashboard extends AdminCounters {
   readonly revenueTodayCents: number;
   readonly revenue30dCents: number;
   readonly orders30d: number;
   readonly customers: number;
   readonly shippedInTransit: number;
+  /** The last 30 days, today included, oldest first; days without sales are there too. */
+  readonly dailySales: readonly DailySales[];
 }
 
 const toNumber = (value: unknown): number => Number(value ?? 0) || 0;
@@ -40,14 +50,27 @@ export async function getAdminCounters(db: Database): Promise<AdminCounters> {
   };
 }
 
+async function getDailySales(db: Database): Promise<DailySales[]> {
+  const result = await db.execute(sql`
+    SELECT to_char(d.day, 'YYYY-MM-DD') AS day, coalesce(sum(o.total_cents), 0) AS cents, count(o.id) AS orders
+    FROM generate_series(
+      (now() AT TIME ZONE 'Europe/Paris')::date - 29,
+      (now() AT TIME ZONE 'Europe/Paris')::date,
+      interval '1 day'
+    ) AS d(day)
+    LEFT JOIN orders o ON (o.created_at AT TIME ZONE 'Europe/Paris')::date = d.day::date AND ${SOLD}
+    GROUP BY d.day
+    ORDER BY d.day
+  `);
+  return result.rows.map((row) => ({ day: String(row.day), cents: toNumber(row.cents), orders: toNumber(row.orders) }));
+}
+
 export async function getAdminDashboard(db: Database): Promise<AdminDashboard> {
-  const [counters, result] = await Promise.all([
+  const [counters, dailySales, result] = await Promise.all([
     getAdminCounters(db),
+    getDailySales(db),
     db.execute(sql`
       SELECT
-        (SELECT coalesce(sum(total_cents), 0) FROM orders
-          WHERE ${SOLD} AND created_at >= date_trunc('day', now() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS revenue_today,
-        (SELECT coalesce(sum(total_cents), 0) FROM orders WHERE ${SOLD} AND created_at >= now() - interval '30 days') AS revenue_30d,
         (SELECT count(*) FROM orders WHERE created_at >= now() - interval '30 days') AS orders_30d,
         (SELECT count(*) FROM customers) AS customers,
         (SELECT count(*) FROM orders WHERE status = 'shipped') AS in_transit
@@ -56,10 +79,11 @@ export async function getAdminDashboard(db: Database): Promise<AdminDashboard> {
   const row = result.rows[0] ?? {};
   return {
     ...counters,
-    revenueTodayCents: toNumber(row.revenue_today),
-    revenue30dCents: toNumber(row.revenue_30d),
+    revenueTodayCents: dailySales.at(-1)?.cents ?? 0,
+    revenue30dCents: dailySales.reduce((sum, day) => sum + day.cents, 0),
     orders30d: toNumber(row.orders_30d),
     customers: toNumber(row.customers),
     shippedInTransit: toNumber(row.in_transit),
+    dailySales,
   };
 }

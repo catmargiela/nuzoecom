@@ -17,6 +17,9 @@ function searchCondition(search: string): SQL | undefined {
   return or(ilike(orders.email, pattern), ilike(orders.customerName, pattern));
 }
 
+/** Longest order list shown at once. */
+export const MAX_ORDERS = 200;
+
 export function listAllOrders(db: Database, filter: OrderFilter, search: string) {
   const conditions = [
     filter.statuses ? inArray(orders.status, [...filter.statuses]) : undefined,
@@ -35,7 +38,7 @@ export function listAllOrders(db: Database, filter: OrderFilter, search: string)
     .from(orders)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(orders.createdAt))
-    .limit(200);
+    .limit(MAX_ORDERS);
 }
 
 export async function getAdminOrder(db: Database, id: string) {

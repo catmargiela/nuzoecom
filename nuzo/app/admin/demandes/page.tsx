@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
+import { ADMIN_LINK, AdminCard, AdminEmpty, AdminPage, AdminSkeleton, AdminTabs } from "@/components/admin/admin-ui";
 import { ReplyForm } from "@/components/admin/reply-form";
 import { closeSupportAction } from "@/lib/admin/actions";
 import { listAllSupportRequests } from "@/lib/admin/queries";
@@ -11,7 +13,7 @@ import { routes } from "@/lib/routes";
 
 const STATUS_TEXT: Readonly<Record<SupportStatus, string>> = { open: "À traiter", answered: "Répondu", closed: "Clos" };
 
-async function RequestsList({ searchParams }: Pick<PageProps<"/admin/demandes">, "searchParams">) {
+async function SupportRequests({ searchParams }: Pick<PageProps<"/admin/demandes">, "searchParams">) {
   const params = await searchParams;
   await requireAdmin();
   const db = getDb();
@@ -20,56 +22,53 @@ async function RequestsList({ searchParams }: Pick<PageProps<"/admin/demandes">,
   const requests = await listAllSupportRequests(db, status);
 
   return (
-    <div className="space-y-6">
-      <ul className="flex gap-2">
-        {SUPPORT_STATUSES.map((s) => (
-          <li key={s}>
-            <a
-              href={`${routes.adminSupport}?statut=${s}`}
-              aria-current={s === status ? "true" : undefined}
-              className="block rounded-full border border-line px-4 py-1.5 aria-[current=true]:bg-mauve aria-[current=true]:text-ivory"
-            >
-              {STATUS_TEXT[s]}
-            </a>
-          </li>
-        ))}
-      </ul>
-      {requests.length === 0 ? <p className="text-ink-soft">Aucune demande.</p> : null}
-      <ul className="space-y-5">
-        {requests.map((request) => (
-          <li key={request.id} className="rounded-[4px] border border-line bg-ivory p-5">
-            <p className="text-sm text-ink-soft">
-              {request.accountEmail} · {request.subject}
-              {request.orderNumber ? ` · commande n° ${request.orderNumber}` : ""} · {formatDate(request.createdAt)}
-            </p>
-            <p className="mt-2 whitespace-pre-line">{request.message}</p>
-            {request.reply ? (
-              <p className="mt-3 whitespace-pre-line rounded-[3px] bg-blush px-4 py-3">{request.reply}</p>
-            ) : (
-              <div className="mt-4"><ReplyForm requestId={request.id} /></div>
-            )}
-            {request.status !== "closed" ? (
-              <form action={closeSupportAction} className="mt-3">
-                <input type="hidden" name="id" value={request.id} />
-                <button type="submit" className="text-sm text-mauve-deep underline-offset-4 hover:underline">Clore la demande</button>
-              </form>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <AdminPage narrow title="Demandes clients">
+      <AdminCard flush>
+        <AdminTabs
+          label="Filtrer par statut"
+          tabs={SUPPORT_STATUSES.map((s) => ({ label: STATUS_TEXT[s], href: `${routes.adminSupport}?statut=${s}`, current: s === status }))}
+        />
+        {requests.length === 0 ? <AdminEmpty title="Aucune demande" /> : null}
+        <ul className="divide-y divide-line">
+          {requests.map((request) => (
+            <li key={request.id} className="space-y-3 p-4">
+              <div>
+                <div className="flex flex-wrap justify-between gap-x-4">
+                  <h2 className="font-semibold">{request.subject}</h2>
+                  <span className="text-ink-soft">{formatDate(request.createdAt)}</span>
+                </div>
+                <p className="text-ink-soft">
+                  <Link href={routes.adminCustomer(request.accountEmail)} className={ADMIN_LINK}>{request.accountEmail}</Link>
+                  {request.orderNumber ? ` · commande #${request.orderNumber}` : ""}
+                </p>
+              </div>
+              <p className="whitespace-pre-line">{request.message}</p>
+              {request.reply ? (
+                <div className="rounded-lg bg-[#f1f1f1] px-3 py-2">
+                  <p className="text-xs font-semibold text-ink-soft">Votre réponse</p>
+                  <p className="whitespace-pre-line">{request.reply}</p>
+                </div>
+              ) : (
+                <ReplyForm requestId={request.id} />
+              )}
+              {request.status !== "closed" ? (
+                <form action={closeSupportAction}>
+                  <input type="hidden" name="id" value={request.id} />
+                  <button type="submit" className={`cursor-pointer ${ADMIN_LINK}`}>Clore la demande</button>
+                </form>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </AdminCard>
+    </AdminPage>
   );
 }
 
 export default function AdminSupportPage({ searchParams }: PageProps<"/admin/demandes">) {
   return (
-    <section aria-labelledby="support">
-      <h1 id="support" className="font-display text-4xl italic">Demandes clients</h1>
-      <div className="mt-6">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-[4px] bg-shell/60" />}>
-          <RequestsList searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </section>
+    <Suspense fallback={<AdminSkeleton title="Demandes clients" />}>
+      <SupportRequests searchParams={searchParams} />
+    </Suspense>
   );
 }

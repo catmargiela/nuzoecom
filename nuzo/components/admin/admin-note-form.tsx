@@ -3,8 +3,8 @@
 import { startTransition, useActionState, type FormEvent } from "react";
 import { saveAdminNoteAction, type AdminFormState } from "@/lib/admin/actions";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
-import { buttonClasses } from "../ui/button";
 import { ADMIN_INPUT, AdminField, FormFeedback } from "./admin-form-pieces";
+import { adminButton } from "./admin-ui";
 
 const INITIAL: AdminFormState = { error: null, done: false };
 
@@ -17,7 +17,7 @@ interface AdminNoteFormProps {
 export function AdminNoteForm({ orderId, note }: AdminNoteFormProps) {
   const [state, action, pending] = useActionState(saveAdminNoteAction, INITIAL);
   const hydrated = useHydrated();
-  if (!hydrated) return <div className="h-32 animate-pulse rounded-[4px] bg-shell/60" />;
+  if (!hydrated) return <div className="h-32 animate-pulse rounded-lg bg-[#f1f1f1]" />;
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -28,11 +28,11 @@ export function AdminNoteForm({ orderId, note }: AdminNoteFormProps) {
   return (
     <form onSubmit={submit} className="space-y-3">
       <input type="hidden" name="id" value={orderId} />
-      <AdminField label="Note interne (jamais visible par le client)">
+      <AdminField label="Jamais visible par le client">
         <textarea name="note" defaultValue={note ?? ""} maxLength={2000} rows={3} placeholder="Réf. fournisseur, appel client, détail d’emballage…" className={ADMIN_INPUT} />
       </AdminField>
       <FormFeedback error={state.error} done={state.done} doneText="Note enregistrée." />
-      <button type="submit" disabled={pending} className={buttonClasses("outline", "py-2.5")}>
+      <button type="submit" disabled={pending} className={adminButton("secondary")}>
         {pending ? "Enregistrement…" : "Enregistrer la note"}
       </button>
     </form>

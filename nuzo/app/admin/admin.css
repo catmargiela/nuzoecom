@@ -1,0 +1,27 @@
+/*
+ * Back-office look (neutral greys, white cards, sans-serif). The admin layout renders
+ * [data-admin="on"] (components/admin/admin-theme.tsx); while it is shown, the site palette and fonts are swapped and the
+ * shop's own header, footer and intro are hidden. Visitors who are not admins get the
+ * regular "not found" page: the marker is gone, so the shop's look comes back by itself.
+ */
+body:has([data-admin="on"]) {
+  --color-cream: #f1f1f1;
+  --color-ivory: #ffffff;
+  --color-blush: #f7f7f7;
+  --color-shell: #ebebeb;
+  --color-powder: #d4d4d4;
+  --color-mauve: #303030;
+  --color-mauve-deep: #005bd3;
+  --color-ink: #303030;
+  --color-ink-soft: #616161;
+  --color-line: #e3e3e3;
+  --font-garamond: var(--font-inter);
+  --font-cormorant: var(--font-inter);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+body:has([data-admin="on"]) :is([data-site-chrome], .site-intro) {
+  display: none;
+}

@@ -161,3 +161,17 @@ export const GiftIcon = (props: IconProps) => (
     <path d="M12 7.5c1-2.6 4.6-3.2 4.6-1.2 0 1.3-2.4 1.2-4.6 1.2Z" />
   </Icon>
 );
+
+export const TagIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12.5 3.5H20a.5.5 0 0 1 .5.5v7.5L12 20.2a1 1 0 0 1-1.4 0l-6.8-6.8a1 1 0 0 1 0-1.4z" />
+    <circle cx="16.5" cy="7.5" r="1.2" />
+  </Icon>
+);
+
+export const StoreIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4.5 4.5h15l1.5 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z" />
+    <path d="M5 12.5V20h14v-7.5M10 20v-4.5h4V20" />
+  </Icon>
+);

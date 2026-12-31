@@ -33,7 +33,7 @@ function MainNavigation() {
  */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-cream/90 backdrop-blur-md">
+    <header data-site-chrome className="sticky top-0 z-40 border-b border-line/60 bg-cream/90 backdrop-blur-md">
       <div className="mx-auto grid h-[4.75rem] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 sm:px-6 lg:h-[5.5rem] lg:px-10">
         <div className="flex items-center gap-0.5 sm:gap-2">
           <MobileMenu />

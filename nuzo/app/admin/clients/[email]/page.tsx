@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { BackLink } from "@/components/ui/back-link";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
-import { StatusBadge } from "@/components/account/status-badge";
+import { ADMIN_LINK, AdminBadge, AdminCard, AdminPage, AdminSkeleton } from "@/components/admin/admin-ui";
+import { OrdersTable } from "@/components/admin/orders-table";
 import { CustomerProfile, CustomerReviewList, SavedCartList, ViewedList } from "@/components/admin/customer-saved-lists";
 import { getCustomerFile } from "@/lib/admin/customers";
 import { requireAdmin } from "@/lib/admin/session";
@@ -30,39 +30,22 @@ interface SectionProps {
   title: string;
   empty: string;
   count: number;
+  /** For tables, which run edge to edge. */
+  flush?: boolean;
   children: ReactNode;
 }
 
-function Section({ title, empty, count, children }: SectionProps) {
+function Section({ title, empty, count, flush = false, children }: SectionProps) {
+  const isEmpty = count === 0;
   return (
-    <section className="space-y-3">
-      <h2 className="font-display text-2xl">
-        {title} <span className="text-ink-soft">({count})</span>
-      </h2>
-      {count === 0 ? <p className="text-ink-soft">{empty}</p> : children}
-    </section>
+    <AdminCard title={<>{title} <span className="font-normal text-ink-soft">({count})</span></>} flush={flush && !isEmpty}>
+      {isEmpty ? <p className="text-ink-soft">{empty}</p> : children}
+    </AdminCard>
   );
 }
 
 interface FileProps {
   file: CustomerFile;
-}
-
-function OrdersList({ file }: FileProps) {
-  return (
-    <ul className="divide-y divide-line border-y border-line">
-      {file.orders.map((order) => (
-        <li key={order.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
-          <Link href={routes.adminOrder(order.id)} className="text-mauve-deep underline-offset-4 hover:underline">
-            N° {order.number}
-          </Link>
-          <span className="text-ink-soft">{formatDate(order.createdAt)}</span>
-          <StatusBadge status={order.status} />
-          <span>{formatPrice(order.totalCents)}</span>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 function FavouritesList({ file }: FileProps) {
@@ -71,8 +54,8 @@ function FavouritesList({ file }: FileProps) {
       {file.favourites.map((item) => {
         const product = getProduct(item.productSlug);
         return (
-          <li key={item.productSlug} className="rounded-full border border-line px-4 py-1.5">
-            {product ? <Link href={routes.product(product.slug)}>{product.name}</Link> : item.productSlug}
+          <li key={item.productSlug} className="rounded-lg bg-[#ebebeb] px-2.5 py-1">
+            {product ? <Link href={routes.product(product.slug)} className={ADMIN_LINK}>{product.name}</Link> : item.productSlug}
           </li>
         );
       })}
@@ -82,10 +65,10 @@ function FavouritesList({ file }: FileProps) {
 
 function AddressesList({ file }: FileProps) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="divide-y divide-[#ebebeb]">
       {file.addresses.map((address) => (
-        <li key={address.id} className="rounded-[4px] border border-line bg-ivory p-4">
-          {address.isDefault ? <p className="eyebrow">Par défaut</p> : null}
+        <li key={address.id} className="py-3 first:pt-0 last:pb-0">
+          {address.isDefault ? <p className="mb-1"><AdminBadge>Par défaut</AdminBadge></p> : null}
           <p>{address.firstName} {address.lastName} · {address.phone}</p>
           <p className="text-ink-soft">
             {address.line1}{address.line2 ? `, ${address.line2}` : ""}, {address.postalCode} {address.city}, {address.country}
@@ -98,12 +81,12 @@ function AddressesList({ file }: FileProps) {
 
 function RequestsList({ file }: FileProps) {
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-[#ebebeb]">
       {file.requests.map((request) => (
-        <li key={request.id} className="rounded-[4px] border border-line bg-ivory p-4">
-          <p className="text-sm text-ink-soft">{request.subject} · {formatDate(request.createdAt)} · {request.status}</p>
+        <li key={request.id} className="py-3 first:pt-0 last:pb-0">
+          <p className="text-xs text-ink-soft">{request.subject} · {formatDate(request.createdAt)} · {request.status}</p>
           <p className="mt-1 whitespace-pre-line">{request.message}</p>
-          {request.reply ? <p className="mt-2 whitespace-pre-line rounded-[3px] bg-blush px-3 py-2">{request.reply}</p> : null}
+          {request.reply ? <p className="mt-2 whitespace-pre-line rounded-lg bg-[#f1f1f1] px-3 py-2">{request.reply}</p> : null}
         </li>
       ))}
     </ul>
@@ -118,46 +101,53 @@ async function CustomerContent({ params }: Pick<PageProps<"/admin/clients/[email
   const db = getDb();
   if (!db) return <DatabaseUnavailable />;
   const [file, points] = await Promise.all([getCustomerFile(db, email), getLoyaltyBalance(db, email)]);
-  const returns = { ...file, orders: file.orders.filter((order) => RETURN_STATUSES.has(order.status)) };
+  const returns = file.orders.filter((order) => RETURN_STATUSES.has(order.status));
   const spent = file.orders
     .filter((order) => order.status !== "refunded" && order.status !== "cancelled")
     .reduce((sum, order) => sum + order.totalCents, 0);
 
   return (
-    <div className="space-y-10">
-      <header>
-        <h1 className="font-display text-4xl italic">{email}</h1>
-        <p className="mt-1 text-ink-soft">{file.orders.length} commande(s) · {formatPrice(spent)} dépensés · {points} point(s) de fidélité</p>
-        <p className="text-sm text-ink-soft">
+    <AdminPage
+      narrow
+      title={email}
+      subtitle={
+        <>
           {file.signedUpAt ? `Compte créé le ${formatDate(file.signedUpAt)}` : "Jamais connecté"}
           {file.savedAt ? ` · Dernière activité enregistrée le ${formatDate(file.savedAt)}` : ""}
-        </p>
-      </header>
-      <section className="space-y-3">
-        <h2 className="font-display text-2xl">Informations</h2>
-        <CustomerProfile profile={file.profile} passwordConfirmed={file.passwordConfirmed} />
-      </section>
-      <Section title="Commandes" empty="Aucune commande." count={file.orders.length}><OrdersList file={file} /></Section>
-      <Section title="Retours et remboursements" empty="Aucun retour." count={returns.orders.length}><OrdersList file={returns} /></Section>
-      <Section title="Panier en cours" empty="Panier vide." count={file.cart.length}><SavedCartList lines={file.cart} /></Section>
-      <Section title="Favoris" empty="Aucun favori enregistré sur son compte." count={file.favourites.length}><FavouritesList file={file} /></Section>
-      <Section title="Adresses" empty="Aucune adresse enregistrée." count={file.addresses.length}><AddressesList file={file} /></Section>
-      <Section title="Messages" empty="Aucun message." count={file.requests.length}><RequestsList file={file} /></Section>
-      <Section title="Avis laissés" empty="Aucun avis." count={file.reviews.length}><CustomerReviewList reviews={file.reviews} /></Section>
-      <Section title="Produits consultés récemment" empty="Aucun produit consulté." count={file.recentlyViewed.length}><ViewedList slugs={file.recentlyViewed} /></Section>
-    </div>
+        </>
+      }
+      back={{ href: routes.adminCustomers, label: "Clients" }}
+    >
+      <AdminCard>
+        <dl className="grid grid-cols-3 gap-4 [&_dd]:text-lg [&_dd]:font-bold [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-ink-soft">
+          <div><dt>Dépensé</dt><dd>{formatPrice(spent)}</dd></div>
+          <div><dt>Commandes</dt><dd>{file.orders.length}</dd></div>
+          <div><dt>Points de fidélité</dt><dd>{points}</dd></div>
+        </dl>
+      </AdminCard>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <Section title="Commandes" empty="Aucune commande." count={file.orders.length} flush><OrdersTable orders={file.orders} /></Section>
+          <Section title="Retours et remboursements" empty="Aucun retour." count={returns.length} flush><OrdersTable orders={returns} /></Section>
+          <Section title="Messages" empty="Aucun message." count={file.requests.length}><RequestsList file={file} /></Section>
+          <Section title="Avis laissés" empty="Aucun avis." count={file.reviews.length}><CustomerReviewList reviews={file.reviews} /></Section>
+        </div>
+        <div className="space-y-4">
+          <AdminCard title="Informations"><CustomerProfile profile={file.profile} passwordConfirmed={file.passwordConfirmed} /></AdminCard>
+          <Section title="Adresses" empty="Aucune adresse enregistrée." count={file.addresses.length}><AddressesList file={file} /></Section>
+          <Section title="Panier en cours" empty="Panier vide." count={file.cart.length}><SavedCartList lines={file.cart} /></Section>
+          <Section title="Favoris" empty="Aucun favori enregistré sur son compte." count={file.favourites.length}><FavouritesList file={file} /></Section>
+          <Section title="Produits consultés récemment" empty="Aucun produit consulté." count={file.recentlyViewed.length}><ViewedList slugs={file.recentlyViewed} /></Section>
+        </div>
+      </div>
+    </AdminPage>
   );
 }
 
 export default function AdminCustomerPage({ params }: PageProps<"/admin/clients/[email]">) {
   return (
-    <>
-      <BackLink href={routes.adminCustomers}>Clients</BackLink>
-      <div className="mt-6">
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-[4px] bg-shell/60" />}>
-          <CustomerContent params={params} />
-        </Suspense>
-      </div>
-    </>
+    <Suspense fallback={<AdminSkeleton />}>
+      <CustomerContent params={params} />
+    </Suspense>
   );
 }
