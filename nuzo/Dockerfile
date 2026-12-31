@@ -15,6 +15,7 @@ WORKDIR /app
 # Owned by the server's user: refreshed pages and resized images are written to .next.
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
