@@ -1,8 +1,9 @@
 import Image from "next/image";
-import heroImage from "@/assets/images/hero.webp";
+import heroImage from "@/assets/images/hero-scene.webp";
 import { routes } from "@/lib/routes";
 import { ButtonLink } from "../ui/button";
 import { ArrowRightIcon } from "../ui/icons";
+import { HeroVideo } from "./hero-video";
 
 export function Hero() {
   return (
@@ -33,6 +34,7 @@ export function Hero() {
             sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, 100vw"
             className="fade-edge object-cover"
           />
+          <HeroVideo src="/videos/hero-scene.mp4" />
         </div>
       </div>
     </section>
