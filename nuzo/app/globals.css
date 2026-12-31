@@ -43,6 +43,51 @@
   }
 }
 
+/* Opening intro (components/brand/site-intro.tsx): about 2.6 s, on every full page load. */
+.site-intro {
+  animation: intro-veil 0.7s cubic-bezier(0.65, 0, 0.35, 1) 1.9s both;
+}
+.site-intro-mark {
+  animation: intro-mark 1s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+.site-intro-name {
+  animation: intro-name 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+.site-intro-baseline {
+  animation: intro-fade-up 0.8s ease 1s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-intro {
+    display: none;
+  }
+}
+@keyframes intro-veil {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-2%);
+  }
+}
+@keyframes intro-mark {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+}
+@keyframes intro-name {
+  from {
+    opacity: 0;
+    letter-spacing: 0.8em;
+    filter: blur(4px);
+  }
+}
+@keyframes intro-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @theme inline {
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
   --font-serif: var(--font-garamond), "EB Garamond", Georgia, serif;
