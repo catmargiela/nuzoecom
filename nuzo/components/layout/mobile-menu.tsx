@@ -55,6 +55,7 @@ export function MobileMenu() {
             <MenuGroup
               title="La maison"
               links={[
+                { label: "Accueil", href: routes.home },
                 { label: "À propos", href: routes.about },
                 { label: "Mon espace", href: routes.account },
               ]}
