@@ -1,52 +1,49 @@
-import { Boxes, ChartColumn, CreditCard, FolderOpen, Home, LogOut, Mail, Menu, MessageSquare, Package, ShoppingBag, Star, Users, type LucideIcon } from "lucide-react";
-import { useState } from "react";
-import { NavLink, Outlet, ScrollRestoration } from "react-router";
-import { useAction } from "../lib/hooks";
+import { LogOut, Menu } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, Outlet, ScrollRestoration, useLocation, useOutletContext } from "react-router";
+import { SHOP_CHANGED } from "../lib/api";
+import { useAction, useLoad, type Load } from "../lib/hooks";
+import type { Overview } from "../lib/types";
+import { ArchMark } from "./arch-mark";
+import { Nav, NavSheet } from "./nav";
 import { useSession } from "./session";
 import { ErrorBanner } from "./ui";
 
-interface NavItem {
-  readonly to: string;
-  readonly label: string;
-  readonly icon: LucideIcon;
-  readonly nested?: boolean;
-}
+/** The overview behind the menu's counters, shared with the home page. */
+export const useOverview = (): Load<Overview> => useOutletContext<Load<Overview>>();
 
-const NAV: readonly NavItem[] = [
-  { to: "/", label: "Accueil", icon: Home },
-  { to: "/orders", label: "Commandes", icon: ShoppingBag },
-  { to: "/failed-checkouts", label: "Paiements à vérifier", icon: CreditCard, nested: true },
-  { to: "/products", label: "Produits", icon: Package },
-  { to: "/collections", label: "Collections", icon: FolderOpen, nested: true },
-  { to: "/inventory", label: "Stock", icon: Boxes, nested: true },
-  { to: "/customers", label: "Clients", icon: Users },
-  { to: "/messages", label: "Messages", icon: MessageSquare, nested: true },
-  { to: "/reviews", label: "Avis", icon: Star, nested: true },
-  { to: "/analytics", label: "Statistiques", icon: ChartColumn },
-  { to: "/emails", label: "E-mails", icon: Mail },
-];
+const initials = (name: string): string => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word.charAt(0)).join("");
 
 export function Layout() {
   const { user, signOut } = useSession();
   const [open, setOpen] = useState(false);
   const leaving = useAction();
+  const overview = useLoad<Overview>("/overview");
+  const { reload } = overview;
+  // Counters follow the work done: read again after every change made here, and on every change of page.
+  useEffect(() => {
+    window.addEventListener(SHOP_CHANGED, reload);
+    return () => window.removeEventListener(SHOP_CHANGED, reload);
+  }, [reload]);
+  const { pathname } = useLocation();
+  const seen = useRef(pathname);
+  useEffect(() => {
+    if (seen.current === pathname) return;
+    seen.current = pathname;
+    reload();
+  }, [pathname, reload]);
   return (
     <div className="shell">
       <a className="skip-link" href="#main">Aller au contenu</a>
       <header className="topbar">
-        <button type="button" className="icon-button menu-button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}><Menu size={20} /></button>
-        <span className="brand">NUZO</span>
-        <span className="topbar-user">{user.name}</span>
+        <button type="button" className="icon-button menu-button" aria-label="Ouvrir le menu" aria-haspopup="dialog" onClick={() => setOpen(true)}><Menu size={22} /></button>
+        <Link to="/" className="brand" aria-label="NUZO, accueil de l’administration"><ArchMark height={28} />NUZO</Link>
+        <span className="topbar-user" title={user.email}><span className="topbar-name">{user.name}</span><span className="avatar" aria-hidden>{initials(user.name)}</span></span>
         <button type="button" className="icon-button" aria-label="Se déconnecter" title="Se déconnecter" disabled={leaving.pending} onClick={() => void leaving.run(signOut)}><LogOut size={18} /></button>
       </header>
-      <nav className={open ? "sidebar sidebar-open" : "sidebar"} aria-label="Navigation">
-        {NAV.map(({ to, label, icon: Icon, nested }) => (
-          <NavLink key={to} to={to} end={to === "/"} className={nested ? "nav-nested" : undefined} onClick={() => setOpen(false)}>
-            <Icon size={nested ? 14 : 18} aria-hidden /> {label}
-          </NavLink>
-        ))}
-      </nav>
-      <main id="main" className="content"><ErrorBanner error={leaving.error} /><Outlet /></main>
+      <aside className="sidebar"><Nav overview={overview.data} /></aside>
+      {open && <NavSheet overview={overview.data} onClose={() => setOpen(false)} />}
+      <main id="main" className="content"><ErrorBanner error={leaving.error} /><Outlet context={overview} /></main>
       <ScrollRestoration />
     </div>
   );

@@ -53,13 +53,13 @@ function MessageView({ message, onChange, reload }: MessageProps) {
     notify(closed ? "Message rouvert" : "Message clos");
   });
   return (
-    <Page title={message.subject} back="/messages" badge={<Badge tone={status.tone}>{status.label}</Badge>} subtitle={formatDate(message.createdAt)}
+    <Page narrow title={message.subject} back="/messages" badge={<Badge tone={status.tone}>{status.label}</Badge>} subtitle={formatDate(message.createdAt)}
       actions={<Button pending={action.pending} onClick={() => void toggle()}>{closed ? "Rouvrir" : "Clore"}</Button>}>
       <ErrorBanner error={action.error} />
       <div className="columns">
         <div className="stack">
           <Card title="Message du client"><p className="prose">{message.message}</p></Card>
-          {message.reply !== null && <Card title="Votre réponse"><p className="prose">{message.reply}</p>{message.repliedAt && <p className="small muted">{formatDate(message.repliedAt)}</p>}</Card>}
+          {message.reply !== null && <Card title="Votre réponse"><p className="prose reply">{message.reply}</p>{message.repliedAt && <p className="small muted">{formatDate(message.repliedAt)}</p>}</Card>}
           {message.status === "open" && <ReplyForm message={message} onChange={onChange} reload={reload} reply={reply} setReply={setReply} />}
           {message.status !== "open" && reply.trim() !== "" && <Card title="Votre brouillon, non envoyé" actions={<Button onClick={() => setReply("")}>Effacer</Button>}><p className="prose">{reply}</p></Card>}
         </div>

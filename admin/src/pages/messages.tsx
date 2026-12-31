@@ -28,14 +28,14 @@ export function MessagesPage() {
         ) : (
           <div className="table-wrap" aria-busy={list.loading}>
             <table className="table-links">
-              <thead><tr><th>Message</th><th>Client</th><th>Statut</th><th>Date</th></tr></thead>
+              <thead><tr><th>Message</th><th className="wide-only">Client</th><th>Statut</th><th className="wide-only">Date</th></tr></thead>
               <tbody>
                 {list.data.items.map((message) => (
                   <tr key={message.id} onClick={() => void navigate(`/messages/${message.id}`)}>
-                    <td><Link to={`/messages/${message.id}`} onClick={(event) => event.stopPropagation()}><strong>{message.subject}</strong></Link><div className="small muted excerpt">{message.message}</div></td>
-                    <td>{message.name || message.accountEmail}</td>
+                    <td><Link to={`/messages/${message.id}`} onClick={(event) => event.stopPropagation()}><strong>{message.subject}</strong></Link><div className="small phone-only anywhere">{message.name || message.accountEmail}</div><div className="small muted excerpt">{message.message}</div></td>
+                    <td className="wide-only">{message.name || message.accountEmail}</td>
                     <td><Badge tone={MESSAGE_STATUS[message.status].tone}>{MESSAGE_STATUS[message.status].label}</Badge></td>
-                    <td>{formatDate(message.createdAt)}</td>
+                    <td className="wide-only muted nowrap">{formatDate(message.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>

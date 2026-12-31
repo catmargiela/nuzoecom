@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Info, Search, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, Info, Search, X, XCircle } from "lucide-react";
 import { useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { Link } from "react-router";
 import type { ApiError } from "../lib/api";
@@ -18,7 +18,7 @@ export function Page({ title, back, badge, subtitle, actions, narrow = false, ch
   return (
     <div className={narrow ? "page page-narrow" : "page"}>
       <header className="page-header">
-        {back && <Link to={back} className="icon-button" aria-label="Retour"><ArrowLeft size={18} /></Link>}
+        {back && <Link to={back} className="icon-button" aria-label="Retour"><ChevronLeft size={20} /></Link>}
         <div className="page-heading">
           <h1>{title} {badge}</h1>
           {subtitle && <p className="muted">{subtitle}</p>}
@@ -154,6 +154,10 @@ export function RefreshError({ error, retry }: { readonly error: ApiError | unde
   return error ? <div className="page refresh-error"><ErrorBanner error={error} retry={retry} /></div> : null;
 }
 
+export function CloseButton({ label, disabled = false, onClick }: { readonly label: string; readonly disabled?: boolean; readonly onClick: () => void }) {
+  return <button type="button" className="icon-button" aria-label={label} disabled={disabled} onClick={onClick}><X size={18} /></button>;
+}
+
 interface ModalProps {
   readonly title: string;
   readonly onClose: () => void;
@@ -184,7 +188,7 @@ export function Modal({ title, onClose, footer, onSubmit, busy = false, children
   return (
     <dialog ref={ref} aria-labelledby={titleId} className="modal" onCancel={(event) => { event.preventDefault(); close(); }} onClose={closed}>
       <form onSubmit={(event) => { event.preventDefault(); onSubmit?.(); }}>
-        <div className="modal-header"><h2 id={titleId}>{title}</h2><button type="button" className="icon-button" aria-label="Fermer" disabled={busy} onClick={close}><XCircle size={18} /></button></div>
+        <div className="modal-header"><h2 id={titleId}>{title}</h2><CloseButton label="Fermer" disabled={busy} onClick={close} /></div>
         <div className="modal-body stack">{children}</div>
         <div className="modal-footer row">{footer}</div>
       </form>
@@ -226,7 +230,7 @@ export function EmptyState({ title, children }: { readonly title: string; readon
 }
 
 export function Loading() {
-  return <div className="empty muted" role="status">Chargement…</div>;
+  return <div className="skeleton" role="status"><span className="visually-hidden">Chargement…</span></div>;
 }
 
 export function Thumbnail({ url, size = 40 }: { readonly url: string; readonly size?: number }) {

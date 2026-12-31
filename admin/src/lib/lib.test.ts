@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { scaleTop } from "./chart-scale";
 import { centsToInput, parseCents, parseCount } from "./format";
+import { oldestWindow } from "./oldest-window";
 import { BLANK_PRODUCT, combinations, renameValue, toPayload, withOptions, type ProductDraft } from "./product-draft";
 
 const value = (name: string) => ({ name, code: "", hex: "" });
@@ -42,5 +44,20 @@ describe("variants", () => {
   it("reports what is not a number", () => {
     expect(toPayload(BLANK_PRODUCT)).toEqual({ ok: false, fields: { "variants.0.priceCents": "Indiquez un prix." } });
     expect(toPayload({ ...base, tags: "a, b,,", highlights: "x\n\ny" })).toMatchObject({ ok: true, body: { tags: ["a", "b"], highlights: ["x", "y"], variants: [{ priceCents: 1000, compareAtCents: null }] } });
+  });
+});
+
+describe("chart scale", () => {
+  it.each([[0, 1000], [1000, 1000], [1001, 2000], [8470, 10000], [20001, 50000], [100000, 100000]])("tops %s at %s", (max, top) => expect(scaleTop(max)).toBe(top));
+});
+
+describe("oldest orders", () => {
+  it("always ends with enough rows", () => {
+    for (let total = 0; total <= 2000; total++) {
+      const { limit, page } = oldestWindow(total, 10);
+      expect(total - (page - 1) * limit).toBeGreaterThanOrEqual(Math.min(total, 10));
+      expect(page * limit).toBeGreaterThanOrEqual(total);
+      expect(limit).toBeLessThanOrEqual(100);
+    }
   });
 });

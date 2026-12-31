@@ -64,7 +64,7 @@ function CollectionEditor({ collection, onSaved, reload }: EditorProps) {
   const save = () => saving.run(async () => onSaved(await api<CollectionDetail>(collection ? `/collections/${collection.id}` : "/collections", { method: collection ? "PUT" : "POST", body: draft })));
   const remove = () => removing.run(async () => { await api(`/collections/${collection?.id}`, { method: "DELETE" }); notify("Collection supprimée"); await navigate("/collections"); });
   return (
-    <Page title={collection?.title ?? "Créer une collection"} back="/collections" actions={collection && <Button variant="critical" disabled={dirty} onClick={() => setDeleting(true)}>Supprimer</Button>}>
+    <Page narrow title={collection?.title ?? "Créer une collection"} back="/collections" actions={collection && <Button variant="critical" disabled={dirty} onClick={() => setDeleting(true)}>Supprimer</Button>}>
       <SaveBar dirty={dirty} pending={saving.pending} waiting={uploading} onSave={() => void save()} onDiscard={() => { setDraft(initial); saving.clear(); }} />
       <ErrorBanner error={saving.error} {...(saving.error?.status === 409 ? { retry: reload } : {})} />
       <fieldset className="columns" disabled={saving.pending}>

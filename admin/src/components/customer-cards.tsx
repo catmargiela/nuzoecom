@@ -1,6 +1,7 @@
 import { Link } from "react-router";
-import { formatCents, formatDate, formatFullDay, MESSAGE_STATUS, ORDER_STATUS, plural } from "../lib/format";
+import { formatDate, formatFullDay, MESSAGE_STATUS } from "../lib/format";
 import type { Customer, CustomerProduct } from "../lib/types";
+import { OrdersTable } from "./orders-table";
 import { Stars } from "./stars";
 import { Badge, Card, EmptyState, Thumbnail } from "./ui";
 
@@ -10,21 +11,11 @@ interface CustomerProps {
 
 export function CustomerOrders({ customer }: CustomerProps) {
   return (
-    <Card title="Commandes" flush>
+    <Card title={`Commandes (${customer.orderCount})`} flush>
       {customer.orders.length === 0 ? <EmptyState title="Aucune commande" /> : (
-        <div className="table-wrap"><table>
-          <thead><tr><th>Commande</th><th>Date</th><th>Statut</th><th className="right">Total</th></tr></thead>
-          <tbody>{customer.orders.map((order) => (
-            <tr key={order.id}>
-              <td><Link to={`/orders/${order.id}`}>#{order.number}</Link>{order.guest && customer.hasAccount && <div className="small muted">passée sans se connecter</div>}</td>
-              <td>{formatDate(order.createdAt)}</td>
-              <td><Badge tone={ORDER_STATUS[order.status].tone}>{ORDER_STATUS[order.status].label}</Badge></td>
-              <td className="right">{formatCents(order.totalCents)}</td>
-            </tr>
-          ))}</tbody>
-        </table></div>
+        <OrdersTable orders={customer.orders.map((order) => ({ ...order, note: order.guest && customer.hasAccount && "passée sans se connecter" }))} />
       )}
-      {customer.orderCount > customer.orders.length && <p className="card-pad small muted">Seules les {customer.orders.length} dernières commandes sont affichées.</p>}
+      {customer.orderCount > customer.orders.length && <p className="card-note small muted">Seules les {customer.orders.length} dernières commandes sont affichées.</p>}
     </Card>
   );
 }
@@ -82,7 +73,6 @@ export function CustomerProfile({ customer }: CustomerProps) {
       <h3>Connexion</h3><p>{signInLabel(customer)}</p>
       {customer.birthDate && <><h3>Date de naissance</h3><p>{formatFullDay(customer.birthDate)}</p></>}
       {customer.gender && <><h3>Genre</h3><p>{GENDERS[customer.gender]}</p></>}
-      {customer.hasAccount && <><h3>Fidélité</h3><p>{plural(customer.points, "point")}</p></>}
       {customer.addresses.map((address) => (
         <div key={address.id}><h3>{address.isDefault ? "Adresse par défaut" : "Autre adresse"}</h3>
           <address>{address.firstName} {address.lastName}<br />{address.line1}<br />{address.line2 && <>{address.line2}<br /></>}{address.postalCode} {address.city}<br />{address.country}</address></div>

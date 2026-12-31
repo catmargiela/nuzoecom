@@ -1,18 +1,24 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import { Change } from "../components/change";
+import { useOverview } from "../components/layout";
+import { Metrics } from "../components/metrics";
+import { OrdersTable } from "../components/orders-table";
 import { SalesChart } from "../components/sales-chart";
-import { useSession } from "../components/session";
 import { Card, EmptyState, ErrorBanner, Loading, Page, RefreshError } from "../components/ui";
-import { formatCents, plural } from "../lib/format";
+import { formatCents } from "../lib/format";
 import { useLoad } from "../lib/hooks";
-import type { Overview } from "../lib/types";
+import { oldestWindow } from "../lib/oldest-window";
+import type { CustomerRow, List, OrderRow, Overview } from "../lib/types";
 
 interface Task {
   readonly count: number;
   readonly label: string;
   readonly to: string;
 }
+
+const TO_PREPARE = "/orders?status=paid,processing";
+const NEXT_ORDERS = 10;
 
 const say = (count: number, one: string, many: string): string => (count > 1 ? many : one);
 
@@ -28,28 +34,58 @@ const tasksOf = (o: Overview): readonly Task[] => [
   { count: o.failedEmails, label: say(o.failedEmails, "e-mail non envoyé", "e-mails non envoyés"), to: "/emails" },
 ].filter((task) => task.count > 0);
 
+function KeyFigures({ overview }: { readonly overview: Overview }) {
+  const shipped = useLoad<List<OrderRow>>("/orders?status=shipped&limit=1");
+  const customers = useLoad<List<CustomerRow>>("/customers?limit=1");
+  const { days } = overview;
+  const sales = days.reduce((sum, day) => sum + day.salesCents, 0);
+  const orders = days.reduce((sum, day) => sum + day.orders, 0);
+  return (
+    <Metrics items={[
+      { label: "Ventes du jour", value: formatCents(days.at(-1)?.salesCents ?? 0) },
+      { label: "Ventes sur 30 jours", value: formatCents(sales), note: <Change now={sales} before={overview.previousCents} days={30} />, to: "/analytics" },
+      { label: "Commandes sur 30 jours", value: String(orders), note: <Change now={orders} before={overview.previousOrders} days={30} />, to: "/orders" },
+      { label: "Panier moyen", value: orders > 0 ? formatCents(Math.round(sales / orders)) : "—" },
+      { label: "En cours de livraison", value: String(shipped.data?.total ?? "—"), to: "/orders?status=shipped" },
+      { label: "Clients", value: String(customers.data?.total ?? "—"), to: "/customers" },
+    ]} />
+  );
+}
+
+/** The oldest orders still to prepare. */
+function NextOrders({ waiting }: { readonly waiting: number }) {
+  const { limit, page } = oldestWindow(waiting, NEXT_ORDERS);
+  const { data, error, reload } = useLoad<List<OrderRow>>(`/orders?status=paid,processing&limit=${limit}&page=${page}`);
+  return (
+    <Card title="Prochaines commandes à préparer" actions={waiting > 0 && <Link to={TO_PREPARE}>Tout voir</Link>} flush>
+      <ErrorBanner error={error} retry={reload} />
+      {!data ? !error && <Loading /> : data.items.length === 0 ? <EmptyState title="Rien à préparer">Les nouvelles commandes payées apparaîtront ici.</EmptyState> : <>
+        <OrdersTable orders={data.items.slice(-NEXT_ORDERS).reverse()} />
+        <p className="card-note small muted">Les plus anciennes d’abord : elles attendent depuis le plus longtemps.</p>
+      </>}
+    </Card>
+  );
+}
+
 export function HomePage() {
-  const { user } = useSession();
-  const { data, error, reload } = useLoad<Overview>("/overview");
+  const { data, error, reload } = useOverview();
   if (error && !data) return <Page title="Accueil"><ErrorBanner error={error} retry={reload} /></Page>;
-  if (!data) return <Loading />;
-  const sales = data.days.reduce((sum, day) => sum + day.salesCents, 0);
-  const orders = data.days.reduce((sum, day) => sum + day.orders, 0);
+  if (!data) return <Page title="Accueil"><Loading /></Page>;
   const tasks = tasksOf(data);
   return (
-    <Page title={`Bonjour ${user.name}`} subtitle="Votre boutique sur les 30 derniers jours">
+    <Page title="Accueil">
       <RefreshError error={error} retry={reload} />
-      <div className="tiles">
-        <Card title="Ventes nettes"><p className="figure">{formatCents(sales)}</p><Change now={sales} before={data.previousCents} days={30} /></Card>
-        <Card title="Commandes"><p className="figure">{orders}</p><Change now={orders} before={data.previousOrders} days={30} /></Card>
-        <Card title="Panier moyen"><p className="figure">{orders > 0 ? formatCents(Math.round(sales / orders)) : "—"}</p><span className="muted small">{plural(orders, "commande")}</span></Card>
-      </div>
-      <Card title="Ventes nettes par jour" actions={<Link to="/analytics">Voir les statistiques</Link>}><SalesChart days={data.days} /></Card>
-      <Card title="À traiter" flush>
-        {tasks.length === 0 ? <EmptyState title="Tout est à jour" /> : (
-          <ul className="task-list">{tasks.map((task) => <li key={task.label}><Link to={task.to}><strong>{task.count}</strong> <span>{task.label}</span> <ChevronRight size={16} aria-hidden /></Link></li>)}</ul>
+      <KeyFigures overview={data} />
+      <Card title="À faire" flush>
+        {tasks.length === 0 ? <p className="card-note muted">Tout est à jour, rien ne vous attend.</p> : (
+          <ul className="task-list">{tasks.map((task) => <li key={task.label}><Link to={task.to}><strong className="task-count">{task.count}</strong> <span>{task.label}</span> <ChevronRight size={16} aria-hidden /></Link></li>)}</ul>
         )}
       </Card>
+      <Card title="Ventes des 30 derniers jours" actions={<Link to="/analytics">Voir les statistiques</Link>}>
+        <SalesChart days={data.days} />
+        <p className="chart-note small muted">Ventes nettes TTC, remboursements déduits.</p>
+      </Card>
+      <NextOrders waiting={data.toPrepare + data.toShip} />
     </Page>
   );
 }

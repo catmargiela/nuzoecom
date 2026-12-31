@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArchMark } from "../components/arch-mark";
 import { Banner, Button, ErrorBanner, Loading, TextField } from "../components/ui";
 import { api, ApiError, toApiError } from "../lib/api";
 import { useAction } from "../lib/hooks";
@@ -39,7 +40,7 @@ function PasskeyForm({ step, cancelled, onSignedIn, onRefused, onBack }: Passkey
   });
   return (
     <form className="card stack" onSubmit={(event) => { event.preventDefault(); void confirm(); }}>
-      <div><span className="login-brand">NUZO</span><h1>{text.title}</h1><p className="muted">{text.text}</p></div>
+      <div><span className="login-brand"><ArchMark height={36} />NUZO</span><h1>{text.title}</h1><p className="muted">{text.text}</p></div>
       {action.error ? <ErrorBanner error={action.error} /> : cancelled && <Banner tone="info">Passkey non confirmée. Vous pouvez réessayer.</Banner>}
       <Button type="submit" variant="primary" autoFocus pending={action.pending}>{action.pending ? "En attente de votre appareil…" : text.button}</Button>
       <Button variant="plain" disabled={action.pending} onClick={onBack}>Changer de compte</Button>
@@ -89,7 +90,7 @@ function LoginForm({ onSignedIn, reason, resume = false }: LoginFormProps) {
   }
   return (
     <form className="card stack" onSubmit={(event) => { event.preventDefault(); void submit(); }}>
-      <div><span className="login-brand">NUZO</span><h1>Se connecter</h1><p className="muted">{reason}</p></div>
+      <div><span className="login-brand"><ArchMark height={36} />NUZO</span><h1>Se connecter</h1><p className="muted">{reason}</p></div>
       <ErrorBanner error={action.error ?? refusal} />
       <TextField label="E-mail" type="email" autoComplete="username" required autoFocus value={email} onChange={setEmail} />
       <TextField label="Mot de passe" type="password" autoComplete="current-password" required value={password} onChange={setPassword} />

@@ -29,7 +29,7 @@ function ReviewItem({ review, onChange }: { readonly review: Review; readonly on
       <div className="row wrap">
         <Stars rating={review.rating} />
         <strong>{review.productId ? <Link to={`/products/${review.productId}`}>{review.productTitle}</Link> : review.productTitle}</strong>
-        {review.hidden && <Badge tone="neutral">Masqué</Badge>}
+        {review.hidden ? <Badge tone="neutral">Masqué</Badge> : <Badge tone="success">Publié</Badge>}
         <span className="push"><Button aria-label={`${verb} l’avis de ${review.authorName} sur ${review.productTitle}`} pending={action.pending} onClick={() => void toggle()}>{verb}</Button></span>
       </div>
       <ErrorBanner error={action.error} />

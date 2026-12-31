@@ -16,6 +16,9 @@ export const isUnsure = (error: ApiError | undefined): boolean => error !== unde
 /** Sent on window once the staff member has signed in again after their session ended. */
 export const SIGNED_IN_AGAIN = "nuzo:signed-in-again";
 
+/** Sent on window once something of the shop has been changed: the menu's counters follow. */
+export const SHOP_CHANGED = "nuzo:shop-changed";
+
 interface ErrorBody {
   readonly error?: { readonly code?: string; readonly message?: string; readonly fields?: Record<string, string> };
 }
@@ -48,6 +51,7 @@ export async function api<T>(path: string, { method = "GET", body, signal }: Req
   });
   if (!response.ok) throw await errorFrom(response);
   const text = await response.text();
+  if (method !== "GET" && !path.startsWith("/session")) window.dispatchEvent(new Event(SHOP_CHANGED));
   return JSON.parse(text || "null");
 }
 

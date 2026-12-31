@@ -33,11 +33,12 @@ export function parseCount(text: string): number | null {
 
 export type Tone = "neutral" | "info" | "success" | "warning" | "critical" | "attention";
 
+/** Colours say what to do: yellow waits for the shop, blue is on its way, green is done. */
 export const ORDER_STATUS: Readonly<Record<OrderStatus, { readonly label: string; readonly tone: Tone }>> = {
   paid: { label: "À préparer", tone: "attention" },
-  processing: { label: "En préparation", tone: "info" },
-  shipped: { label: "Expédiée", tone: "success" },
-  delivered: { label: "Livrée", tone: "neutral" },
+  processing: { label: "En préparation", tone: "attention" },
+  shipped: { label: "Expédiée", tone: "info" },
+  delivered: { label: "Livrée", tone: "success" },
   return_requested: { label: "Retour demandé", tone: "warning" },
   returned: { label: "Retour reçu", tone: "warning" },
   refunded: { label: "Remboursée", tone: "neutral" },

@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router";
 import { Change } from "../components/change";
+import { Metrics } from "../components/metrics";
 import { SalesChart } from "../components/sales-chart";
 import { Card, EmptyState, ErrorBanner, Loading, Page, Tabs, Thumbnail } from "../components/ui";
 import { formatCents } from "../lib/format";
@@ -36,12 +37,12 @@ function Report({ data }: { readonly data: Analytics }) {
   const orders = data.days.reduce((sum, day) => sum + day.orders, 0);
   return (
     <>
-      <div className="tiles">
-        <Card title="Ventes nettes"><p className="figure">{formatCents(sales)}</p><Change now={sales} before={data.previousCents} days={days} /></Card>
-        <Card title="Commandes"><p className="figure">{orders}</p><Change now={orders} before={data.previousOrders} days={days} /></Card>
-        <Card title="Panier moyen"><p className="figure">{orders > 0 ? formatCents(average(sales, orders)) : "—"}</p><Change now={average(sales, orders)} before={average(data.previousCents, data.previousOrders)} days={days} /></Card>
-        <Card title="Remboursé"><p className="figure">{formatCents(data.refundedCents)}</p><span className="muted small">Déjà retiré des ventes nettes</span></Card>
-      </div>
+      <Metrics items={[
+        { label: "Ventes nettes", value: formatCents(sales), note: <Change now={sales} before={data.previousCents} days={days} /> },
+        { label: "Commandes", value: String(orders), note: <Change now={orders} before={data.previousOrders} days={days} /> },
+        { label: "Panier moyen", value: orders > 0 ? formatCents(average(sales, orders)) : "—", note: <Change now={average(sales, orders)} before={average(data.previousCents, data.previousOrders)} days={days} /> },
+        { label: "Remboursé", value: formatCents(data.refundedCents), note: <span className="muted small">Déjà retiré des ventes nettes</span> },
+      ]} />
       <Card title="Ventes nettes par jour"><SalesChart key={days} days={data.days} /></Card>
       <div className="columns">
         <TopProducts products={data.products} />

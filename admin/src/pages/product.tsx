@@ -116,7 +116,7 @@ function ProductEditor({ product, onSaved, reload }: EditorProps) {
     await navigate("/products");
   });
   return (
-    <Page title={product?.title ?? "Ajouter un produit"} back="/products" badge={product && <Badge tone={PRODUCT_STATUS[product.status].tone}>{PRODUCT_STATUS[product.status].label}</Badge>} actions={product ? <>
+    <Page narrow title={product?.title ?? "Ajouter un produit"} back="/products" badge={product && <Badge tone={PRODUCT_STATUS[product.status].tone}>{PRODUCT_STATUS[product.status].label}</Badge>} actions={product ? <>
       <Button disabled={editor.dirty} pending={other.pending} onClick={() => void duplicate()}>Dupliquer</Button>
       <Button variant="critical" disabled={editor.dirty} onClick={() => setDeleting(true)}>Supprimer</Button>
     </> : undefined}>

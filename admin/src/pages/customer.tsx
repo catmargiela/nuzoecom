@@ -1,8 +1,9 @@
 import { useSearchParams } from "react-router";
 import { CustomerCart, CustomerMessages, CustomerOrders, CustomerProfile, CustomerReviews } from "../components/customer-cards";
+import { Metrics } from "../components/metrics";
 import { NoteCard } from "../components/note-card";
 import { useSession } from "../components/session";
-import { Badge, Card, ErrorBanner, Loading, Page, RefreshError } from "../components/ui";
+import { Badge, ErrorBanner, Loading, Page, RefreshError } from "../components/ui";
 import { api } from "../lib/api";
 import { formatCents, formatDate } from "../lib/format";
 import { useLoad } from "../lib/hooks";
@@ -19,13 +20,13 @@ export function CustomerPage() {
     notify("Note enregistrée");
   };
   return (
-    <Page title={data.name || data.email} back="/customers" badge={!data.hasAccount && <Badge tone="neutral">Sans compte</Badge>} subtitle={`Client depuis le ${formatDate(data.firstSeen)}`}>
+    <Page narrow title={data.name || data.email} back="/customers" badge={!data.hasAccount && <Badge tone="neutral">Sans compte</Badge>} subtitle={`Client depuis le ${formatDate(data.firstSeen)}`}>
       <RefreshError error={error} retry={reload} />
-      <div className="tiles">
-        <Card title="Dépensé"><p className="figure">{formatCents(data.spentCents)}</p></Card>
-        <Card title="Commandes"><p className="figure">{data.orderCount}</p></Card>
-        <Card title="Panier moyen"><p className="figure">{data.keptOrders > 0 ? formatCents(Math.round(data.spentCents / data.keptOrders)) : "—"}</p></Card>
-      </div>
+      <Metrics items={[
+        { label: "Dépensé", value: formatCents(data.spentCents) },
+        { label: "Commandes", value: String(data.orderCount) },
+        { label: "Panier moyen", value: data.keptOrders > 0 ? formatCents(Math.round(data.spentCents / data.keptOrders)) : "—" },
+      ]} />
       <div className="columns">
         <div className="stack"><CustomerOrders customer={data} /><CustomerMessages customer={data} /><CustomerReviews customer={data} /><CustomerCart customer={data} /></div>
         <div className="stack"><NoteCard key={data.email} saved={data.note} onSave={saveNote} /><CustomerProfile customer={data} /></div>

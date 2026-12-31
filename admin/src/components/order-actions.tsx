@@ -26,7 +26,7 @@ export function statusText(from: OrderStatus, to: OrderStatus): StatusText {
     shipped: { button: "Expédier", title: "Expédier la commande", done: "Commande expédiée", effect: EMAILED },
     delivered: { button: "Marquer comme livrée", title: "Marquer comme livrée", done: "Commande livrée", effect: EMAILED },
     return_requested: { button: "Enregistrer une demande de retour", title: "Demande de retour", done: "Demande de retour enregistrée" },
-    returned: { button: "Retour reçu", title: "Confirmer la réception du retour", done: "Retour reçu", effect: `${EMAILED} Les articles reviennent en stock et les points gagnés sont repris.` },
+    returned: { button: "Retour reçu", title: "Confirmer la réception du retour", done: "Retour reçu", effect: `${EMAILED} Les articles reviennent en stock.` },
     refunded: { button: "Marquer comme remboursée", title: "Marquer comme remboursée", done: "Commande remboursée", effect: EMAILED },
     cancelled: { button: "Annuler la commande", title: "Annuler la commande", done: "Commande annulée", effect: `${EMAILED} Les articles reviennent en stock. Le remboursement se fait ensuite, à part.` },
   };

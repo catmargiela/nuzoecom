@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
+import { CopyButton } from "../components/copy-button";
 import { RefundDialog, StatusDialog, statusText } from "../components/order-actions";
 import { NoteCard } from "../components/note-card";
 import { OrderRefunds } from "../components/order-refunds";
@@ -13,14 +14,14 @@ import type { Order, OrderStatus } from "../lib/types";
 function Items({ order }: { readonly order: Order }) {
   const refunded = order.totalCents - order.refundableCents;
   return (
-    <Card title="Articles">
-      <ul className="plain-list line-items">
+    <Card title="Articles" flush>
+      <ul className="plain-list line-items line-items-flush">
         {order.items.map((item) => (
-          <li key={item.id}><Thumbnail url={item.imageUrl} /><div className="grow">{item.name}<div className="small muted">{item.colorId}</div></div>
+          <li key={item.id}><Thumbnail url={item.imageUrl} /><div className="grow"><strong>{item.name}</strong><div className="small muted">{item.colorId}</div></div>
             <span className="muted">{formatCents(item.unitCents)} × {item.quantity}</span><span className="amount">{formatCents(item.unitCents * item.quantity)}</span></li>
         ))}
       </ul>
-      <dl className="totals">
+      <dl className="totals totals-flush">
         <dt>Sous-total</dt><dd>{formatCents(order.subtotalCents)}</dd>
         <dt>Livraison</dt><dd>{order.shippingCents === 0 ? "Offerte" : formatCents(order.shippingCents)}</dd>
         <dt className="strong">Total payé</dt><dd className="strong">{formatCents(order.totalCents)}</dd>
@@ -45,12 +46,14 @@ function Timeline({ order }: { readonly order: Order }) {
 }
 
 function Customer({ order }: { readonly order: Order }) {
+  const address = [order.customerName, order.shippingLine1, order.shippingLine2, `${order.shippingPostalCode} ${order.shippingCity}`, order.shippingCountry].filter(Boolean).join("\n");
   return (
     <Card title="Client">
       <p className="prose"><Link to={customerPath(order.accountEmail ?? order.email.toLowerCase())}>{order.customerName}</Link><br /><a href={`mailto:${order.email}`}>{order.email}</a>{order.phone && <><br /><a href={`tel:${order.phone}`}>{order.phone}</a></>}</p>
-      <h3>Adresse de livraison</h3>
+      <div className="row between card-subhead"><h3>Adresse de livraison</h3><CopyButton text={address} what="l’adresse de livraison" /></div>
       <address>{order.customerName}<br />{order.shippingLine1}<br />{order.shippingLine2 && <>{order.shippingLine2}<br /></>}{order.shippingPostalCode} {order.shippingCity}<br />{order.shippingCountry}</address>
       {order.trackingNumber && <><h3>Suivi</h3><p>{order.trackingNumber}{order.carrier && ` (${order.carrier})`}</p></>}
+      {order.paymentIntentId && <><h3>Paiement Stripe</h3><p className="small muted anywhere">{order.paymentIntentId}</p></>}
     </Card>
   );
 }
@@ -66,7 +69,7 @@ function OrderView({ order, loading, reload, replace }: { readonly order: Order;
   const status = ORDER_STATUS[order.status];
   const [main, ...others] = order.nextStatuses;
   return (
-    <Page title={`#${order.number}`} back="/orders" badge={<Badge tone={status.tone}>{status.label}</Badge>} subtitle={formatDate(order.createdAt)} actions={<>
+    <Page narrow title={`Commande #${order.number}`} back="/orders" badge={<Badge tone={status.tone}>{status.label}</Badge>} subtitle={formatDate(order.createdAt)} actions={<>
       {order.refundableCents > 0 && order.paymentIntentId && <Button disabled={loading} onClick={() => setDialog("refund")}>Rembourser</Button>}
       {others.map((to) => <Button key={to} disabled={loading} onClick={() => setDialog(to)}>{statusText(order.status, to).button}</Button>)}
       {main && <Button variant="primary" disabled={loading} onClick={() => setDialog(main)}>{statusText(order.status, main).button}</Button>}

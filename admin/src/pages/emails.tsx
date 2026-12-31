@@ -45,13 +45,13 @@ export function EmailsPage() {
         <ErrorBanner error={list.error} retry={list.reload} />
         {!list.data ? !list.error && <Loading /> : list.data.items.length === 0 ? <EmptyState title="Aucun e-mail" /> : (
           <div className="table-wrap"><table>
-            <thead><tr><th>Objet</th><th>Destinataire</th><th>Statut</th><th>Date</th></tr></thead>
+            <thead><tr><th>Objet</th><th className="wide-only">Destinataire</th><th>Statut</th><th className="wide-only">Date</th></tr></thead>
             <tbody>{list.data.items.map((email) => (
               <tr key={email.id}>
                 <td><button type="button" className="link" onClick={() => setOpen(email)}>{email.subject}</button></td>
-                <td>{email.toAddress}</td>
+                <td className="wide-only">{email.toAddress}</td>
                 <td><Badge tone={STATUS[email.status].tone}>{STATUS[email.status].label}</Badge></td>
-                <td>{formatDate(email.createdAt)}</td>
+                <td className="wide-only muted nowrap">{formatDate(email.createdAt)}</td>
               </tr>
             ))}</tbody>
           </table></div>

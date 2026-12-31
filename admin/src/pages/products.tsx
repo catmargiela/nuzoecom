@@ -58,14 +58,14 @@ export function ProductsPage() {
           <div className="table-wrap" aria-busy={list.loading}><table className="table-links">
             <thead><tr>
               <th className="cell-check"><input type="checkbox" aria-label="Tout sélectionner" checked={allSelected} onChange={() => setPicked(allSelected ? new Set() : new Set(rows.map((row) => row.id)))} /></th>
-              <th colSpan={2}>Produit</th><th>Statut</th><th>Stock</th><th>Type</th><th className="right">Prix</th></tr></thead>
+              <th colSpan={2}>Produit</th><th>Statut</th><th className="wide-only">Stock</th><th className="wide-only">Type</th><th className="right">Prix</th></tr></thead>
             <tbody>{rows.map((product) => (
               <tr key={product.id} onClick={() => void navigate(`/products/${product.id}`)}>
                 <td className="cell-check" onClick={(event) => event.stopPropagation()}><input type="checkbox" aria-label={`Sélectionner ${product.title}`} checked={picked.has(product.id)} onChange={() => toggle(product.id)} /></td>
                 <td className="cell-image"><Thumbnail url={product.imageUrl} /></td>
-                <td><Link to={`/products/${product.id}`} onClick={(event) => event.stopPropagation()}><strong>{product.title}</strong></Link></td>
+                <td><Link to={`/products/${product.id}`} onClick={(event) => event.stopPropagation()}><strong>{product.title}</strong></Link><div className="small phone-only"><StockCell product={product} /></div></td>
                 <td><Badge tone={PRODUCT_STATUS[product.status].tone}>{PRODUCT_STATUS[product.status].label}</Badge></td>
-                <td><StockCell product={product} /></td><td>{product.productType}</td>
+                <td className="wide-only"><StockCell product={product} /></td><td className="wide-only">{product.productType}</td>
                 <td className="right">{product.variantCount > 1 && "dès "}{formatCents(product.minPriceCents)}</td>
               </tr>
             ))}</tbody>

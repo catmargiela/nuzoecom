@@ -29,14 +29,14 @@ export function CustomersPage() {
         ) : (
           <div className="table-wrap" aria-busy={list.loading}>
             <table className="table-links">
-              <thead><tr><th>Client</th><th>Compte</th><th>Dernière activité</th><th>Commandes</th><th className="right">Dépensé</th></tr></thead>
+              <thead><tr><th>Client</th><th className="wide-only">Compte</th><th className="wide-only">Dernière activité</th><th className="wide-only right">Commandes</th><th className="right">Dépensé</th></tr></thead>
               <tbody>
                 {list.data.items.map((customer) => (
                   <tr key={customer.email} onClick={() => void navigate(customerPath(customer.email))}>
-                    <td><Link to={customerPath(customer.email)} onClick={(event) => event.stopPropagation()}><strong>{customer.name || customer.email}</strong></Link>{customer.name && <div className="small muted">{customer.email}</div>}</td>
-                    <td>{customer.hasAccount ? <Badge tone="success">Avec compte</Badge> : <Badge tone="neutral">Sans compte</Badge>}</td>
-                    <td>{formatDate(customer.lastSeen)}</td>
-                    <td>{plural(customer.orderCount, "commande")}</td>
+                    <td className="anywhere"><Link to={customerPath(customer.email)} onClick={(event) => event.stopPropagation()}><strong>{customer.name || customer.email}</strong></Link>{customer.name && <div className="small muted">{customer.email}</div>}</td>
+                    <td className="wide-only">{customer.hasAccount ? <Badge tone="success">Avec compte</Badge> : <Badge tone="neutral">Sans compte</Badge>}</td>
+                    <td className="wide-only muted nowrap">{formatDate(customer.lastSeen)}</td>
+                    <td className="wide-only right">{customer.orderCount}</td>
                     <td className="right">{formatCents(customer.spentCents)}</td>
                   </tr>
                 ))}
