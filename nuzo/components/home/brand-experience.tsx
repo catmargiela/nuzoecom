@@ -1,46 +1,43 @@
 import Image from "next/image";
-import leafShadow from "@/assets/images/leaf-shadow.webp";
-import { ArchMark } from "../brand/logo";
+import experience from "@/assets/images/experience.webp";
 import { routes } from "@/lib/routes";
 import { ButtonLink } from "../ui/button";
 import { ArrowRightIcon } from "../ui/icons";
 
+/**
+ * Mood photo of the brand with its message: written on the bare wall at the right of the
+ * photo on large screens, under the photo on smaller ones. The photo fades into the card there.
+ */
 export function BrandExperience() {
   return (
     <section aria-labelledby="experience" className="mx-auto max-w-7xl px-5 pb-14 lg:px-10 lg:pb-20">
-      <div className="grid overflow-hidden rounded-[28px] bg-shell lg:grid-cols-[1.15fr_1fr]">
-        <div
-          aria-hidden="true"
-          className="relative aspect-[515/260] overflow-hidden bg-gradient-to-br from-blush via-shell to-petal/60 lg:aspect-auto lg:min-h-[19rem]"
-        >
-          {/* Leaf shadow from the brand card, as if a window stood just beside the vanity. */}
+      <div className="relative overflow-hidden rounded-[28px] bg-shell">
+        <div className="relative aspect-square sm:aspect-[16/9] lg:aspect-[21/9]">
           <Image
-            src={leafShadow}
-            alt=""
+            src={experience}
+            alt="Coiffeuse en marbre devant une arche rose poudré, avec un miroir doré et un vase de fleurs séchées"
+            fill
             placeholder="blur"
-            sizes="(min-width: 1024px) 420px, 60vw"
-            className="absolute -top-6 -left-4 h-[125%] w-auto -scale-x-100 opacity-90 mix-blend-multiply [mask-image:radial-gradient(closest-side,#000_45%,transparent)]"
+            // On phones the photo is cropped to its centre, so it is drawn wider than the screen.
+            sizes="(min-width: 1280px) 1200px, (min-width: 640px) 130vw, 220vw"
+            className="object-cover [mask-image:linear-gradient(to_bottom,#000_78%,transparent)] lg:[mask-image:linear-gradient(to_right,#000_52%,transparent_88%)]"
           />
-          <Image
-            src={leafShadow}
-            alt=""
-            sizes="(min-width: 1024px) 300px, 40vw"
-            className="absolute right-[8%] -bottom-10 h-[80%] w-auto rotate-12 opacity-50 mix-blend-multiply [mask-image:radial-gradient(closest-side,#000_35%,transparent)]"
-          />
-          <ArchMark className="absolute top-1/2 left-1/2 h-28 w-auto -translate-x-1/2 -translate-y-1/2 text-mauve/45 lg:h-36" />
         </div>
-        <div className="flex flex-col items-start justify-center px-7 py-10 sm:px-12 lg:px-14">
-          <p className="eyebrow">L’expérience NUZO</p>
-          <h2 id="experience" className="mt-4 font-display text-[2.4rem] leading-[1.05] italic sm:text-5xl">
-            Une coiffeuse en ordre,
+        <div className="flex flex-col items-center px-6 pt-4 pb-10 text-center sm:pb-12 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[35%] lg:justify-center lg:py-6 lg:pr-8 lg:pl-0">
+          <p className="eyebrow text-ink">L’expérience NUZO</p>
+          <h2
+            id="experience"
+            className="mt-4 font-display text-[2.6rem] leading-[1.02] italic sm:text-5xl lg:text-[2.3rem] xl:text-[3.1rem]"
+          >
+            L’art de prendre
             <br />
-            comme un rituel.
+            soin de soi
           </h2>
-          <p className="mt-5 max-w-sm text-lg">
-            Des pièces choisies avec soin pour que chaque produit trouve sa place, livrées chez vous avec un suivi à
-            chaque étape.
+          <span aria-hidden="true" className="mt-5 h-px w-14 bg-mauve" />
+          <p className="mt-5 max-w-xs text-lg leading-relaxed text-balance lg:max-w-60 lg:text-base xl:max-w-xs xl:text-lg">
+            Une coiffeuse en ordre, une lumière douce : ce moment n’appartient qu’à vous.
           </p>
-          <ButtonLink href={routes.about} variant="outline" className="mt-7">
+          <ButtonLink href={routes.about} className="mt-7 lg:mt-6 lg:px-5 lg:py-3 xl:px-7 xl:py-3.5">
             Découvrir notre univers
             <ArrowRightIcon />
           </ButtonLink>
