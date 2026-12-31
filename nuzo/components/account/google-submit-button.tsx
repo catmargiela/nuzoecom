@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { markGoogleDeparture } from "@/lib/auth/google-return";
 
 /** Google's four-colour "G", required by its sign-in branding guidelines. */
 function GoogleLogo() {
@@ -19,6 +20,7 @@ export function GoogleSubmitButton() {
   return (
     <button
       type="submit"
+      onClick={markGoogleDeparture}
       disabled={pending}
       aria-busy={pending}
       className="inline-flex w-full items-center justify-center gap-3 rounded-[3px] border border-line bg-ivory px-6 py-3.5 text-[1.05rem] text-ink shadow-[0_10px_24px_-18px_rgba(90,50,54,0.6)] transition-colors hover:border-mauve/60 hover:bg-white disabled:cursor-wait disabled:opacity-60"
