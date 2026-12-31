@@ -1,7 +1,7 @@
 import "server-only";
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "../db/client";
-import { orderEvents, orderItems, orders, type OrderStatus } from "../db/schema";
+import { orderEvents, orderItems, orders } from "../db/schema";
 import { RETURN_WINDOW_DAYS } from "./returns";
 import type { OrderFilter } from "./status";
 
@@ -21,22 +21,21 @@ const summaryColumns = {
   createdAt: orders.createdAt,
 };
 
-export type OrderSummary = Awaited<ReturnType<typeof listOrders>>[number];
+export type OrderWithItems = Awaited<ReturnType<typeof listOrders>>[number];
 
-export async function listOrders(db: Database, accountEmail: string, filter: OrderFilter) {
+/** The customer's orders with their items, newest first. */
+export async function listOrders(db: Database, accountEmail: string, filter: OrderFilter, limit = 100) {
   const owned = eq(orders.accountEmail, accountEmail);
   const where = filter.statuses ? and(owned, inArray(orders.status, [...filter.statuses])) : owned;
-  return db.select(summaryColumns).from(orders).where(where).orderBy(desc(orders.createdAt)).limit(100);
-}
-
-/** Number of orders per status, for the dashboard counters. */
-export async function countOrdersByStatus(db: Database, accountEmail: string): Promise<Partial<Record<OrderStatus, number>>> {
-  const rows = await db
-    .select({ status: orders.status, total: count() })
-    .from(orders)
-    .where(eq(orders.accountEmail, accountEmail))
-    .groupBy(orders.status);
-  return Object.fromEntries(rows.map((row) => [row.status, row.total]));
+  const found = await db.select(summaryColumns).from(orders).where(where).orderBy(desc(orders.createdAt)).limit(limit);
+  if (found.length === 0) return [];
+  // Only ids just read with the ownership filter above.
+  const items = await db
+    .select()
+    .from(orderItems)
+    .where(inArray(orderItems.orderId, found.map((order) => order.id)))
+    .orderBy(asc(orderItems.name), asc(orderItems.id));
+  return found.map((order) => ({ ...order, items: items.filter((item) => item.orderId === order.id) }));
 }
 
 export type OrderDetail = NonNullable<Awaited<ReturnType<typeof getOrderDetail>>>;

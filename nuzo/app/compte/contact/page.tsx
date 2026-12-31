@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
+import { AccountCard, AccountSkeleton, AccountTitle } from "@/components/account/account-ui";
 import { ContactForm } from "@/components/account/contact-form";
 import { requireAccount } from "@/lib/account/session";
 import { listSupportRequests, SUPPORT_SUBJECTS, type SupportRequest } from "@/lib/account/support";
@@ -25,7 +26,7 @@ function RequestHistory({ requests }: RequestHistoryProps) {
   if (requests.length === 0) return null;
   return (
     <section aria-labelledby="history-title" className="mt-12">
-      <h3 id="history-title" className="font-display text-3xl">Mes demandes</h3>
+      <h2 id="history-title" className="font-display text-3xl">Mes demandes</h2>
       <ul className="mt-5 space-y-4">
         {requests.map((request) => (
           <li key={request.id} className="rounded-[4px] border border-line bg-ivory p-5">
@@ -59,7 +60,9 @@ async function ContactContent({ searchParams }: Pick<PageProps<"/compte/contact"
   const fromOrder = Number(params.commande);
   return (
     <>
-      <ContactForm subjects={SUPPORT_SUBJECTS} orderNumber={Number.isInteger(fromOrder) && fromOrder > 0 ? fromOrder : undefined} />
+      <AccountCard>
+        <ContactForm subjects={SUPPORT_SUBJECTS} orderNumber={Number.isInteger(fromOrder) && fromOrder > 0 ? fromOrder : undefined} />
+      </AccountCard>
       <RequestHistory requests={requests} />
     </>
   );
@@ -67,16 +70,13 @@ async function ContactContent({ searchParams }: Pick<PageProps<"/compte/contact"
 
 export default function ContactPage({ searchParams }: PageProps<"/compte/contact">) {
   return (
-    <section aria-labelledby="contact-title">
-      <h2 id="contact-title" className="font-display text-4xl italic">Nous contacter</h2>
-      <p className="mt-2 text-ink-soft">
-        Une question sur une commande, un produit, un retour ? Écrivez-nous ici ou à {SITE.email}.
-      </p>
-      <div className="mt-8">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-[4px] bg-shell/60" />}>
-          <ContactContent searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </section>
+    <>
+      <AccountTitle lead={`Une question sur une commande, un produit, un retour ? Écrivez-nous ici ou à ${SITE.email}.`}>
+        Nous contacter
+      </AccountTitle>
+      <Suspense fallback={<AccountSkeleton />}>
+        <ContactContent searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }

@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { AccountNotice, DatabaseUnavailable } from "@/components/account/account-notice";
-import { StatusBadge } from "@/components/account/status-badge";
+import { AccountSkeleton, AccountTitle } from "@/components/account/account-ui";
+import { OrderCard } from "@/components/account/order-card";
 import { ButtonLink } from "@/components/ui/button";
 import { requireAccount } from "@/lib/account/session";
 import { getDb } from "@/lib/db/client";
-import { formatDate, formatPrice } from "@/lib/format";
 import { listOrders } from "@/lib/orders/queries";
 import { ORDER_FILTERS, orderFilterFrom, type OrderFilter } from "@/lib/orders/status";
 import { routes } from "@/lib/routes";
@@ -19,13 +19,13 @@ interface FilterTabsProps {
 
 function FilterTabs({ current }: FilterTabsProps) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
       {ORDER_FILTERS.map((filter) => (
-        <li key={filter.slug}>
+        <li key={filter.slug} className="shrink-0">
           <Link
             href={filter.slug === "toutes" ? routes.orders : `${routes.orders}?statut=${filter.slug}`}
             aria-current={filter.slug === current.slug ? "page" : undefined}
-            className="block rounded-full border border-line px-4 py-1.5 text-[0.95rem] transition-colors hover:border-mauve aria-[current=page]:border-mauve aria-[current=page]:bg-mauve aria-[current=page]:text-ivory"
+            className="block rounded-full border border-line bg-ivory px-4 py-1.5 text-[0.95rem] transition-colors hover:border-mauve aria-[current=page]:border-mauve aria-[current=page]:bg-mauve aria-[current=page]:text-ivory"
           >
             {filter.label}
           </Link>
@@ -53,22 +53,10 @@ async function OrdersList({ searchParams }: Pick<PageProps<"/compte/commandes">,
           </ButtonLink>
         </AccountNotice>
       ) : (
-        <ul className="divide-y divide-line border-y border-line">
+        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {orders.map((order) => (
             <li key={order.id}>
-              <Link
-                href={routes.order(order.id)}
-                className="flex flex-wrap items-center justify-between gap-3 py-5 transition-colors hover:text-mauve-deep"
-              >
-                <span>
-                  <span className="font-display text-2xl">Commande n° {order.number}</span>
-                  <span className="block text-ink-soft">du {formatDate(order.createdAt)}</span>
-                </span>
-                <span className="flex items-center gap-4">
-                  <StatusBadge status={order.status} />
-                  <span className="font-display text-xl">{formatPrice(order.totalCents)}</span>
-                </span>
-              </Link>
+              <OrderCard order={order} headingLevel="h2" />
             </li>
           ))}
         </ul>
@@ -85,15 +73,11 @@ async function OrdersList({ searchParams }: Pick<PageProps<"/compte/commandes">,
 
 export default function OrdersPage({ searchParams }: PageProps<"/compte/commandes">) {
   return (
-    <section aria-labelledby="orders-title">
-      <h2 id="orders-title" className="font-display text-4xl italic">
-        Mes commandes
-      </h2>
-      <div className="mt-8">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-[4px] bg-shell/60" />}>
-          <OrdersList searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </section>
+    <>
+      <AccountTitle>Mes commandes</AccountTitle>
+      <Suspense fallback={<AccountSkeleton />}>
+        <OrdersList searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }

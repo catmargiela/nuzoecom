@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountNotice, DatabaseUnavailable } from "@/components/account/account-notice";
+import { AccountSkeleton, AccountTitle } from "@/components/account/account-ui";
 import { MarkNotificationsSeen } from "@/components/account/mark-notifications-seen";
 import { listNotifications } from "@/lib/account/notifications";
 import { requireAccount } from "@/lib/account/session";
@@ -23,7 +24,7 @@ async function NotificationsContent() {
   return (
     <>
       <MarkNotificationsSeen />
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="divide-y divide-line rounded-[6px] border border-line bg-ivory px-5 sm:px-6">
         {notifications.map((notification) => (
           <li key={notification.id}>
             <Link href={notification.href} className="flex items-start gap-4 py-4 transition-colors hover:text-mauve-deep">
@@ -49,13 +50,11 @@ async function NotificationsContent() {
 
 export default function NotificationsPage() {
   return (
-    <section aria-labelledby="notifications-title">
-      <h2 id="notifications-title" className="font-display text-4xl italic">Mes notifications</h2>
-      <div className="mt-8">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-[4px] bg-shell/60" />}>
-          <NotificationsContent />
-        </Suspense>
-      </div>
-    </section>
+    <>
+      <AccountTitle>Mes notifications</AccountTitle>
+      <Suspense fallback={<AccountSkeleton />}>
+        <NotificationsContent />
+      </Suspense>
+    </>
   );
 }

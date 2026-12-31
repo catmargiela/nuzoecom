@@ -1,28 +1,23 @@
 import { Suspense } from "react";
-import { AccountNav, AccountNavList } from "@/components/account/account-nav";
+import { AccountNav, AccountNavList, SignOutButton } from "@/components/account/account-nav";
 
-/** Account area: sidebar of sections on the left, the chosen section on the right. */
+/** Account area: a row of tabs, then the chosen section on a soft background with white-ish cards. */
 export default function AccountLayout({ children }: LayoutProps<"/compte">) {
   return (
-    <>
-      <header className="border-b border-line/70 bg-blush/60">
-        <div className="mx-auto max-w-7xl px-5 py-10 text-center lg:px-10 lg:py-12">
-          <p className="eyebrow">Bienvenue</p>
-          <h1 className="mt-3 font-display text-5xl italic">Mon espace</h1>
-        </div>
-      </header>
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-10 lg:py-16">
-        {/* Content first on small screens: the sidebar would push it far down. */}
-        <div className="lg:order-2">
-          {children}
-        </div>
-        <aside className="border-t border-line pt-10 lg:order-1 lg:border-t-0 lg:pt-0">
-          {/* Dynamic pages are not prerendered with a path: show the sidebar unmarked meanwhile. */}
+    <div className="bg-blush/45">
+      <div className="border-b border-line bg-ivory">
+        <div className="mx-auto flex max-w-6xl items-center gap-8 lg:px-10">
+          {/* Dynamic pages are not prerendered with a path: show the tabs unmarked meanwhile. */}
           <Suspense fallback={<AccountNavList pathname={null} />}>
             <AccountNav />
           </Suspense>
-        </aside>
+          <SignOutButton className="hidden shrink-0 lg:block" />
+        </div>
       </div>
-    </>
+      <div className="mx-auto min-h-[60vh] max-w-6xl px-5 py-10 lg:px-10 lg:py-14">
+        {children}
+        <SignOutButton className="mt-12 text-center lg:hidden" />
+      </div>
+    </div>
   );
 }
