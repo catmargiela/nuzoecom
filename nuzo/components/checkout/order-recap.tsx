@@ -2,7 +2,7 @@ import Image from "next/image";
 import { COLORS } from "@/lib/catalog/colors";
 import { galleryFor } from "@/lib/catalog/gallery";
 import type { CartSummary } from "@/lib/cart/cart-lines";
-import { shippingCents as flatShippingCents } from "@/lib/checkout/shipping";
+import { shippingCents } from "@/lib/checkout/shipping";
 import { formatPrice } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
@@ -10,13 +10,11 @@ interface OrderRecapProps {
   cart: CartSummary;
   /** Reopens the cart drawer so quantities can still be changed. */
   onEditCart: () => void;
-  /** Shipping paid with loyalty points. */
-  freeShipping: boolean;
 }
 
 /** Read-only summary of the order: lines, shipping and total, as Stripe will charge them. */
-export function OrderRecap({ cart, onEditCart, freeShipping }: OrderRecapProps) {
-  const shippingCents = freeShipping ? 0 : flatShippingCents();
+export function OrderRecap({ cart, onEditCart }: OrderRecapProps) {
+  const shipping = shippingCents();
 
   return (
     <section aria-labelledby="recap-title" className="rounded-[4px] bg-blush/70 p-6 sm:p-8">
@@ -63,11 +61,11 @@ export function OrderRecap({ cart, onEditCart, freeShipping }: OrderRecapProps) 
               ({SITE.deliveryDays.min} à {SITE.deliveryDays.max} jours ouvrés)
             </span>
           </dt>
-          <dd className="tabular-nums">{freeShipping ? "Offerte" : formatPrice(shippingCents)}</dd>
+          <dd className="tabular-nums">{formatPrice(shipping)}</dd>
         </div>
         <div className="flex items-baseline justify-between pt-1.5">
           <dt className="text-lg">Total TTC</dt>
-          <dd aria-live="polite" className="font-display text-2xl tabular-nums">{formatPrice(cart.subtotalCents + shippingCents)}</dd>
+          <dd aria-live="polite" className="font-display text-2xl tabular-nums">{formatPrice(cart.subtotalCents + shipping)}</dd>
         </div>
       </dl>
     </section>

@@ -15,7 +15,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
-  /* config options here */
+  async redirects() {
+    // The loyalty program was withdrawn: old links land on the account home.
+    return [{ source: "/compte/fidelite", destination: "/compte", permanent: false }];
+  },
   experimental: {
     agentFeedback: true,
   },

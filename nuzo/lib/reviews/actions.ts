@@ -7,7 +7,6 @@ import { adminFromSession } from "../admin/session";
 import { normaliseEmail } from "../auth/session-email";
 import { getProduct } from "../catalog/queries";
 import { getDb } from "../db/client";
-import { REVIEW_POINTS } from "../loyalty/rules";
 import { claimRateLimit } from "../rate-limit";
 import { routes } from "../routes";
 import { getReviewEligibility, receivedProductCondition, REVIEWS_TAG } from "./queries";
@@ -22,9 +21,9 @@ const MAX_REVIEWS_PER_HOUR = 20;
 const fail = (error: string): ReviewFormState => ({ error, sent: false });
 
 /**
- * Publishes a review and credits its points in one statement. The purchase check sits
- * in the same statement, and the unique index allows one review per account and product,
- * so neither a forged request nor a double click can earn points twice.
+ * Publishes a review. The purchase check sits in the same statement, and the unique
+ * index allows one review per account and product, so neither a forged request nor a
+ * double click can publish twice.
  */
 export async function submitReviewAction(_previous: ReviewFormState, formData: FormData): Promise<ReviewFormState> {
   const session = await auth();
@@ -43,16 +42,11 @@ export async function submitReviewAction(_previous: ReviewFormState, formData: F
 
   const { rating, body } = parsed.review;
   const result = await db.execute(sql`
-    WITH inserted AS (
-      INSERT INTO product_reviews (product_slug, account_email, author_name, rating, body)
-      SELECT ${slug}, ${email}, ${authorNameFrom(session?.user?.name)}, ${rating}, ${body}
-      WHERE ${receivedProductCondition(email, slug)}
-      ON CONFLICT (account_email, product_slug) DO NOTHING
-      RETURNING id, account_email
-    )
-    INSERT INTO loyalty_entries (account_email, points, reason, review_id)
-    SELECT account_email, ${REVIEW_POINTS}, 'review'::loyalty_reason, id FROM inserted
-    RETURNING review_id
+    INSERT INTO product_reviews (product_slug, account_email, author_name, rating, body)
+    SELECT ${slug}, ${email}, ${authorNameFrom(session?.user?.name)}, ${rating}, ${body}
+    WHERE ${receivedProductCondition(email, slug)}
+    ON CONFLICT (account_email, product_slug) DO NOTHING
+    RETURNING id
   `);
   if (result.rows.length === 0) {
     const eligibility = await getReviewEligibility(db, email, slug);

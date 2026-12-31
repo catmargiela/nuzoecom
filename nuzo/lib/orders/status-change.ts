@@ -17,10 +17,9 @@ const RESTOCKING: readonly OrderStatus[] = ["cancelled", "returned"];
 
 /**
  * Moves an order and logs the event in one statement, with what follows from it:
- * units go back to tracked stock and the points earned are taken back when the order
- * is cancelled or returned; a free-shipping reward is given back when it is cancelled.
- * Each status is reached at most once (see transitions.ts) and the loyalty indexes are
- * unique, so nothing is applied twice. Returns false when the order had already moved.
+ * units go back to tracked stock when the order is cancelled or returned. Each status is
+ * reached at most once (see transitions.ts), so nothing is applied twice. Returns false
+ * when the order had already moved.
  */
 export async function applyStatusChange(db: Database, change: StatusChange): Promise<boolean> {
   const { id, from, to, note, carrier, tracking } = change;
@@ -45,17 +44,6 @@ export async function applyStatusChange(db: Database, change: StatusChange): Pro
       UPDATE product_settings ps SET stock = ps.stock + sold.units, updated_at = now()
       FROM sold WHERE ps.slug = sold.product_slug AND ps.stock IS NOT NULL
       RETURNING ps.slug
-    ),
-    reversed AS (
-      INSERT INTO loyalty_entries (account_email, points, reason, order_id)
-      SELECT le.account_email, -le.points,
-             CASE le.reason WHEN 'order' THEN 'order_reversed' ELSE 'reward_refunded' END::loyalty_reason,
-             le.order_id
-      FROM loyalty_entries le JOIN moved ON le.order_id = moved.id
-      WHERE (${restocks}::boolean AND le.reason = 'order')
-         OR (${to === "cancelled"}::boolean AND le.reason = 'reward_used')
-      ON CONFLICT DO NOTHING
-      RETURNING id
     )
     INSERT INTO order_events (order_id, status, note)
     SELECT id, ${to}::order_status, ${note} FROM moved

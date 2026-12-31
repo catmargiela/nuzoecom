@@ -122,7 +122,11 @@ export function OrderDetailView({ order, returnDeadline }: OrderDetailViewProps)
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Tracking order={order} />
-          {returnDeadline ? <ReturnRequestForm orderId={order.id} deadline={formatDate(returnDeadline)} /> : null}
+          {returnDeadline ? (
+            <div id="retour" className="scroll-mt-44">
+              <ReturnRequestForm orderId={order.id} deadline={formatDate(returnDeadline)} />
+            </div>
+          ) : null}
         </div>
         <div className="space-y-6">
           <Summary order={order} />

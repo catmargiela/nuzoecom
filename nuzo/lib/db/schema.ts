@@ -252,13 +252,11 @@ export const productReviews = pgTable(
 
 export const LOYALTY_REASONS = ["order", "order_reversed", "reward_used", "reward_refunded", "review"] as const;
 
-export type LoyaltyReason = (typeof LOYALTY_REASONS)[number];
-
 export const loyaltyReason = pgEnum("loyalty_reason", LOYALTY_REASONS);
 
 /**
- * Loyalty points ledger: the balance is the sum of an account's rows. Rows are only
- * added, never changed; the unique indexes make each award or reversal happen once.
+ * Points of the withdrawn loyalty program: nothing reads or writes this table any more.
+ * Kept so the past rows are not dropped by a migration without an explicit decision.
  */
 export const loyaltyEntries = pgTable(
   "loyalty_entries",
@@ -270,7 +268,7 @@ export const loyaltyEntries = pgTable(
     orderId: uuid("order_id").references(() => orders.id),
     reviewId: integer("review_id").references(() => productReviews.id),
     /**
-     * Free-shipping reward reserved when the payment page opens (see lib/loyalty/reserve.ts).
+     * Free-shipping reward reserved when the payment page opens.
      * Until the paid order claims it, the row only counts while `expiresAt` is in the future.
      */
     checkoutRef: uuid("checkout_ref"),

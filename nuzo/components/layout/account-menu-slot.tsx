@@ -4,7 +4,6 @@ import { AccountSync } from "@/components/account/account-sync";
 import { ForgetExpiredAccount } from "@/components/account/forget-expired-account";
 import { getSession } from "@/lib/auth/session";
 import { AccountMenu } from "./account-menu";
-import { AccountPoints } from "./account-points";
 
 /** Reads the session at request time, so the menu knows whether to offer sign-in. */
 async function SignedAccountMenu() {
@@ -22,14 +21,7 @@ async function SignedAccountMenu() {
   const accountKey = createHash("sha256").update(user.email.trim().toLowerCase()).digest("hex").slice(0, 24);
   return (
     <>
-      <AccountMenu
-        viewer={{ firstName: user.name?.trim().split(/\s+/)[0] || null }}
-        points={
-          <Suspense fallback={<span className="block text-ink-soft">Mes points…</span>}>
-            <AccountPoints email={user.email} />
-          </Suspense>
-        }
-      />
+      <AccountMenu viewer={{ firstName: user.name?.trim().split(/\s+/)[0] || null }} />
       <AccountSync key={accountKey} accountKey={accountKey} />
     </>
   );

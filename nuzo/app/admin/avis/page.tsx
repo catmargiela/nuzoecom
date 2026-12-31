@@ -20,7 +20,7 @@ async function Reviews() {
   return (
     <AdminPage
       title="Avis"
-      subtitle="Les avis sont publiés dès leur envoi. Masquez seulement un avis injurieux ou hors sujet : un avis négatif mais honnête doit rester visible. Les points déjà gagnés restent acquis."
+      subtitle="Les avis sont publiés dès leur envoi. Masquez seulement un avis injurieux ou hors sujet : un avis négatif mais honnête doit rester visible."
     >
       <AdminCard flush>
         {reviews.length === 0 ? <AdminEmpty title="Aucun avis pour le moment" /> : null}

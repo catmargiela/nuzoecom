@@ -4,7 +4,6 @@ import type { OrderWithItems } from "@/lib/orders/queries";
 import { routes } from "@/lib/routes";
 import { buttonClasses } from "../ui/button";
 import { OrderItemPhoto } from "./order-item-photo";
-import { OrderProgress } from "./order-progress";
 import { ReorderButton } from "./reorder-button";
 import { StatusBadge } from "./status-badge";
 
@@ -15,11 +14,9 @@ const BUTTON_SIZE = "flex-1 px-4! py-2.5!";
 interface OrderCardProps {
   order: OrderWithItems;
   headingLevel: "h2" | "h3";
-  /** Shows the delivery steps (latest order on the account home). */
-  withProgress?: boolean;
 }
 
-export function OrderCard({ order, headingLevel: Heading, withProgress = false }: OrderCardProps) {
+export function OrderCard({ order, headingLevel: Heading }: OrderCardProps) {
   const units = order.items.reduce((total, item) => total + item.quantity, 0);
   const hidden = order.items.length - MAX_PHOTOS;
   return (
@@ -42,11 +39,6 @@ export function OrderCard({ order, headingLevel: Heading, withProgress = false }
         {hidden > 0 ? <span className="text-ink-soft">+{hidden}</span> : null}
       </div>
       <p className="mt-3 text-ink-soft">{order.items.map((item) => item.name).join(", ")}</p>
-      {withProgress ? (
-        <div className="mt-5">
-          <OrderProgress status={order.status} />
-        </div>
-      ) : null}
       <div className="mt-auto pt-5">
         <p className="flex items-baseline justify-between border-t border-line pt-4">
           <span className="text-ink-soft">{pluralize(units, "article")}</span>

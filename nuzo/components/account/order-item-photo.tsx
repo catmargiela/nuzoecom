@@ -1,7 +1,5 @@
 import Image from "next/image";
-import { isColorId } from "@/lib/catalog/colors";
-import { galleryFor } from "@/lib/catalog/gallery";
-import { getProduct } from "@/lib/catalog/queries";
+import { orderItemPhoto } from "@/lib/orders/item-photo";
 import { BagIcon } from "../ui/icons";
 
 interface OrderItemPhotoProps {
@@ -13,8 +11,7 @@ interface OrderItemPhotoProps {
 
 /** Photo of an ordered product in its colour, with the quantity when above one. Decorative: the name is written beside it. */
 export function OrderItemPhoto({ slug, colorId, quantity, className = "min-w-0 max-w-20 flex-1" }: OrderItemPhotoProps) {
-  const product = getProduct(slug);
-  const photo = product && isColorId(colorId) ? galleryFor(product, colorId)[0] : product?.image;
+  const photo = orderItemPhoto(slug, colorId);
   return (
     <span aria-hidden="true" className={`relative block aspect-square ${className}`}>
       <span className="relative flex size-full items-center justify-center overflow-hidden rounded-[4px] border border-line/70 bg-blush">

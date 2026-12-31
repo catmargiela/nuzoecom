@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { AccountNotice, DatabaseUnavailable } from "@/components/account/account-notice";
-import { AccountSkeleton, AccountTitle } from "@/components/account/account-ui";
+import { ACCOUNT_LINK, AccountSkeleton, AccountTitle } from "@/components/account/account-ui";
 import { OrderCard } from "@/components/account/order-card";
 import { ButtonLink } from "@/components/ui/button";
 import { requireAccount } from "@/lib/account/session";
@@ -74,7 +74,15 @@ async function OrdersList({ searchParams }: Pick<PageProps<"/compte/commandes">,
 export default function OrdersPage({ searchParams }: PageProps<"/compte/commandes">) {
   return (
     <>
-      <AccountTitle>Mes commandes</AccountTitle>
+      <AccountTitle
+        actions={
+          <Link href={routes.notifications} className={ACCOUNT_LINK}>
+            Mes notifications
+          </Link>
+        }
+      >
+        Mes commandes
+      </AccountTitle>
       <Suspense fallback={<AccountSkeleton />}>
         <OrdersList searchParams={searchParams} />
       </Suspense>

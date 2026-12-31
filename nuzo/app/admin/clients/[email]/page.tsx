@@ -7,7 +7,6 @@ import { OrdersTable } from "@/components/admin/orders-table";
 import { CustomerProfile, CustomerReviewList, SavedCartList, ViewedList } from "@/components/admin/customer-saved-lists";
 import { getCustomerFile } from "@/lib/admin/customers";
 import { requireAdmin } from "@/lib/admin/session";
-import { getLoyaltyBalance } from "@/lib/loyalty/queries";
 import { normaliseEmail } from "@/lib/auth/session-email";
 import { getProduct } from "@/lib/catalog/queries";
 import { getDb } from "@/lib/db/client";
@@ -100,7 +99,7 @@ async function CustomerContent({ params }: Pick<PageProps<"/admin/clients/[email
   if (!email) notFound();
   const db = getDb();
   if (!db) return <DatabaseUnavailable />;
-  const [file, points] = await Promise.all([getCustomerFile(db, email), getLoyaltyBalance(db, email)]);
+  const file = await getCustomerFile(db, email);
   const returns = file.orders.filter((order) => RETURN_STATUSES.has(order.status));
   const spent = file.orders
     .filter((order) => order.status !== "refunded" && order.status !== "cancelled")
@@ -119,10 +118,9 @@ async function CustomerContent({ params }: Pick<PageProps<"/admin/clients/[email
       back={{ href: routes.adminCustomers, label: "Clients" }}
     >
       <AdminCard>
-        <dl className="grid grid-cols-3 gap-4 [&_dd]:text-lg [&_dd]:font-bold [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-ink-soft">
+        <dl className="grid grid-cols-2 gap-4 [&_dd]:text-lg [&_dd]:font-bold [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-ink-soft">
           <div><dt>Dépensé</dt><dd>{formatPrice(spent)}</dd></div>
           <div><dt>Commandes</dt><dd>{file.orders.length}</dd></div>
-          <div><dt>Points de fidélité</dt><dd>{points}</dd></div>
         </dl>
       </AdminCard>
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

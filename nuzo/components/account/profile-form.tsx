@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { INPUT_CLASS } from "@/components/checkout/address-field";
 import { buttonClasses } from "@/components/ui/button";
 import { saveProfileAction, type ProfileFormState } from "@/lib/account/profile-actions";
@@ -57,10 +56,10 @@ function ProfileField({ name, label, type, autoComplete, defaultValue, error }: 
 
 interface SubmitProps {
   welcome: boolean;
+  pending: boolean;
 }
 
-function Submit({ welcome }: SubmitProps) {
-  const { pending } = useFormStatus();
+function Submit({ welcome, pending }: SubmitProps) {
   return (
     <button type="submit" disabled={pending} aria-busy={pending} className={buttonClasses("primary")}>
       {pending ? "Enregistrement…" : welcome ? "Continuer" : "Enregistrer"}
@@ -75,10 +74,19 @@ interface ProfileFormProps {
 }
 
 export function ProfileForm({ values, welcome }: ProfileFormProps) {
-  const [state, formAction] = useActionState(saveProfileAction, INITIAL);
+  const [state, formAction, pending] = useActionState(saveProfileAction, INITIAL);
   const errors = state.fieldErrors;
+
+  // Submitted by hand once hydrated: React resets a form after its action, which would
+  // wipe the answers when the server reports a missing field. The action stays for before.
+  const submit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  };
+
   return (
-    <form action={formAction} className="max-w-xl space-y-6" noValidate>
+    <form action={formAction} onSubmit={submit} className="max-w-xl space-y-6" noValidate>
       {welcome ? <input type="hidden" name="welcome" value="1" /> : null}
       {state.error ? (
         <p role="alert" className="rounded-[3px] bg-blush px-4 py-3 text-mauve-deep">{state.error}</p>
@@ -103,7 +111,7 @@ export function ProfileForm({ values, welcome }: ProfileFormProps) {
         </div>
         <p id="gender-error" className="mt-1 text-sm text-mauve-deep empty:hidden">{errors.gender}</p>
       </fieldset>
-      <Submit welcome={welcome} />
+      <Submit welcome={welcome} pending={pending} />
     </form>
   );
 }

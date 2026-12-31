@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Retours et remboursements" };
 
 export default function ReturnsPolicyPage() {
   return (
-    <PolicyPage title="Retours et remboursements" updated="21 décembre 2026">
+    <PolicyPage title="Retours et remboursements" updated="31 décembre 2026">
       <h2>14 jours pour changer d’avis</h2>
       <p>
         Vous disposez de 14 jours à compter de la réception de votre commande pour nous la retourner, sans avoir à vous
@@ -29,7 +29,7 @@ export default function ReturnsPolicyPage() {
       <p>
         Nous vous remboursons le prix des articles et les frais de livraison initiaux au plus tard 14 jours après votre
         demande, avec le moyen de paiement utilisé. Nous pouvons attendre d’avoir reçu les articles, ou la preuve de leur
-        envoi, avant de rembourser. Les points de fidélité gagnés sur une commande retournée sont retirés.
+        envoi, avant de rembourser.
       </p>
       <h2>Article défectueux</h2>
       <p>

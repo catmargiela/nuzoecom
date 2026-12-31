@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 /** Text link used in the account cards. */
 export const ACCOUNT_LINK = "text-mauve-deep underline-offset-4 hover:underline";
 
+/** Large soft panel of the account home. */
+export const ACCOUNT_PANEL = "rounded-[20px] bg-ivory shadow-[0_24px_60px_-44px_rgba(90,50,54,0.55)]";
+
 interface AccountTitleProps {
   children: ReactNode;
   /** Sentence under the title. */

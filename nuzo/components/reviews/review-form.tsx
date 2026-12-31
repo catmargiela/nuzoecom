@@ -3,7 +3,6 @@
 import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import { submitReviewAction, type ReviewFormState } from "@/lib/reviews/actions";
 import { REVIEW_BODY_MAX, REVIEW_BODY_MIN } from "@/lib/reviews/rules";
-import { REVIEW_POINTS } from "@/lib/loyalty/rules";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { INPUT_CLASS } from "../checkout/address-field";
 import { buttonClasses } from "../ui/button";
@@ -36,7 +35,7 @@ export function ReviewForm({ slug }: ReviewFormProps) {
   if (state.sent) {
     return (
       <p ref={confirmationRef} tabIndex={-1} role="status" className="rounded-[4px] bg-blush px-6 py-5 focus:outline-none">
-        Merci pour votre avis ! Il est publié et {REVIEW_POINTS} points ont été ajoutés à votre compte fidélité.
+        Merci pour votre avis ! Il est publié.
       </p>
     );
   }

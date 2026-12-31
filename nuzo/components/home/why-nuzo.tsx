@@ -2,12 +2,10 @@ import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
 import deliveryPhoto from "@/assets/images/promise-delivery.webp";
-import loyaltyPhoto from "@/assets/images/promise-loyalty.webp";
 import paymentPhoto from "@/assets/images/promise-payment.webp";
 import returnsPhoto from "@/assets/images/promise-returns.webp";
-import { FREE_SHIPPING_POINTS, POINTS_PER_EURO } from "@/lib/loyalty/rules";
 import { routes } from "@/lib/routes";
-import { BoxIcon, GiftIcon, ShieldIcon, TruckIcon } from "../ui/icons";
+import { BoxIcon, ShieldIcon, TruckIcon } from "../ui/icons";
 
 interface Commitment {
   readonly icon: ComponentType<SVGProps<SVGSVGElement>>;
@@ -38,13 +36,6 @@ const PROMISES: readonly Commitment[] = [
     photo: paymentPhoto,
     title: "Paiement sécurisé",
     text: "Carte bancaire chiffrée, via Stripe",
-  },
-  {
-    icon: GiftIcon,
-    photo: loyaltyPhoto,
-    title: "Points fidélité",
-    text: `${POINTS_PER_EURO} point par euro, livraison offerte dès ${FREE_SHIPPING_POINTS} points`,
-    href: routes.loyalty,
   },
 ];
 
@@ -89,9 +80,9 @@ export function WhyNuzo() {
         </h2>
         <span aria-hidden="true" className="h-px flex-1 bg-line" />
       </div>
-      <ul className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-4">
+      <ul className="flex flex-wrap justify-center gap-x-5 gap-y-10 md:gap-x-16 lg:gap-x-24">
         {PROMISES.map((item) => (
-          <li key={item.title}>
+          <li key={item.title} className="w-[calc(50%-0.625rem)] md:w-48">
             {item.href ? (
               <Link
                 href={item.href}
