@@ -175,15 +175,3 @@ export const StoreIcon = (props: IconProps) => (
     <path d="M5 12.5V20h14v-7.5M10 20v-4.5h4V20" />
   </Icon>
 );
-
-export const PauseIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M9 6v12M15 6v12" />
-  </Icon>
-);
-
-export const PlayIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M8.5 5.5v13l10-6.5z" />
-  </Icon>
-);
