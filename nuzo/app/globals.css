@@ -139,12 +139,16 @@
   background: radial-gradient(130% 110% at 75% 35%, #f0d2ca 0%, #ecc9c0 55%, #e2b9ae 100%);
 }
 
-/* Blends a photo into the background: bottom edge on mobile, left edge on desktop. */
+/* Blends a photo into the background: bottom edge on mobile, left edge on desktop, both sides on
+   screens wider than the 80rem column, where the photo no longer reaches the screen's edge. */
 @utility fade-edge {
   mask-image: linear-gradient(to bottom, #000 78%, transparent);
 
   @media (width >= 64rem) {
     mask-image: linear-gradient(to right, transparent 0%, #000 24%);
+  }
+  @media (width > 80rem) {
+    mask-image: linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent);
   }
 }
 
