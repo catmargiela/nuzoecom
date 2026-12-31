@@ -23,13 +23,6 @@ function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
   );
 }
 
-export const SearchIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <circle cx="10.5" cy="10.5" r="6.5" />
-    <path d="m20 20-4.6-4.6" />
-  </Icon>
-);
-
 export const HomeIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M3.5 11 12 4l8.5 7" />

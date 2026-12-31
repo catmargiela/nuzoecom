@@ -18,12 +18,6 @@ export function CatalogProvider({ products, children }: CatalogProviderProps) {
   return <CatalogContext.Provider value={products}>{children}</CatalogContext.Provider>;
 }
 
-/** Products on sale, for client-side lists (search, favourites…). */
-export function useLiveProducts(): readonly Product[] {
-  const products = useContext(CatalogContext);
-  return useMemo(() => products.filter((product) => !product.hidden), [products]);
-}
-
 /** Lookup by slug against the live catalog; hidden products come back undefined. */
 export function useProductLookup(): ProductLookup {
   const products = useContext(CatalogContext);

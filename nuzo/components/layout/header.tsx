@@ -6,7 +6,6 @@ import { HomeIcon } from "../ui/icons";
 import { AccountMenuSlot } from "./account-menu-slot";
 import { MobileMenu } from "./mobile-menu";
 import { NavDropdown } from "./nav-dropdown";
-import { SearchDialog } from "./search-dialog";
 
 const NAV_LINK_CLASS = "py-2 text-[1.05rem] transition-colors hover:text-mauve-deep";
 
@@ -29,7 +28,7 @@ function MainNavigation() {
 }
 
 /**
- * Site header in two rows: search, logo and account/cart on top, then the
+ * Site header in two rows: home, logo and account/cart on top, then the
  * main navigation. On small screens the navigation lives in the burger menu.
  */
 export function Header() {
@@ -45,7 +44,6 @@ export function Header() {
           >
             <HomeIcon />
           </Link>
-          <SearchDialog />
         </div>
 
         <Link href={routes.home} aria-label="NUZO, retour à l’accueil" className="px-2">
