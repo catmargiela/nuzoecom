@@ -13,13 +13,8 @@ import { Sheet } from "../ui/sheet";
 
 const PLACEHOLDER = "Un rangement, un miroir…";
 
-interface SearchDialogProps {
-  /** What opens the search: a round icon, or a full-width field (phones). */
-  trigger: "icon" | "field";
-}
-
-/** Product search. The two triggers are shown at different screen widths. */
-export function SearchDialog({ trigger }: SearchDialogProps) {
+/** Product search: a round icon in the header that opens the search panel. */
+export function SearchDialog() {
   const inputId = useId();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -29,22 +24,9 @@ export function SearchDialog({ trigger }: SearchDialogProps) {
 
   return (
     <>
-      {trigger === "icon" ? (
-        <IconButton label="Rechercher" onClick={() => setOpen(true)} className="max-sm:hidden">
-          <SearchIcon />
-        </IconButton>
-      ) : (
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => setOpen(true)}
-          className="flex h-11 w-full items-center gap-3 rounded-full border border-line bg-ivory px-4 text-left text-ink-soft transition-colors hover:border-mauve"
-        >
-          <SearchIcon className="shrink-0 text-xl" />
-          <span className="sr-only">Rechercher : </span>
-          {PLACEHOLDER}
-        </button>
-      )}
+      <IconButton label="Rechercher" onClick={() => setOpen(true)}>
+        <SearchIcon />
+      </IconButton>
       <Sheet open={open} onClose={close} side="top" label="Recherche">
         <div className="bg-ivory shadow-[0_20px_50px_-30px_rgba(90,50,54,0.5)]">
           <div className="mx-auto max-w-3xl px-4 pt-3 pb-5 sm:px-5 sm:py-8">

@@ -30,13 +30,12 @@ function MainNavigation() {
 
 /**
  * Site header in two rows: search, logo and account/cart on top, then the
- * main navigation. On small screens the navigation lives in the burger menu, and
- * on phones the search is a full-width field under the logo.
+ * main navigation. On small screens the navigation lives in the burger menu.
  */
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line/60 bg-cream/90 backdrop-blur-md">
-      <div className="mx-auto grid h-[4.25rem] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 sm:h-[4.75rem] sm:px-6 lg:h-[5.5rem] lg:px-10">
+      <div className="mx-auto grid h-[4.75rem] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 sm:px-6 lg:h-[5.5rem] lg:px-10">
         <div className="flex items-center gap-0.5 sm:gap-2">
           <MobileMenu />
           <Link
@@ -46,7 +45,7 @@ export function Header() {
           >
             <HomeIcon />
           </Link>
-          <SearchDialog trigger="icon" />
+          <SearchDialog />
         </div>
 
         <Link href={routes.home} aria-label="NUZO, retour à l’accueil" className="px-2">
@@ -57,9 +56,6 @@ export function Header() {
           <AccountMenuSlot />
           <CartButton />
         </div>
-      </div>
-      <div className="px-4 pb-3 sm:hidden">
-        <SearchDialog trigger="field" />
       </div>
       <MainNavigation />
     </header>
