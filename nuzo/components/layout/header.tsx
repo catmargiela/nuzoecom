@@ -6,7 +6,6 @@ import { HomeIcon } from "../ui/icons";
 import { AccountMenuSlot } from "./account-menu-slot";
 import { MobileMenu } from "./mobile-menu";
 import { NavDropdown } from "./nav-dropdown";
-import { SearchDialog } from "./search-dialog";
 
 const NAV_LINK_CLASS = "py-2 text-[1.05rem] transition-colors hover:text-mauve-deep";
 
@@ -29,23 +28,22 @@ function MainNavigation() {
 }
 
 /**
- * Site header in two rows: search, logo and account/cart on top, then the
+ * Site header in two rows: home, logo and account/cart on top, then the
  * main navigation. On small screens the navigation lives in the burger menu.
  */
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-cream/90 backdrop-blur-md">
+    <header data-site-chrome className="sticky top-0 z-40 border-b border-line/60 bg-cream/90 backdrop-blur-md">
       <div className="mx-auto grid h-[4.75rem] max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 sm:px-6 lg:h-[5.5rem] lg:px-10">
         <div className="flex items-center gap-0.5 sm:gap-2">
           <MobileMenu />
           <Link
             href={routes.home}
             aria-label="Retour à l’accueil"
-            className="inline-flex size-11 items-center justify-center rounded-full text-[1.45rem] transition-colors hover:bg-blush"
+            className="hidden size-11 items-center justify-center rounded-full text-[1.45rem] transition-colors hover:bg-blush sm:inline-flex"
           >
             <HomeIcon />
           </Link>
-          <SearchDialog />
         </div>
 
         <Link href={routes.home} aria-label="NUZO, retour à l’accueil" className="px-2">

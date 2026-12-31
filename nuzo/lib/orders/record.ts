@@ -3,8 +3,7 @@ import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import type { Database } from "../db/client";
 import { and, eq, isNotNull, sql } from "drizzle-orm";
-import { failedCheckouts, loyaltyEntries, orderEvents, orderItems, orders, productSettings } from "../db/schema";
-import { earnedEntry, rewardEntry } from "../loyalty/order-entries";
+import { failedCheckouts, orderEvents, orderItems, orders, productSettings } from "../db/schema";
 import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY } from "../checkout/source";
 
 export type RecordResult = "recorded" | "duplicate" | "ignored" | "needs_review";
@@ -125,11 +124,6 @@ export async function recordPaidSession(
   // Always in the same order, so that two sales at once cannot block each other.
   const units = [...sold].sort(([a], [b]) => (a < b ? -1 : 1));
 
-  // Points move with the order: a duplicate delivery fails before them, like the stock.
-  // The reward row already exists (reserved at checkout): it is attached to the order.
-  const earned = earnedEntry(built.order);
-  const reward = rewardEntry(built.order, session.metadata);
-
   try {
     await db.transaction(async (tx) => {
       await tx.insert(orders).values(built.order);
@@ -140,13 +134,6 @@ export async function recordPaidSession(
           .update(productSettings)
           .set({ stock: sql`greatest(${productSettings.stock} - ${quantity}, 0)` })
           .where(and(eq(productSettings.slug, slug), isNotNull(productSettings.stock)));
-      }
-      if (earned) await tx.insert(loyaltyEntries).values(earned);
-      if (reward) {
-        await tx
-          .insert(loyaltyEntries)
-          .values(reward)
-          .onConflictDoUpdate({ target: loyaltyEntries.checkoutRef, set: { orderId: reward.orderId, expiresAt: null } });
       }
     });
     return "recorded";

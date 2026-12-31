@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
+import { AccountCard, AccountSkeleton, AccountTitle } from "@/components/account/account-ui";
 import { ProfileForm, type ProfileValues } from "@/components/account/profile-form";
 import { getProfile, isProfileComplete, type Profile } from "@/lib/account/profile";
 import { requireAccount } from "@/lib/account/session";
@@ -29,29 +30,45 @@ async function ProfileContent({ searchParams }: Pick<Props, "searchParams">) {
   const account = await requireAccount(routes.profile);
   const welcome = (await searchParams).bienvenue === "1";
   const db = getDb();
-  if (!db) return <DatabaseUnavailable />;
+  if (!db) {
+    return (
+      <>
+        <AccountTitle>Mon profil</AccountTitle>
+        <DatabaseUnavailable />
+      </>
+    );
+  }
   const profile = await getProfile(db, account.email);
   const asking = welcome || !isProfileComplete(profile);
   return (
     <>
-      {asking ? (
-        <p className="mb-8 max-w-xl text-lg text-ink-soft">
-          Bienvenue ! Quelques informations pour personnaliser votre espace.
-        </p>
-      ) : null}
-      <p className="mb-6 text-ink-soft">E-mail du compte : {account.email}</p>
-      <ProfileForm values={formValues(profile, account.name)} welcome={asking} />
+      <AccountTitle lead={asking ? "Bienvenue ! Quelques informations pour personnaliser votre espace." : undefined}>
+        Mon profil
+      </AccountTitle>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <AccountCard title="Mes informations">
+          <ProfileForm values={formValues(profile, account.name)} welcome={asking} />
+        </AccountCard>
+        <div className="space-y-6">
+          <AccountCard title="E-mail du compte">
+            <p className="wrap-anywhere">{account.email}</p>
+            <p className="mt-1 text-sm text-ink-soft">Il sert à vous connecter et à recevoir le suivi de vos commandes.</p>
+          </AccountCard>
+          {asking ? null : (
+            <AccountCard title="Mes adresses" link={{ href: routes.addresses, label: "Gérer" }}>
+              <p className="text-ink-soft">Vos adresses de livraison enregistrées, proposées à chaque commande.</p>
+            </AccountCard>
+          )}
+        </div>
+      </div>
     </>
   );
 }
 
 export default function ProfilePage({ searchParams }: Props) {
   return (
-    <section>
-      <h2 className="mb-8 font-display text-4xl italic">Mes informations</h2>
-      <Suspense fallback={<div className="h-96 max-w-xl animate-pulse rounded-[4px] bg-shell/60" />}>
-        <ProfileContent searchParams={searchParams} />
-      </Suspense>
-    </section>
+    <Suspense fallback={<AccountSkeleton className="h-96" />}>
+      <ProfileContent searchParams={searchParams} />
+    </Suspense>
   );
 }

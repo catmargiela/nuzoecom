@@ -35,6 +35,7 @@ export function AnnouncementBar() {
 
   return (
     <div
+      data-site-chrome
       role="region"
       aria-label="Informations"
       className="bg-mauve text-ivory"

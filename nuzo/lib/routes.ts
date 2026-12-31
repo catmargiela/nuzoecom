@@ -13,7 +13,6 @@ export const routes = {
   recentlyViewed: "/compte/recemment-vus",
   contact: "/compte/contact",
   notifications: "/compte/notifications",
-  loyalty: "/compte/fidelite",
   shippingPolicy: "/livraison",
   returnsPolicy: "/retours",
   privacyPolicy: "/confidentialite",

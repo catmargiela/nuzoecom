@@ -30,7 +30,7 @@ export function AccountMenu({ viewer }: AccountMenuProps) {
   const close = (): void => setOpen(false);
 
   return (
-    <div ref={rootRef} className="relative hidden sm:block" onBlur={onBlur}>
+    <div ref={rootRef} className="relative" onBlur={onBlur}>
       <button
         ref={buttonRef}
         type="button"
@@ -42,8 +42,8 @@ export function AccountMenu({ viewer }: AccountMenuProps) {
       >
         <UserIcon />
       </button>
-      <div id={panelId} hidden={!open} className="absolute top-full right-0 z-50 pt-3">
-        <div className="w-64 animate-fade-in rounded-[4px] border border-line bg-ivory p-2 shadow-[0_18px_40px_-24px_rgba(90,50,54,0.45)]">
+      <div id={panelId} hidden={!open} className="absolute top-full right-0 z-50 pt-3 max-sm:-right-11">
+        <div className="max-h-[calc(100dvh-9rem)] w-72 animate-fade-in overflow-y-auto overscroll-contain rounded-[4px] border border-line bg-ivory p-2 shadow-[0_18px_40px_-24px_rgba(90,50,54,0.45)]">
           {viewer === null ? (
             <Link href={routes.signIn} onClick={close} className={`${ITEM_CLASS} font-display text-xl`}>
               Se connecter / Créer un compte

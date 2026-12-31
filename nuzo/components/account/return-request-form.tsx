@@ -24,7 +24,7 @@ export function ReturnRequestForm({ orderId, deadline }: ReturnRequestFormProps)
 
   if (!open) {
     return (
-      <div className="rounded-[4px] bg-blush px-6 py-5">
+      <div className="rounded-[6px] border border-line bg-ivory p-5 sm:p-6">
         <p>Un article ne vous convient pas ? Vous pouvez demander un retour jusqu’au {deadline}.</p>
         <button type="button" onClick={() => setOpen(true)} className={buttonClasses("outline", "mt-4")}>
           Demander un retour
@@ -40,7 +40,7 @@ export function ReturnRequestForm({ orderId, deadline }: ReturnRequestFormProps)
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 rounded-[4px] border border-line bg-ivory p-6">
+    <form onSubmit={submit} className="space-y-4 rounded-[6px] border border-line bg-ivory p-5 sm:p-6">
       <h2 className="font-display text-2xl">Demander un retour</h2>
       <input type="hidden" name="id" value={orderId} />
       <label className="block">

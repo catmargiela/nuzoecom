@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ACCOUNT_LINK, AccountTitle } from "@/components/account/account-ui";
 import { FavoritesList } from "@/components/account/favorites-list";
+import { routes } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Mes favoris", robots: { index: false } };
 
 /** Favourites are kept in this browser, so the page needs no sign-in. */
 export default function FavoritesPage() {
   return (
-    <section aria-labelledby="favorites-title">
-      <h2 id="favorites-title" className="font-display text-4xl italic">Mes favoris</h2>
-      <div className="mt-8">
-        <FavoritesList />
-      </div>
-    </section>
+    <>
+      <AccountTitle
+        actions={
+          <Link href={routes.recentlyViewed} className={ACCOUNT_LINK}>
+            Récemment vus
+          </Link>
+        }
+      >
+        Mes favoris
+      </AccountTitle>
+      <FavoritesList />
+    </>
   );
 }

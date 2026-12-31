@@ -1,4 +1,3 @@
-import catAccessoires from "@/assets/images/cat-accessoires.webp";
 import essentielIvoire1 from "@/assets/images/essentiel-ivoire-1.webp";
 import essentielIvoire2 from "@/assets/images/essentiel-ivoire-2.webp";
 import essentielRose1 from "@/assets/images/essentiel-rose-1.webp";
@@ -9,7 +8,14 @@ import haloIvoire1 from "@/assets/images/halo-ivoire-1.webp";
 import haloRose1 from "@/assets/images/halo-rose-1.webp";
 import haloRose2 from "@/assets/images/halo-rose-2.webp";
 import haloRose3 from "@/assets/images/halo-rose-3.webp";
-import pMuse from "@/assets/images/p-muse.webp";
+import museBeige1 from "@/assets/images/muse-beige-1.webp";
+import museBlanc1 from "@/assets/images/muse-blanc-1.webp";
+import museColoris from "@/assets/images/muse-coloris.webp";
+import museDetails from "@/assets/images/muse-details.webp";
+import museGris1 from "@/assets/images/muse-gris-1.webp";
+import museNoir1 from "@/assets/images/muse-noir-1.webp";
+import museRose1 from "@/assets/images/muse-rose-1.webp";
+import museRose2 from "@/assets/images/muse-rose-2.webp";
 import studioIvoire1 from "@/assets/images/studio-ivoire-1.webp";
 import studioIvoire2 from "@/assets/images/studio-ivoire-2.webp";
 import studioLeopard1 from "@/assets/images/studio-leopard-1.webp";
@@ -101,16 +107,24 @@ export const PRODUCTS: readonly Product[] = [
     category: "accessoires",
     collections: ["essentiels"],
     isNew: false,
-    image: pMuse,
-    gallery: [pMuse, catAccessoires],
-    tagline: "Le pot à pinceaux cannelé, simple et précieux.",
+    image: museRose2,
+    gallery: [museRose1, museRose2, museDetails, museColoris],
+    colorGalleries: {
+      rose: [museRose1, museRose2, museDetails, museColoris],
+      beige: [museBeige1, museDetails, museColoris],
+      blanc: [museBlanc1, museDetails, museColoris],
+      gris: [museGris1, museDetails, museColoris],
+      noir: [museNoir1, museDetails, museColoris],
+    },
+    tagline: "Le pot à pinceaux cannelé qui range et nettoie.",
     description:
-      "Pinceaux, crayons et goupillons s’y tiennent bien droits, prêts à servir. Sa silhouette cannelée habille votre coiffeuse avec douceur.",
+      "Vos pinceaux s’y tiennent bien droits, prêts à servir. Retournez-le : son socle amovible devient un bol de nettoyage, avec une surface texturée qui libère le maquillage des poils. Six trous d’évacuation au fond laissent l’eau s’écouler pour un séchage rapide.",
     highlights: [
-      "Finition cannelée signature",
-      "Accueille pinceaux et crayons",
-      "S’accorde à toute la collection",
+      "2-en-1 : rangement et nettoyage des pinceaux",
+      "Socle amovible à surface texturée",
+      "6 trous d’évacuation, séchage rapide",
+      "Ø 9 cm, hauteur 11,4 cm",
     ],
-    colors: ["rose", "sable", "ivoire"],
+    colors: ["rose", "beige", "blanc", "gris", "noir"],
   },
 ];

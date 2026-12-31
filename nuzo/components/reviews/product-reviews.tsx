@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { routes } from "@/lib/routes";
 import { formatDate } from "@/lib/format";
-import { REVIEW_POINTS } from "@/lib/loyalty/rules";
 import { getProductReviews } from "@/lib/reviews/queries";
 import { ReviewFormSlot } from "./review-form-slot";
 import { Stars } from "./stars";
@@ -17,7 +16,7 @@ export async function ProductReviews({ slug }: ProductReviewsProps) {
   return (
     <section aria-labelledby="reviews-title" className="mx-auto max-w-4xl px-5 pb-20 lg:px-10">
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2 border-t border-line pt-12">
-        <h2 id="reviews-title" className="font-display text-4xl italic">Avis clientes</h2>
+        <h2 id="reviews-title" className="scroll-mt-44 font-display text-4xl italic">Avis clientes</h2>
         {average !== null ? (
           <p className="flex items-baseline gap-2">
             <Stars rating={average} className="text-xl" decorative />
@@ -28,8 +27,7 @@ export async function ProductReviews({ slug }: ProductReviewsProps) {
         ) : null}
       </div>
       <p className="mt-3 text-sm text-ink-soft">
-        Avis vérifiés : seules les clientes ayant reçu ce produit peuvent en publier un. Chaque avis publié rapporte{" "}
-        {REVIEW_POINTS} points de fidélité, qu’il soit positif ou négatif. Les avis sont publiés sans modification ; un avis
+        Avis vérifiés : seules les clientes ayant reçu ce produit peuvent en publier un. Les avis sont publiés sans modification ; un avis
         injurieux ou sans rapport avec le produit peut être retiré, jamais en raison de sa note. Pour signaler un avis,{" "}
         <Link href={routes.contact} className="text-mauve-deep underline underline-offset-4">
           écrivez-nous
@@ -47,7 +45,7 @@ export async function ProductReviews({ slug }: ProductReviewsProps) {
                 <Stars rating={review.rating} />
                 <span className="font-display text-xl">{review.authorName}</span>
                 <span className="text-sm text-ink-soft">{formatDate(new Date(review.createdAt))}</span>
-                <span className="text-sm text-ink-soft">· Achat vérifié · {REVIEW_POINTS} points de fidélité offerts</span>
+                <span className="text-sm text-ink-soft">· Achat vérifié</span>
               </div>
               <p className="mt-2 whitespace-pre-line">{review.body}</p>
             </li>

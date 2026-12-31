@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getSession } from "@/lib/auth/session";
 import { normaliseEmail } from "@/lib/auth/session-email";
 import { getDb } from "@/lib/db/client";
-import { REVIEW_POINTS } from "@/lib/loyalty/rules";
 import { getReviewEligibility } from "@/lib/reviews/queries";
 import { routes } from "@/lib/routes";
 import { ReviewForm } from "./review-form";
@@ -25,7 +24,7 @@ export async function ReviewFormSlot({ slug }: ReviewFormSlotProps) {
         >
           Connectez-vous
         </Link>{" "}
-        pour donner votre avis et gagner {REVIEW_POINTS} points.
+        pour donner votre avis.
       </p>
     );
   }
@@ -40,7 +39,7 @@ export async function ReviewFormSlot({ slug }: ReviewFormSlotProps) {
   if (eligibility === "already_reviewed") {
     return (
       <p role="status" className="rounded-[4px] bg-blush px-6 py-5">
-        Merci, votre avis sur ce produit est publié. Il vous a rapporté {REVIEW_POINTS} points de fidélité.
+        Merci, votre avis sur ce produit est publié.
       </p>
     );
   }

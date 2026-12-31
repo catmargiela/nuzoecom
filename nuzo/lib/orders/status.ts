@@ -24,6 +24,14 @@ export const STATUS_NOTIFICATIONS: Readonly<Record<OrderStatus, string>> = {
   cancelled: "Votre commande a été annulée.",
 };
 
+/** Steps of a normal delivery, in order; returns, refunds and cancellations are outside of it. */
+export const DELIVERY_PATH = ["paid", "processing", "shipped", "delivered"] as const satisfies readonly OrderStatus[];
+export type DeliveryStatus = (typeof DELIVERY_PATH)[number];
+
+export function isOnDeliveryPath(status: OrderStatus): status is DeliveryStatus {
+  return DELIVERY_PATH.some((step) => step === status);
+}
+
 /** Filters of "Mes commandes", as they appear in the URL (?statut=…). */
 export const ORDER_FILTERS = [
   { slug: "toutes", label: "Toutes les commandes", statuses: null },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AccountNotice, DatabaseUnavailable } from "@/components/account/account-notice";
+import { AccountCard, AccountSkeleton, AccountTitle } from "@/components/account/account-ui";
 import { SavedAddressForm } from "@/components/account/saved-address-form";
 import { buttonClasses } from "@/components/ui/button";
 import { deleteAddressAction, setDefaultAddressAction } from "@/lib/account/address-actions";
@@ -22,7 +23,7 @@ interface AddressCardProps {
 
 function AddressCard({ address }: AddressCardProps) {
   return (
-    <li className="rounded-[4px] border border-line bg-ivory p-5">
+    <li className="rounded-[6px] border border-line bg-ivory p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <address className="not-italic">
           <span className="font-display text-xl">
@@ -80,9 +81,19 @@ async function AddressesContent({ searchParams }: Pick<PageProps<"/compte/adress
       country: editing.country,
       isDefault: editing.isDefault,
     };
-    return <SavedAddressForm initial={initial} />;
+    return (
+      <AccountCard title="Modifier l’adresse" className="max-w-3xl">
+        <SavedAddressForm initial={initial} />
+      </AccountCard>
+    );
   }
-  if (params.ajouter === "1" && list.length < MAX_ADDRESSES) return <SavedAddressForm />;
+  if (params.ajouter === "1" && list.length < MAX_ADDRESSES) {
+    return (
+      <AccountCard title="Nouvelle adresse" className="max-w-3xl">
+        <SavedAddressForm />
+      </AccountCard>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -110,13 +121,11 @@ async function AddressesContent({ searchParams }: Pick<PageProps<"/compte/adress
 
 export default function AddressesPage({ searchParams }: PageProps<"/compte/adresses">) {
   return (
-    <section aria-labelledby="addresses-title">
-      <h2 id="addresses-title" className="font-display text-4xl italic">Mes adresses</h2>
-      <div className="mt-8">
-        <Suspense fallback={<div className="h-64 animate-pulse rounded-[4px] bg-shell/60" />}>
-          <AddressesContent searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </section>
+    <>
+      <AccountTitle>Mes adresses</AccountTitle>
+      <Suspense fallback={<AccountSkeleton />}>
+        <AddressesContent searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyPage, ToComplete } from "@/components/legal/policy-page";
 import { formatPrice } from "@/lib/format";
-import { FREE_SHIPPING_POINTS, POINTS_PER_EURO, REVIEW_POINTS } from "@/lib/loyalty/rules";
 import { routes } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 
@@ -10,7 +9,7 @@ export const metadata: Metadata = { title: "Conditions générales de vente" };
 
 export default function TermsPage() {
   return (
-    <PolicyPage title="Conditions générales de vente" updated="21 décembre 2026">
+    <PolicyPage title="Conditions générales de vente" updated="31 décembre 2026">
       <h2>1. Objet</h2>
       <p>
         Ces conditions régissent les ventes conclues sur ce site entre {SITE.name} (
@@ -72,28 +71,17 @@ export default function TermsPage() {
         1641 et suivants du Code civil) : vous pouvez alors choisir entre l’annulation de la vente et une réduction du
         prix. Ces garanties s’appliquent indépendamment de tout geste commercial.
       </p>
-      <h2>8. Programme de fidélité</h2>
+      <h2>8. Avis clientes</h2>
       <p>
-        Le programme est gratuit et ouvert à toute cliente ayant un compte. Il rapporte {POINTS_PER_EURO} point par euro
-        dépensé en produits (hors livraison), crédité au paiement, et {REVIEW_POINTS} points par avis publié sur un
-        produit reçu. {FREE_SHIPPING_POINTS} points donnent droit à la livraison offerte sur une commande. Les points
-        d’une commande annulée ou retournée sont retirés ; ceux d’une livraison offerte sur une commande annulée sont
-        rendus. Les points sont personnels, sans valeur monétaire et ne peuvent être ni échangés contre de l’argent ni
-        cédés. {SITE.name} peut faire évoluer le programme en prévenant les clientes ; les points déjà acquis restent
-        utilisables.
-      </p>
-      <h2>9. Avis clientes</h2>
-      <p>
-        Seules les clientes ayant reçu un produit peuvent publier un avis, une fois par produit. Chaque avis rapporte
-        des points de fidélité, qu’il soit positif ou négatif. Les avis sont publiés sans modification, avec le prénom
+        Seules les clientes ayant reçu un produit peuvent publier un avis, une fois par produit. Les avis sont publiés sans modification, avec le prénom
         et l’initiale du nom ; un avis injurieux, hors sujet ou contenant des données personnelles peut être retiré,
         jamais en raison de sa note.
       </p>
-      <h2>10. Données personnelles</h2>
+      <h2>9. Données personnelles</h2>
       <p>
         Voir la page <Link href={routes.privacyPolicy}>Confidentialité et cookies</Link>.
       </p>
-      <h2>11. Litiges</h2>
+      <h2>10. Litiges</h2>
       <p>
         En cas de difficulté, écrivez-nous d’abord à {SITE.email}. À défaut d’accord, vous pouvez recourir gratuitement
         au médiateur de la consommation : <ToComplete>nom et site du médiateur</ToComplete>. Le droit français

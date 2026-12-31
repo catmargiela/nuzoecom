@@ -8,7 +8,7 @@ interface AccountNoticeProps {
 /** Calm message box for empty lists and unavailable services. */
 export function AccountNotice({ title, children }: AccountNoticeProps) {
   return (
-    <div className="rounded-[4px] bg-shell/70 px-6 py-10 text-center sm:px-10">
+    <div className="rounded-[6px] border border-line bg-ivory px-6 py-10 text-center sm:px-10">
       <p className="font-display text-2xl italic">{title}</p>
       {children ? <div className="mt-3 text-ink-soft">{children}</div> : null}
     </div>

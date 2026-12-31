@@ -66,7 +66,7 @@ export type ReviewEligibility = "eligible" | "already_reviewed" | "not_received"
 
 /**
  * An order of this account holding the product, delivered at least once and still kept:
- * a cancelled, returned or refunded order does not entitle to a review (nor its points).
+ * a cancelled, returned or refunded order does not entitle to a review.
  */
 export function receivedProductCondition(email: string, slug: string) {
   return sql`EXISTS (
@@ -88,4 +88,19 @@ export async function getReviewEligibility(db: Database, email: string, slug: st
   const row = result.rows[0];
   if (row?.reviewed === true) return "already_reviewed";
   return row?.received === true ? "eligible" : "not_received";
+}
+
+/** Products this account received (see receivedProductCondition) and has not reviewed yet. */
+export async function listReviewableProducts(db: Database, email: string): Promise<string[]> {
+  const result = await db.execute<{ slug: string }>(sql`
+    SELECT DISTINCT oi.product_slug AS slug
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.id
+    WHERE o.account_email = ${email}
+      AND o.status NOT IN ('cancelled', 'returned', 'refunded')
+      AND EXISTS (SELECT 1 FROM order_events e WHERE e.order_id = o.id AND e.status = 'delivered')
+      AND NOT EXISTS (SELECT 1 FROM product_reviews r WHERE r.account_email = ${email} AND r.product_slug = oi.product_slug)
+    ORDER BY slug
+  `);
+  return result.rows.map((row) => row.slug);
 }

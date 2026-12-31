@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 
-export type ColorId = "rose" | "sable" | "ivoire" | "leopard" | "peluche";
+export type ColorId = "rose" | "sable" | "ivoire" | "leopard" | "peluche" | "beige" | "blanc" | "gris" | "noir";
 
 export type ColorOption = {
   readonly id: ColorId;

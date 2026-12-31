@@ -6,7 +6,6 @@ import Stripe from "stripe";
 import { rememberCheckoutAddress } from "../account/remember-address";
 import { sessionEmail } from "../auth/session-email";
 import { getDb } from "../db/client";
-import { releaseReservation, reserveFreeShipping } from "../loyalty/reserve";
 import { claimRateLimit } from "../rate-limit";
 import { priceCartFresh } from "./live-cart";
 import type { CartSummary } from "../cart/cart-lines";
@@ -31,7 +30,6 @@ const MESSAGES = {
   failed: "Le paiement n’a pas pu démarrer. Réessayez dans quelques instants.",
   signedOut: "Votre session a expiré. Reconnectez-vous pour finaliser votre commande.",
   tooMany: "Trop de tentatives de paiement en peu de temps. Réessayez dans une heure ou écrivez-nous.",
-  points: "Vous n’avez pas assez de points pour la livraison offerte. Décochez l’option pour continuer.",
 } as const;
 
 function customerParams(address: ShippingAddress): Stripe.CustomerCreateParams {
@@ -80,7 +78,7 @@ function describeError(error: unknown): string {
  * only says which items, how many, and where to deliver.
  * On success, redirects to Stripe's payment page with the address prefilled.
  */
-export async function startCheckout(rawLines: unknown, rawAddress: unknown, rawUseReward: unknown = false): Promise<CheckoutError> {
+export async function startCheckout(rawLines: unknown, rawAddress: unknown): Promise<CheckoutError> {
   const setup = getStripeSetup();
   if (!setup) {
     console.error("[checkout] Stripe is not configured: set STRIPE_SECRET_KEY and SITE_URL.");
@@ -112,26 +110,17 @@ export async function startCheckout(rawLines: unknown, rawAddress: unknown, rawU
     return { error: MESSAGES.tooMany };
   }
 
-  // Points are reserved now, so two payment pages cannot spend them twice; the paid
-  // order claims the reservation (lib/orders/record.ts), an unpaid one lets it expire.
-  let reservation: string | null = null;
-  if (rawUseReward === true) {
-    reservation = db ? await reserveFreeShipping(db, accountEmail) : null;
-    if (!reservation) return { error: MESSAGES.points };
-  }
-
   const { stripe, siteUrl } = setup;
   let paymentUrl: string | null;
   try {
     const customer = await stripe.customers.create(customerParams(parsed.address), {
       idempotencyKey: customerIdempotencyKey(parsed.address, cart),
     });
-    const session = await stripe.checkout.sessions.create(buildSessionParams(cart, siteUrl, customer.id, accountEmail, reservation));
+    const session = await stripe.checkout.sessions.create(buildSessionParams(cart, siteUrl, customer.id, accountEmail));
     paymentUrl = session.url;
   } catch (error: unknown) {
     // No cleanup of the customer: a retry with the same key gets it back from Stripe.
     console.error("[checkout] Session creation failed:", describeError(error));
-    if (db && reservation) await releaseReservation(db, reservation).catch(() => undefined);
     return { error: MESSAGES.failed };
   }
   if (!paymentUrl) return { error: MESSAGES.failed };
