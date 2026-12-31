@@ -5,8 +5,6 @@ import { Suspense } from "react";
 import { DatabaseUnavailable } from "@/components/account/account-notice";
 import { getProfile, isProfileComplete } from "@/lib/account/profile";
 import { requireAccount } from "@/lib/account/session";
-import { isAdmin } from "@/lib/admin/session";
-import { ButtonLink } from "@/components/ui/button";
 import { getDb, type Database } from "@/lib/db/client";
 import type { OrderStatus } from "@/lib/db/schema";
 import { countOrdersByStatus } from "@/lib/orders/queries";
@@ -67,11 +65,6 @@ async function Dashboard() {
       <div className="border-b border-line pb-8">
         <h2 className="font-display text-4xl italic">Bonjour{firstName ? ` ${firstName}` : ""}</h2>
         <p className="mt-2 text-ink-soft">{account.email}</p>
-        {isAdmin(account.email) ? (
-          <ButtonLink href={routes.admin} className="mt-5">
-            Ouvrir le back-office
-          </ButtonLink>
-        ) : null}
       </div>
       <section aria-labelledby="orders-overview">
         <div className="flex items-end justify-between gap-4">

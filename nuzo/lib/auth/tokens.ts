@@ -14,18 +14,18 @@ const isTokenShaped = (token: unknown): token is string =>
 /** A one-time token for an e-mail link; earlier unused ones of the same kind stop working. */
 export async function createAuthToken(db: Database, email: string, purpose: AuthTokenPurpose): Promise<string> {
   const token = randomBytes(32).toString("base64url");
-  await db.batch([
-    db
+  await db.transaction(async (tx) => {
+    await tx
       .update(authTokens)
       .set({ usedAt: sql`now()` })
-      .where(and(eq(authTokens.email, email), eq(authTokens.purpose, purpose), isNull(authTokens.usedAt))),
-    db.insert(authTokens).values({
+      .where(and(eq(authTokens.email, email), eq(authTokens.purpose, purpose), isNull(authTokens.usedAt)));
+    await tx.insert(authTokens).values({
       tokenHash: hashOf(token),
       email,
       purpose,
       expiresAt: sql`now() + make_interval(hours => ${LIFETIME_HOURS[purpose]})`,
-    }),
-  ]);
+    });
+  });
   return token;
 }
 

@@ -287,7 +287,7 @@ export const loyaltyEntries = pgTable(
 );
 
 /** E-mails the shop sends: an alert to the shop, and order updates to the customer. */
-export const EMAIL_KINDS = ["admin_new_order", "order_confirmation", "order_status"] as const;
+export const EMAIL_KINDS = ["admin_new_order", "order_confirmation", "order_status", "support_reply"] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 export const emailKind = pgEnum("email_kind", EMAIL_KINDS);
 

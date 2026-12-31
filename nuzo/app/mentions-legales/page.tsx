@@ -18,10 +18,10 @@ export default function LegalNoticePage() {
       </ul>
       <h2>Hébergeur</h2>
       <p>
-        Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis. Site : vercel.com ; contact :
-        vercel.com/help.
+        Hostinger International Ltd., 61 Lordou Vironos Street, 6023 Larnaca, Chypre (site et base de données).
+        Site : hostinger.com ; contact : hostinger.com/contacts.
       </p>
-      <p>Base de données : Neon (neon.com). Paiements : Stripe (stripe.com).</p>
+      <p>Paiements : Stripe (stripe.com).</p>
       <h2>Propriété intellectuelle</h2>
       <p>
         Le nom {SITE.name}, le logo, les textes et la mise en page du site sont protégés. Toute reproduction sans

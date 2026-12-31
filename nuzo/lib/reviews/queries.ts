@@ -4,7 +4,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getDb, type Database } from "../db/client";
 import { productReviews } from "../db/schema";
 
-/** Cache tag of the published reviews, refreshed when one is added, hidden or shown. */
+/** Cache tag of the published reviews, refreshed when one is added. */
 export const REVIEWS_TAG = "reviews";
 
 export interface PublicReview {
@@ -46,7 +46,8 @@ export async function getProductReviews(slug: string): Promise<ProductReviews> {
       .from(productReviews)
       .where(and(eq(productReviews.productSlug, slug), eq(productReviews.hidden, false)))
       .orderBy(desc(productReviews.createdAt));
-    cacheLife("hours");
+    // Short: a review hidden in the back office (Go) must soon leave the shop.
+    cacheLife("minutes");
     if (rows.length === 0) return NO_REVIEWS;
     const average = Math.round((rows.reduce((sum, row) => sum + row.rating, 0) / rows.length) * 10) / 10;
     return {
@@ -87,11 +88,4 @@ export async function getReviewEligibility(db: Database, email: string, slug: st
   const row = result.rows[0];
   if (row?.reviewed === true) return "already_reviewed";
   return row?.received === true ? "eligible" : "not_received";
-}
-
-export type AdminReview = typeof productReviews.$inferSelect;
-
-/** Every review, newest first, hidden ones included: for the back office. */
-export async function listAllReviews(db: Database, limit = 200): Promise<AdminReview[]> {
-  return db.select().from(productReviews).orderBy(desc(productReviews.createdAt)).limit(limit);
 }

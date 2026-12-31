@@ -22,7 +22,7 @@ export function parseEmail(raw: unknown): string | null {
   return email && email.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(email) ? email : null;
 }
 
-/** First address of X-Forwarded-For (set by Vercel), for per-visitor limits. */
+/** First address of X-Forwarded-For (set by our own proxy, which drops what the visitor sent), for per-visitor limits. */
 export async function clientIp(): Promise<string> {
   const forwarded = (await headers()).get("x-forwarded-for");
   return forwarded?.split(",")[0]?.trim().slice(0, 64) || "unknown";

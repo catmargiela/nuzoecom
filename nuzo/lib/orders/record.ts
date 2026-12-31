@@ -96,7 +96,7 @@ function build(session: Stripe.Checkout.Session, lines: readonly Stripe.LineItem
 
 /**
  * Saves a paid Checkout Session as an order, its items and its first status event,
- * in one atomic batch. Stripe may deliver the same event twice: the unique session id
+ * in one transaction. Stripe may deliver the same event twice: the unique session id
  * turns the second delivery into "duplicate" instead of a second order.
  * A session whose data is incomplete will never succeed on retry: it is parked in
  * failed_checkouts ("needs_review") so the payment is not lost and Stripe stops retrying.
@@ -118,16 +118,12 @@ export async function recordPaidSession(
     return "needs_review";
   }
 
-  // Units sold per product (all colours), taken off tracked stock in the same batch:
+  // Units sold per product (all colours), taken off tracked stock in the same transaction:
   // a duplicate webhook fails on the unique session id and decrements nothing.
   const sold = new Map<string, number>();
   for (const item of built.items) sold.set(item.productSlug, (sold.get(item.productSlug) ?? 0) + item.quantity);
-  const stockUpdates = [...sold].map(([slug, quantity]) =>
-    db
-      .update(productSettings)
-      .set({ stock: sql`greatest(${productSettings.stock} - ${quantity}, 0)` })
-      .where(and(eq(productSettings.slug, slug), isNotNull(productSettings.stock))),
-  );
+  // Always in the same order, so that two sales at once cannot block each other.
+  const units = [...sold].sort(([a], [b]) => (a < b ? -1 : 1));
 
   // Points move with the order: a duplicate delivery fails before them, like the stock.
   // The reward row already exists (reserved at checkout): it is attached to the order.
@@ -135,21 +131,24 @@ export async function recordPaidSession(
   const reward = rewardEntry(built.order, session.metadata);
 
   try {
-    await db.batch([
-      db.insert(orders).values(built.order),
-      db.insert(orderItems).values([...built.items]),
-      db.insert(orderEvents).values({ orderId: built.order.id, status: "paid" }),
-      ...stockUpdates,
-      ...(earned ? [db.insert(loyaltyEntries).values(earned)] : []),
-      ...(reward
-        ? [
-            db
-              .insert(loyaltyEntries)
-              .values(reward)
-              .onConflictDoUpdate({ target: loyaltyEntries.checkoutRef, set: { orderId: reward.orderId, expiresAt: null } }),
-          ]
-        : []),
-    ]);
+    await db.transaction(async (tx) => {
+      await tx.insert(orders).values(built.order);
+      await tx.insert(orderItems).values([...built.items]);
+      await tx.insert(orderEvents).values({ orderId: built.order.id, status: "paid" });
+      for (const [slug, quantity] of units) {
+        await tx
+          .update(productSettings)
+          .set({ stock: sql`greatest(${productSettings.stock} - ${quantity}, 0)` })
+          .where(and(eq(productSettings.slug, slug), isNotNull(productSettings.stock)));
+      }
+      if (earned) await tx.insert(loyaltyEntries).values(earned);
+      if (reward) {
+        await tx
+          .insert(loyaltyEntries)
+          .values(reward)
+          .onConflictDoUpdate({ target: loyaltyEntries.checkoutRef, set: { orderId: reward.orderId, expiresAt: null } });
+      }
+    });
     return "recorded";
   } catch (error: unknown) {
     if (isUniqueViolation(error)) return "duplicate";

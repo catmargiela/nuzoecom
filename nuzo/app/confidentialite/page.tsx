@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
       </p>
       <h2>Prestataires</h2>
       <ul>
-        <li>Google (connexion), Stripe (paiement), Vercel (hébergement du site), Neon (base de données).</li>
+        <li>Google (connexion), Stripe (paiement), Hostinger (hébergement du site et de la base de données).</li>
         <li>IGN Géoplateforme (Base Adresse Nationale) : quand vous tapez votre adresse en France, le texte saisi lui est envoyé pour vous proposer des adresses existantes.</li>
       </ul>
       <p>Certains de ces prestataires peuvent traiter des données hors de l’Union européenne, avec les garanties prévues par le RGPD.</p>

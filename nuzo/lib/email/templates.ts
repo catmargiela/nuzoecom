@@ -84,7 +84,6 @@ const signature = ["", "À très vite,", `L’équipe ${SITE.name}`, SITE.email]
 
 /** Alert to the shop: everything needed to prepare the parcel. */
 export function adminNewOrderEmail(order: EmailOrder, items: readonly EmailItem[]): EmailDraft {
-  const link = siteLink(routes.adminOrder(order.id));
   const body = [
     `Nouvelle commande n° ${order.number} : ${formatPrice(order.totalCents)}.`,
     "",
@@ -97,7 +96,6 @@ export function adminNewOrderEmail(order: EmailOrder, items: readonly EmailItem[
     "",
     `E-mail : ${order.email}`,
     ...(order.phone ? [`Téléphone : ${order.phone}`] : []),
-    ...(link ? ["", `Voir la commande : ${link}`] : []),
   ].join("\n");
   return { kind: "admin_new_order", orderId: order.id, toAddress: SITE.email, subject: `Nouvelle commande n° ${order.number} · ${formatPrice(order.totalCents)}`, body };
 }

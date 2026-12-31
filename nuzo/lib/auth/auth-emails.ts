@@ -21,7 +21,7 @@ const NOT_YOU = "Si vous n’êtes pas à l’origine de cette demande, ignorez 
 async function send(to: string, subject: string, lines: readonly string[]): Promise<boolean> {
   const mailer = getMailer();
   if (!mailer) {
-    console.error("[auth-email] Mailer not configured: set GMAIL_USER and GMAIL_APP_PASSWORD.");
+    console.error("[auth-email] Mailer not configured: set RESEND_API_KEY and EMAIL_FROM.");
     return false;
   }
   await mailer.send({ to, subject, body: [...lines, ...SIGNATURE].join("\n") });

@@ -72,19 +72,17 @@ export async function saveAccountStateAction(raw: unknown): Promise<void> {
   if (!(await claimRateLimit(db, `account-state:${email}`, MAX_SAVES_PER_HOUR))) return;
 
   const snapshot = { cart: [...cart], recentlyViewed: [...recentlyViewed], updatedAt: sql`now()` };
-  await db.batch([
-    db
+  await db.transaction(async (tx) => {
+    await tx
       .insert(accountSnapshots)
       .values({ accountEmail: email, ...snapshot })
-      .onConflictDoUpdate({ target: accountSnapshots.accountEmail, set: snapshot }),
-    db.delete(wishlistItems).where(eq(wishlistItems.accountEmail, email)),
-    ...(wishlist.length > 0
-      ? [
-          db
-            .insert(wishlistItems)
-            .values(wishlist.map((productSlug) => ({ accountEmail: email, productSlug })))
-            .onConflictDoNothing(),
-        ]
-      : []),
-  ]);
+      .onConflictDoUpdate({ target: accountSnapshots.accountEmail, set: snapshot });
+    await tx.delete(wishlistItems).where(eq(wishlistItems.accountEmail, email));
+    if (wishlist.length > 0) {
+      await tx
+        .insert(wishlistItems)
+        .values(wishlist.map((productSlug) => ({ accountEmail: email, productSlug })))
+        .onConflictDoNothing();
+    }
+  });
 }

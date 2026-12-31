@@ -15,7 +15,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
-  /* config options here */
+  // Self-contained server for the Docker image (nuzo/Dockerfile).
+  output: "standalone",
   experimental: {
     agentFeedback: true,
   },

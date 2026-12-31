@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
@@ -11,6 +12,7 @@ import { sendAccountExistsEmail, sendConfirmEmail, sendResetPasswordEmail } from
 import { clientIp, findCredential, parseEmail, storePassword } from "./credentials";
 import { passwordProblem, spendPasswordCheck, verifyPassword } from "./password";
 import { safeRedirectPath } from "./safe-redirect";
+import { staffHandoffUrl } from "./staff-handoff";
 import { consumeAuthToken, createAuthToken, peekAuthToken } from "./tokens";
 
 export interface AuthFormState {
@@ -27,7 +29,7 @@ const MESSAGES = {
   email: "Saisissez une adresse e-mail valide.",
   mismatch: "Les deux mots de passe ne sont pas identiques.",
   tooMany: "Trop de tentatives. Réessayez dans une heure.",
-  signIn: "E-mail ou mot de passe incorrect, ou adresse pas encore confirmée (voir l’e-mail reçu à l’inscription).",
+  signIn: "E-mail ou mot de passe incorrect. Si vous venez de créer votre compte, ouvrez d’abord le lien de confirmation reçu par e-mail.",
   link: "Ce lien n’est plus valable. Demandez-en un nouveau.",
   sent: "C’est noté. Si cette adresse peut être utilisée, un e-mail vient de vous être envoyé : ouvrez le lien qu’il contient (pensez aux indésirables).",
 } as const;
@@ -120,7 +122,11 @@ async function signInOrFail(email: string, password: string, redirectTo: string)
 export async function signInWithPasswordAction(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = parseEmail(formData.get("email"));
   if (!email) return fail(MESSAGES.email);
-  return signInOrFail(email, text(formData, "password"), safeRedirectPath(formData.get("redirectTo"), routes.account));
+  const password = text(formData, "password");
+  // Asked for every sign-in, so that the answer time does not tell staff addresses apart.
+  const backOffice = await staffHandoffUrl(email, password);
+  if (backOffice) redirect(backOffice);
+  return signInOrFail(email, password, safeRedirectPath(formData.get("redirectTo"), routes.account));
 }
 
 /** Sends a reset link to known accounts; the answer is the same for unknown ones. */

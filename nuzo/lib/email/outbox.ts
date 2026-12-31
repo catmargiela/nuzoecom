@@ -43,7 +43,7 @@ async function claim(db: Database, where: SQL | undefined, limit: number): Promi
 
 async function deliver(db: Database, mailer: Mailer, row: EmailRow): Promise<"sent" | "failed"> {
   try {
-    await mailer.send({ to: row.toAddress, subject: row.subject, body: row.body });
+    await mailer.send({ id: row.id, to: row.toAddress, subject: row.subject, body: row.body });
   } catch (error: unknown) {
     const code = errorCode(error);
     console.error(`[email] ${row.kind} ${row.id} not sent: ${code}`);
@@ -64,11 +64,15 @@ async function deliver(db: Database, mailer: Mailer, row: EmailRow): Promise<"se
 export async function deliverPendingEmails(db: Database): Promise<void> {
   const mailer = getMailer();
   if (!mailer) {
-    console.warn("[email] Not configured: set GMAIL_USER and GMAIL_APP_PASSWORD. E-mails wait in the outbox.");
+    console.warn("[email] Not configured: set RESEND_API_KEY and EMAIL_FROM. E-mails wait in the outbox.");
     return;
   }
-  const rows = await claim(db, and(gt(emails.createdAt, AUTO_SEND_WINDOW), or(eq(emails.status, "pending"), stuckRetryable)), BATCH);
-  for (const row of rows) await deliver(db, mailer, row);
+  // One at a time: an e-mail held while another is slow could be taken over and sent twice.
+  // A failure ends the run, or the same e-mail would use up its attempts at once.
+  for (let sent = 0; sent < BATCH; sent += 1) {
+    const [row] = await claim(db, and(gt(emails.createdAt, AUTO_SEND_WINDOW), or(eq(emails.status, "pending"), stuckRetryable)), 1);
+    if (!row || (await deliver(db, mailer, row)) === "failed") return;
+  }
 }
 
 /** Back-office "send again": any e-mail not already sent, whatever its age. */
