@@ -22,8 +22,4 @@ export const ACCOUNT_MENU: readonly NavLink[] = [
   { label: "Mes commandes", href: routes.orders },
   { label: "Mes adresses", href: routes.addresses },
   { label: "Ma fidélité", href: routes.loyalty },
-  { label: "Mes favoris", href: routes.favorites },
-  { label: "Récemment vus", href: routes.recentlyViewed },
-  { label: "Mes notifications", href: routes.notifications },
-  { label: "Nous contacter", href: routes.contact },
 ];
