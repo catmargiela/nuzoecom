@@ -1,0 +1,70 @@
+# NUZO — backend
+
+Go API of the shop: back office (`/api/admin/*`) and storefront (`/api/store/*`).
+
+```bash
+docker compose up -d --wait
+export DATABASE_URL=postgres://nuzo@127.0.0.1:5436/nuzo COOKIE_SECURE=false
+go run ./cmd/nuzo migrate
+go run ./cmd/nuzo seed ../nuzo/assets/images      # former catalog, empty database only
+go run ./cmd/nuzo admin you@example.com "Your name"  # asks for the password
+go run ./cmd/nuzo serve                           # http://127.0.0.1:8080
+
+TEST_DATABASE_URL=$DATABASE_URL go test -race ./...  # skipped without the variable
+```
+
+| Variable | Default | |
+| --- | --- | --- |
+| `DATABASE_URL` | required | Postgres |
+| `ADDR` | `127.0.0.1:8080` | listening address |
+| `MEDIA_DIR` | `var/media` | uploaded images |
+| `COOKIE_SECURE` | `true` | `false` only for plain HTTP in development |
+| `TRUST_PROXY` | `false` | `true` behind a proxy that sets `X-Forwarded-For` |
+| `HTTP_TIMEOUT` | `60s` | longest time to read a request and to answer it |
+| `ADMIN_DIR` | | built interface (`../admin/dist`), served at `/`; empty: API alone |
+| `SITE_URL` | | storefront's address, for links in e-mails |
+| `STRIPE_SECRET_KEY` | | without it, refunds are refused |
+| `RESEND_API_KEY`, `EMAIL_FROM` | | without them, e-mails wait in the outbox |
+| `ADMIN_URL` | `http://localhost:8080,http://localhost:5180` | addresses of the back office; passkeys belong to the first one's host name (use `localhost`, not `127.0.0.1`) |
+
+VS Code: open the repository root, press F5 (`Backend: serve`), then send the requests of `requests.http`.
+
+The migrations here own the database schema from now on: `bun run db:migrate` (Drizzle, in
+`nuzo/`) only serves to bring an older storefront database up to date before the first
+`nuzo migrate`, and fails on a database created by this backend.
+
+## Endpoints
+
+| Route | |
+| --- | --- |
+| `POST` `GET` `DELETE /api/admin/session` | sign in, current account, sign out |
+| `GET` `POST /api/admin/products` | list (`q`, `status`, `type`, `collection`, `sort`, `page`, `limit`), create |
+| `GET` `PUT` `DELETE /api/admin/products/{id}` | `PUT` replaces the product; send its `version`, 409 if it is stale |
+| `POST /api/admin/products/{id}/duplicate` | copy as a draft |
+| `POST /api/admin/products/bulk` | `activate`, `draft`, `archive`, `delete` |
+| `GET` `POST /api/admin/collections`, `GET` `PUT` `DELETE /{id}` | collections and their products, in order; `PUT` needs `version` too |
+| `GET /api/admin/inventory` | variants and stock (`q`, `maxStock`) |
+| `POST /api/admin/inventory/adjustments` | `delta` or `set`, with a reason |
+| `GET /api/admin/inventory/{variantId}/adjustments` | history |
+| `GET /api/admin/overview` | sales of the last 30 days, what is waiting |
+| `GET /api/admin/orders`, `/orders/{id}` | list (`q`, `status` comma-separated), detail |
+| `GET /api/admin/orders/export.csv` | same filters, 5000 rows at most |
+| `POST /api/admin/orders/{id}/status` | `from`, `to`, `note` (sent to the customer), `carrier`, `trackingNumber`; `confirmRefunded` to accept a partial refund |
+| `PUT /api/admin/orders/{id}/note` | private note |
+| `POST /api/admin/orders/{id}/refunds` | full or partial, through Stripe; keep the same `id` (UUID) when retrying |
+| `POST /api/admin/orders/{id}/refunds/{refund}/check` | after a 502: ask Stripe what happened, without sending money |
+| `POST /api/admin/orders/{id}/refunds/{refund}/send` | send it again if Stripe never got it |
+| `POST /api/admin/orders/{id}/refunds/{refund}/abandon` | give it up after 10 minutes; `checkedOnStripe` when Stripe cannot be asked |
+| `GET /api/admin/analytics` | report over `days` (7, 30 or 90): sales, new and returning customers, top products |
+| `GET /api/admin/customers`, `/customers/detail?email=` | accounts and guests (`q`, `segment`); everything known about one |
+| `PUT /api/admin/customers/note` | `email`, `note`: private note |
+| `GET /api/admin/messages`, `/messages/{id}` | messages sent from the customer area (`q`, `status`) |
+| `POST /api/admin/messages/{id}/reply`, `PUT /messages/{id}/closed` | one answer, also sent by e-mail; close or reopen |
+| `GET /api/admin/reviews`, `PUT /reviews/{id}/hidden` | product reviews (`q`, `status`); a hidden one leaves the shop within minutes |
+| `GET /api/admin/failed-checkouts` | payments that could not become orders |
+| `GET /api/admin/emails`, `POST /emails/{id}/resend` | outbox |
+| `POST /api/admin/files` | image upload (multipart `file`), returns its URL |
+| `GET /api/store/products`, `/products/{handle}`, `/collections` | public, active products only |
+| `GET /media/{name}`, `GET /healthz` | images, health |
+
+Errors: `{"error": {"code", "message", "fields"}}`. Amounts are in cents.

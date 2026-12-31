@@ -1,0 +1,7 @@
+var/
+bin/
+.env
+__debug_bin*
+/nuzo
+/media.*/
+*.log

@@ -1,0 +1,84 @@
+# Production stack, in /opt/nuzo on the VPS. Secrets live in /opt/nuzo/.env, never in git.
+name: nuzo
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nuzo
+      POSTGRES_DB: nuzo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    # No published port: only the containers below reach it.
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U nuzo"]
+      interval: 5s
+      retries: 20
+    mem_limit: 512m
+
+  migrate:
+    image: nuzo-api:${NUZO_TAG:?set in .env}
+    command: ["migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: &database postgres://nuzo:${POSTGRES_PASSWORD}@postgres:5432/nuzo
+
+  # Back office: API and interface. Reached through Caddy (admin.<domain>) or an SSH tunnel to port 4881.
+  api:
+    image: nuzo-api:${NUZO_TAG}
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: *database
+      SITE_URL: ${SITE_URL:?set in .env}
+      # Passkeys belong to this host name: changing it makes them useless.
+      ADMIN_URL: ${ADMIN_URL:?set in .env}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      # Only Caddy and the VPS itself reach this port: the visitor's address it gives can be trusted.
+      TRUST_PROXY: "true"
+    ports:
+      - "127.0.0.1:4881:8080"
+    volumes:
+      - media:/data/media
+    mem_limit: 256m
+
+  web:
+    image: nuzo-web:${NUZO_TAG}
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: *database
+      SITE_URL: ${SITE_URL}
+      AUTH_SECRET: ${AUTH_SECRET:?set in .env}
+      # Staff who sign in on the shop are sent to the back office for their passkey.
+      STAFF_API_URL: http://api:8080
+      ADMIN_URL: ${ADMIN_URL}
+      # Caddy, on the host, is the only way in and sets the forwarded headers.
+      AUTH_TRUST_HOST: "true"
+      # Otherwise sign-in links carry the address the container listens on.
+      AUTH_URL: ${SITE_URL}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+    ports:
+      - "127.0.0.1:4880:3000"
+    stop_grace_period: 30s
+    mem_limit: 768m
+
+volumes:
+  pgdata:
+  media:

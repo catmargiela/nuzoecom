@@ -1,0 +1,19 @@
+# Local development database only: reachable from this machine, no password.
+services:
+  postgres:
+    image: postgres:18
+    container_name: nuzo-postgres
+    environment:
+      POSTGRES_DB: nuzo
+      POSTGRES_USER: nuzo
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5436:5432"
+    volumes:
+      - nuzo-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nuzo -d nuzo"]
+      interval: 2s
+      retries: 30
+volumes:
+  nuzo-postgres:

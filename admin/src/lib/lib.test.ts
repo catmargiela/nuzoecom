@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { centsToInput, parseCents, parseCount } from "./format";
+import { BLANK_PRODUCT, combinations, renameValue, toPayload, withOptions, type ProductDraft } from "./product-draft";
+
+const value = (name: string) => ({ name, code: "", hex: "" });
+const color = { name: "Couleur", values: [value("Rose"), value("Ivoire")] };
+const size = { name: "Taille", values: [value("S"), value("M")] };
+
+describe("amounts", () => {
+  it.each([["12,50", 1250], ["12.5", 1250], ["1 200", 120000], ["19,99 €", 1999], ["0", 0], ["1,999", null], ["-3", null], ["abc", null], ["", null]])(
+    "reads %s", (text, cents) => expect(parseCents(text)).toBe(cents));
+  it("writes them back", () => expect([centsToInput(1999), centsToInput(null)]).toEqual(["19,99", ""]));
+  it("reads counts", () => expect([parseCount("-3"), parseCount("1.5"), parseCount("")]).toEqual([-3, null, null]));
+});
+
+describe("variants", () => {
+  const base: ProductDraft = { ...BLANK_PRODUCT, variants: BLANK_PRODUCT.variants.map((variant) => ({ ...variant, id: "v1", price: "10", sku: "A" })) };
+  it("combines every value", () => expect(combinations([color, size])).toEqual([["Rose", "S"], ["Rose", "M"], ["Ivoire", "S"], ["Ivoire", "M"]]));
+  it("hands the saved variant to the first combination, and only its price to the others", () => {
+    const { variants } = withOptions(base, [color]);
+    expect(variants.map(({ id, price, sku, optionValues }) => ({ id, price, sku, optionValues }))).toEqual([
+      { id: "v1", price: "10", sku: "A", optionValues: ["Rose"] }, { id: "", price: "10", sku: "", optionValues: ["Ivoire"] }]);
+  });
+  const saved: ProductDraft = { ...withOptions(base, [color]), media: [{ url: "/a", alt: "", optionValue: "Rose" }] };
+  const withIds: ProductDraft = { ...saved, variants: saved.variants.map((variant, index) => ({ ...variant, id: `id${index}` })) };
+  it("keeps variants when a value is added", () =>
+    expect(withOptions(withIds, [{ ...color, values: [...color.values, value("Noir")] }]).variants.map((variant) => variant.id)).toEqual(["id0", "id1", ""]));
+  it("keeps variants and pictures when a value is renamed", () => {
+    const renamed = renameValue(withIds, 0, "Rose", "Blush");
+    expect(renamed.variants.map((variant) => [variant.id, variant.optionValues[0]])).toEqual([["id0", "Blush"], ["id1", "Ivoire"]]);
+    expect(renamed.media[0]?.optionValue).toBe("Blush");
+  });
+  it("hands stock over when an option appears or disappears", () => {
+    const longer = withOptions(withIds, [...withIds.options, { name: "Finition", values: [{ name: "Mate", code: "", hex: "" }] }]);
+    expect(longer.variants.map((variant) => variant.id)).toEqual(withIds.variants.map((variant) => variant.id));
+    const wider = withOptions(longer, longer.options.with(-1, { name: "Finition", values: ["Mate", "Brillante"].map((name) => ({ name, code: "", hex: "" })) }));
+    expect(wider.variants.filter((variant) => variant.id).map((variant) => variant.id)).toEqual(withIds.variants.map((variant) => variant.id));
+    const back = withOptions(wider, wider.options.slice(0, -1));
+    expect(back.variants.map((variant) => variant.id)).toEqual(withIds.variants.map((variant) => variant.id));
+  });
+  it("detaches pictures from a removed value", () => expect(withOptions(withIds, []).media[0]?.optionValue).toBe(""));
+  it("reports what is not a number", () => {
+    expect(toPayload(BLANK_PRODUCT)).toEqual({ ok: false, fields: { "variants.0.priceCents": "Indiquez un prix." } });
+    expect(toPayload({ ...base, tags: "a, b,,", highlights: "x\n\ny" })).toMatchObject({ ok: true, body: { tags: ["a", "b"], highlights: ["x", "y"], variants: [{ priceCents: 1000, compareAtCents: null }] } });
+  });
+});
