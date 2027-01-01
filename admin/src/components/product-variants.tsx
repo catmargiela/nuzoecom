@@ -53,17 +53,17 @@ export function ProductVariantsCard({ variants, fields, onChange }: ProductVaria
     <Card title={`Variantes (${variants.length})`} flush>
       {fields.variants && <p className="field-error card-pad">{fields.variants}</p>}
       {mismatches.map((message) => <p key={message} className="field-error card-pad">{message}</p>)}
-      <div className="table-wrap"><table>
-        <thead><tr><th>Variante</th><th>Prix</th><th>Stock</th><th>SKU</th><th /></tr></thead>
+      <div className="table-wrap"><table className="table-variants">
+        <thead><tr><th>Variante</th><th>Prix</th><th>Stock</th><th>SKU</th><th><span className="visually-hidden">Détails</span></th></tr></thead>
         <tbody>{variants.map((variant, index) => {
           const name = variant.optionValues.join(" / ");
           return (
             <tr key={variant.key}>
               <td><strong>{name}</strong>{!variant.id && <span className="small muted"> · nouvelle</span>}</td>
-              <td className="cell-input"><TextField label={`Prix de ${name}`} hideLabel suffix="€" inputMode="decimal" value={variant.price} error={fields[`variants.${index}.priceCents`]} onChange={(price) => onChange(variant.key, { price })} /></td>
-              <td className="cell-input">{!variant.trackInventory ? <span className="muted">Non suivi</span> : variant.id ? variant.stock
+              <td className="cell-input" data-label="Prix"><TextField label={`Prix de ${name}`} hideLabel suffix="€" inputMode="decimal" value={variant.price} error={fields[`variants.${index}.priceCents`]} onChange={(price) => onChange(variant.key, { price })} /></td>
+              <td className="cell-input" data-label="Stock">{!variant.trackInventory ? <span className="muted">Non suivi</span> : variant.id ? variant.stock
                 : <TextField label={`Stock de départ de ${name}`} hideLabel inputMode="numeric" value={variant.initialStock} error={fields[`variants.${index}.initialStock`]} onChange={(initialStock) => onChange(variant.key, { initialStock })} />}</td>
-              <td>{variant.sku || <span className="muted">—</span>}</td>
+              <td className="anywhere" data-label="SKU">{variant.sku || <span className="muted">—</span>}</td>
               <td className="right"><Button variant="plain" onClick={() => setOpenKey(variant.key)}>{wrong(index) ? "Corriger" : "Détails"}</Button></td>
             </tr>
           );

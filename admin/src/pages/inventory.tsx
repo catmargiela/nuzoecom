@@ -68,12 +68,13 @@ export function InventoryPage() {
         <ErrorBanner error={list.error} retry={list.reload} />
         {!list.data ? !list.error && <Loading /> : list.data.items.length === 0 ? <EmptyState title={list.get("low") ? "Aucun stock bas" : "Aucune variante"} /> : (
           <div className="table-wrap" aria-busy={list.loading}><table>
-            <thead><tr><th>Produit</th><th>Variante</th><th>SKU</th><th className="right">En stock</th><th /></tr></thead>
+            <thead><tr><th>Produit</th><th className="wide-only">Variante</th><th className="wide-only">SKU</th><th className="right">En stock</th><th><span className="visually-hidden">Modifier</span></th></tr></thead>
             <tbody>{list.data.items.map((row) => (
               <tr key={row.variantId}>
-                <td><Link to={`/products/${row.productId}`}><strong>{row.productTitle}</strong></Link></td>
-                <td>{row.optionValues.join(" / ") || "—"}</td><td>{row.sku ?? "—"}</td>
-                <td className="right">{row.trackInventory ? <span className={row.stock <= 0 ? "critical-text" : undefined}>{row.stock}</span> : <span className="muted">Non suivi</span>}</td>
+                <td><Link to={`/products/${row.productId}`}><strong>{row.productTitle}</strong></Link>
+                  <div className="phone-only">{row.optionValues.join(" / ")}{row.sku && <div className="small muted anywhere">{row.sku}</div>}</div></td>
+                <td className="wide-only">{row.optionValues.join(" / ") || "—"}</td><td className="wide-only">{row.sku ?? "—"}</td>
+                <td className="right nowrap">{row.trackInventory ? <span className={row.stock <= 0 ? "critical-text" : undefined}>{row.stock}</span> : <span className="muted">Non suivi</span>}</td>
                 <td className="right"><Button variant="plain" onClick={() => setOpen(row)} aria-label={`Modifier le stock de ${nameOf(row)}`}>Modifier</Button></td>
               </tr>
             ))}</tbody>

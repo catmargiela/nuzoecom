@@ -23,8 +23,8 @@ function RefundLine({ orderId, refund, onChange }: { readonly orderId: string; r
   };
   return (
     <li className="stack">
-      <div className="row between">
-        <div><strong>{formatCents(refund.amountCents)}</strong> <Badge tone={STATUS[refund.status].tone}>{refund.status === "failed" ? failure(refund) : STATUS[refund.status].label}</Badge>
+      <div className="row between wrap">
+        <div className="anywhere"><strong>{formatCents(refund.amountCents)}</strong> <Badge tone={STATUS[refund.status].tone}>{refund.status === "failed" ? failure(refund) : STATUS[refund.status].label}</Badge>
           <div className="small muted">{formatDate(refund.createdAt)} · {refund.staffEmail}{refund.note && ` · ${refund.note}`}</div></div>
         {refund.status === "processing" && <Button pending={action.pending} onClick={() => void act("check")}>Actualiser</Button>}
       </div>
