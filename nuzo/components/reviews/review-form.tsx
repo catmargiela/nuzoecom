@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, type FormEvent } fr
 import { submitReviewAction, type ReviewFormState } from "@/lib/reviews/actions";
 import { REVIEW_BODY_MAX, REVIEW_BODY_MIN } from "@/lib/reviews/rules";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
+import { guarded } from "@/lib/forms/guarded";
 import { INPUT_CLASS } from "../checkout/address-field";
 import { buttonClasses } from "../ui/button";
 import { StarRatingInput } from "./star-rating-input";
@@ -15,7 +16,7 @@ interface ReviewFormProps {
 }
 
 export function ReviewForm({ slug }: ReviewFormProps) {
-  const [state, action, pending] = useActionState(submitReviewAction, INITIAL_STATE);
+  const [state, action, pending] = useActionState(guarded(submitReviewAction), INITIAL_STATE);
   const hydrated = useHydrated();
   const confirmationRef = useRef<HTMLParagraphElement>(null);
 
@@ -69,7 +70,7 @@ export function ReviewForm({ slug }: ReviewFormProps) {
         />
       </label>
       <p className="text-sm text-ink-soft">
-        Votre avis sera publié avec votre prénom et l’initiale de votre nom, tels qu’ils figurent sur votre compte Google.
+        Votre avis sera publié avec votre prénom et l’initiale de votre nom, tels qu’ils figurent dans « Mes informations ».
       </p>
       <p id="review-error" role="alert" className="text-sm text-mauve-deep empty:hidden">
         {state.error}

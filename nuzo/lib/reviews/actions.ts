@@ -3,6 +3,7 @@
 import { sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { auth } from "@/auth";
+import { getProfile } from "../account/profile";
 import { normaliseEmail } from "../auth/session-email";
 import { isSlug } from "../catalog/keys";
 import { getDb } from "../db/client";
@@ -39,9 +40,12 @@ export async function submitReviewAction(_previous: ReviewFormState, formData: F
   }
 
   const { rating, body } = parsed.review;
+  // The profile first: a password account may have no name in its session.
+  const profile = await getProfile(db, email);
+  const savedName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ");
   const result = await db.execute(sql`
     INSERT INTO product_reviews (product_slug, account_email, author_name, rating, body)
-    SELECT ${slug}, ${email}, ${authorNameFrom(session?.user?.name)}, ${rating}, ${body}
+    SELECT ${slug}, ${email}, ${authorNameFrom(savedName || session?.user?.name)}, ${rating}, ${body}
     WHERE ${receivedProductCondition(email, slug)}
     ON CONFLICT (account_email, product_slug) DO NOTHING
     RETURNING id

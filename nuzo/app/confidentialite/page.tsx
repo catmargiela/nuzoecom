@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { PolicyPage, ToComplete } from "@/components/legal/policy-page";
+import { getShopSettings } from "@/lib/settings/live";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Confidentialité et cookies" };
 
-export default function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage() {
+  const { contactEmail } = await getShopSettings();
   return (
     <PolicyPage title="Confidentialité et cookies" updated="31 décembre 2026">
       <h2>Responsable du traitement</h2>
       <p>
-        {SITE.name}, <ToComplete>forme juridique, adresse</ToComplete>. Contact : {SITE.email}.
+        {SITE.name}, <ToComplete>forme juridique, adresse</ToComplete>. Contact : {contactEmail}.
       </p>
       <h2>Données collectées et pourquoi</h2>
       <ul>
@@ -40,7 +42,7 @@ export default function PrivacyPolicyPage() {
       <h2>Vos droits</h2>
       <p>
         Vous pouvez accéder à vos données, les rectifier, les supprimer, vous opposer à leur traitement ou demander leur
-        portabilité en écrivant à {SITE.email}. Vous pouvez aussi saisir la CNIL (cnil.fr).
+        portabilité en écrivant à {contactEmail}. Vous pouvez aussi saisir la CNIL (cnil.fr).
       </p>
       <h2>Cookies</h2>
       <p>

@@ -17,7 +17,7 @@ var announcements = map[Status]string{
 	cancelled: "Votre commande a été annulée.",
 }
 
-func statusMessage(order Order, in StatusInput, siteURL string) (mail.Message, bool) {
+func statusMessage(order Order, in StatusInput, siteURL, shopAddress string) (mail.Message, bool) {
 	text, ok := announcements[in.To]
 	if !ok {
 		return mail.Message{}, false
@@ -42,6 +42,6 @@ func statusMessage(order Order, in StatusInput, siteURL string) (mail.Message, b
 			lines = append(lines, "", "Suivre votre commande : "+link)
 		}
 	}
-	lines = append(lines, "", "À très vite,", "L’équipe NUZO", mail.ShopAddress)
+	lines = append(lines, "", "À très vite,", "L’équipe NUZO", shopAddress)
 	return mail.Message{To: order.Email, Subject: fmt.Sprintf("NUZO · Commande n° %d", order.Number), Body: strings.Join(lines, "\n")}, true
 }

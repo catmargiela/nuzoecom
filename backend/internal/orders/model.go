@@ -49,31 +49,34 @@ type Row struct {
 }
 
 type Order struct {
-	ID                 string    `json:"id" db:"id"`
-	Number             int       `json:"number" db:"number"`
-	Status             Status    `json:"status" db:"status"`
-	AccountEmail       *string   `json:"accountEmail" db:"account_email"`
-	Email              string    `json:"email" db:"email"`
-	CustomerName       string    `json:"customerName" db:"customer_name"`
-	Phone              *string   `json:"phone" db:"phone"`
-	ShippingLine1      string    `json:"shippingLine1" db:"shipping_line1"`
-	ShippingLine2      *string   `json:"shippingLine2" db:"shipping_line2"`
-	ShippingPostalCode string    `json:"shippingPostalCode" db:"shipping_postal_code"`
-	ShippingCity       string    `json:"shippingCity" db:"shipping_city"`
-	ShippingCountry    string    `json:"shippingCountry" db:"shipping_country"`
-	SubtotalCents      int       `json:"subtotalCents" db:"subtotal_cents"`
-	ShippingCents      int       `json:"shippingCents" db:"shipping_cents"`
-	TotalCents         int       `json:"totalCents" db:"total_cents"`
-	Currency           string    `json:"currency" db:"currency"`
-	Carrier            *string   `json:"carrier" db:"carrier"`
-	TrackingNumber     *string   `json:"trackingNumber" db:"tracking_number"`
-	AdminNote          *string   `json:"adminNote" db:"admin_note"`
-	PaymentIntentID    *string   `json:"paymentIntentId" db:"stripe_payment_intent_id"`
-	CreatedAt          time.Time `json:"createdAt" db:"created_at"`
-	UpdatedAt          time.Time `json:"updatedAt" db:"updated_at"`
-	Items              []Item    `json:"items" db:"-"`
-	Events             []Event   `json:"events" db:"-"`
-	Refunds            []Refund  `json:"refunds" db:"-"`
+	ID                 string  `json:"id" db:"id"`
+	Number             int     `json:"number" db:"number"`
+	Status             Status  `json:"status" db:"status"`
+	AccountEmail       *string `json:"accountEmail" db:"account_email"`
+	Email              string  `json:"email" db:"email"`
+	CustomerName       string  `json:"customerName" db:"customer_name"`
+	Phone              *string `json:"phone" db:"phone"`
+	ShippingLine1      string  `json:"shippingLine1" db:"shipping_line1"`
+	ShippingLine2      *string `json:"shippingLine2" db:"shipping_line2"`
+	ShippingPostalCode string  `json:"shippingPostalCode" db:"shipping_postal_code"`
+	ShippingCity       string  `json:"shippingCity" db:"shipping_city"`
+	ShippingCountry    string  `json:"shippingCountry" db:"shipping_country"`
+	SubtotalCents      int     `json:"subtotalCents" db:"subtotal_cents"`
+	ShippingCents      int     `json:"shippingCents" db:"shipping_cents"`
+	// DiscountCents is taken off the subtotal; a code for free shipping leaves it at 0.
+	DiscountCode    *string   `json:"discountCode" db:"discount_code"`
+	DiscountCents   int       `json:"discountCents" db:"discount_cents"`
+	TotalCents      int       `json:"totalCents" db:"total_cents"`
+	Currency        string    `json:"currency" db:"currency"`
+	Carrier         *string   `json:"carrier" db:"carrier"`
+	TrackingNumber  *string   `json:"trackingNumber" db:"tracking_number"`
+	AdminNote       *string   `json:"adminNote" db:"admin_note"`
+	PaymentIntentID *string   `json:"paymentIntentId" db:"stripe_payment_intent_id"`
+	CreatedAt       time.Time `json:"createdAt" db:"created_at"`
+	UpdatedAt       time.Time `json:"updatedAt" db:"updated_at"`
+	Items           []Item    `json:"items" db:"-"`
+	Events          []Event   `json:"events" db:"-"`
+	Refunds         []Refund  `json:"refunds" db:"-"`
 	// NextStatuses are the moves allowed now; RefundableCents what can still be given back.
 	NextStatuses    []Status `json:"nextStatuses" db:"-"`
 	RefundableCents int      `json:"refundableCents" db:"-"`

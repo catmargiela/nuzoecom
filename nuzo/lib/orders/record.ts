@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import type { Database } from "../db/client";
 import { failedCheckouts, orderEvents, orderItems, orders } from "../db/schema";
-import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY } from "../checkout/source";
+import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY, DISCOUNT_CODE_KEY, DISCOUNT_ID_KEY } from "../checkout/source";
 import { takeStock } from "./stock";
 
 export type RecordResult = "recorded" | "duplicate" | "ignored" | "needs_review";
@@ -47,15 +47,16 @@ function toItem(orderId: string, line: Stripe.LineItem): NewItem | null {
   };
 }
 
-/** Amounts must come from Stripe, in euros, and add up: lines + shipping = total. */
+/** Amounts must come from Stripe, in euros, and add up: lines - discount + shipping = total. */
 function amountsOf(session: Stripe.Checkout.Session, items: readonly NewItem[]) {
   const subtotal = session.amount_subtotal;
   const total = session.amount_total;
   const shipping = session.total_details?.amount_shipping ?? 0;
+  const discount = session.total_details?.amount_discount ?? 0;
   const linesSum = items.reduce((sum, item) => sum + item.unitCents * item.quantity, 0);
   const consistent =
-    session.currency === "eur" && subtotal != null && total != null && linesSum === subtotal && subtotal + shipping === total;
-  return consistent ? { subtotalCents: subtotal, shippingCents: shipping, totalCents: total, currency: "eur" } : null;
+    session.currency === "eur" && subtotal != null && total != null && linesSum === subtotal && subtotal - discount + shipping === total;
+  return consistent ? { subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, totalCents: total, currency: "eur" } : null;
 }
 
 function build(session: Stripe.Checkout.Session, lines: readonly Stripe.LineItem[]): Built {
@@ -89,6 +90,8 @@ function build(session: Stripe.Checkout.Session, lines: readonly Stripe.LineItem
     shippingPostalCode: address.postal_code,
     shippingCity: address.city,
     shippingCountry: address.country,
+    discountId: session.metadata?.[DISCOUNT_ID_KEY] || null,
+    discountCode: session.metadata?.[DISCOUNT_CODE_KEY] || null,
     ...amounts,
   };
   return { ok: true, order, items };

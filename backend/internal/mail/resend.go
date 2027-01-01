@@ -20,8 +20,6 @@ const (
 	resendURL   = "https://api.resend.com/emails"
 	sendTimeout = 30 * time.Second
 	fromName    = "NUZO"
-	// ShopAddress is the mailbox the shop reads: customers' answers go there.
-	ShopAddress = "nuzo.contact@gmail.com"
 )
 
 // Resend sends through resend.com. From must belong to a domain verified there.
@@ -55,7 +53,7 @@ func (s Resend) Send(ctx context.Context, message Message) error {
 		return &failure{"recipient", errors.New("invalid recipient")}
 	}
 	from := fromName + " <" + s.From + ">"
-	body, err := json.Marshal(resendRequest{From: from, To: message.To, ReplyTo: ShopAddress, Subject: message.Subject, Text: message.Body})
+	body, err := json.Marshal(resendRequest{From: from, To: message.To, ReplyTo: message.ReplyTo, Subject: message.Subject, Text: message.Body})
 	if err != nil {
 		return &failure{"message", err}
 	}
@@ -75,7 +73,7 @@ func (s Resend) Send(ctx context.Context, message Message) error {
 	if message.ID != "" {
 		// Sent again after a lost answer, the same e-mail leaves only once. The storefront sends
 		// from the same outbox: lib/email/transport.ts must build the same request and key.
-		sum := sha256.Sum256([]byte(strings.Join([]string{message.ID, from, message.To, message.Subject, message.Body}, "\x00")))
+		sum := sha256.Sum256([]byte(strings.Join([]string{message.ID, from, message.To, message.ReplyTo, message.Subject, message.Body}, "\x00")))
 		req.Header.Set("Idempotency-Key", hex.EncodeToString(sum[:]))
 	}
 	res, err := http.DefaultClient.Do(req)

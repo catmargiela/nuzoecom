@@ -78,7 +78,11 @@ func (s Store) move(ctx context.Context, tx pgx.Tx, order Order, in StatusInput,
 			return err
 		}
 	}
-	message, worthIt := statusMessage(order, in, s.SiteURL)
+	shopAddress, err := mail.ShopAddress(ctx, tx)
+	if err != nil {
+		return err
+	}
+	message, worthIt := statusMessage(order, in, s.SiteURL, shopAddress)
 	if !worthIt {
 		return nil
 	}

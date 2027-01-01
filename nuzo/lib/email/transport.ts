@@ -6,6 +6,8 @@ export interface OutgoingEmail {
   /** When set, a retry of the same e-mail is not sent twice. */
   readonly id?: string;
   readonly to: string;
+  /** The shop's mailbox, from its settings. */
+  readonly replyTo: string;
   readonly subject: string;
   readonly body: string;
 }
@@ -35,10 +37,10 @@ async function refusalCode(response: Response): Promise<string> {
 
 async function sendWithResend(key: string, from: string, email: OutgoingEmail): Promise<void> {
   const sender = `${SITE.name} <${from}>`;
-  const body = JSON.stringify({ from: sender, to: email.to, reply_to: SITE.email, subject: email.subject, text: email.body });
+  const body = JSON.stringify({ from: sender, to: email.to, reply_to: email.replyTo, subject: email.subject, text: email.body });
   const headers: Record<string, string> = { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "User-Agent": "nuzo-storefront/1.0" };
   // The Go backend sends from the same outbox: internal/mail/resend.go must build the same request and key.
-  if (email.id) headers["Idempotency-Key"] = createHash("sha256").update([email.id, sender, email.to, email.subject, email.body].join("\0")).digest("hex");
+  if (email.id) headers["Idempotency-Key"] = createHash("sha256").update([email.id, sender, email.to, email.replyTo, email.subject, email.body].join("\0")).digest("hex");
   const response = await fetch(RESEND_URL, { method: "POST", headers, body, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) }).catch((cause: unknown) => {
     throw new SendError(cause instanceof DOMException && cause.name === "TimeoutError" ? "timeout" : "connect");
   });

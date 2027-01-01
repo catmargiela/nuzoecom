@@ -14,7 +14,7 @@ type Analytics struct {
 	Products        []TopProduct `json:"products"`
 }
 
-// TopProduct leaves out cancelled and refunded orders; its sales are before partial refunds.
+// TopProduct leaves out cancelled and refunded orders; its sales are before discounts and partial refunds.
 type TopProduct struct {
 	ProductID  *string `json:"productId" db:"product_id"`
 	Name       string  `json:"name" db:"name"`

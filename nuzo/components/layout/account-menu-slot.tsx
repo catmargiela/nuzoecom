@@ -2,8 +2,21 @@ import { createHash } from "node:crypto";
 import { Suspense } from "react";
 import { AccountSync } from "@/components/account/account-sync";
 import { ForgetExpiredAccount } from "@/components/account/forget-expired-account";
+import { getProfile } from "@/lib/account/profile";
+import { getDb } from "@/lib/db/client";
 import { getSession } from "@/lib/auth/session";
 import { AccountMenu } from "./account-menu";
+
+/** The name of the profile: the session keeps the one known at sign-in, which may be none. */
+async function savedFirstName(email: string): Promise<string | null> {
+  const db = getDb();
+  if (!db) return null;
+  const profile = await getProfile(db, email).catch((cause: unknown) => {
+    console.error("[account-menu] Profile unavailable:", cause instanceof Error ? cause.name : "unknown error");
+    return null;
+  });
+  return profile?.firstName ?? null;
+}
 
 /** Reads the session at request time, so the menu knows whether to offer sign-in. */
 async function SignedAccountMenu() {
@@ -17,11 +30,13 @@ async function SignedAccountMenu() {
       </>
     );
   }
+  const email = user.email.trim().toLowerCase();
+  const firstName = (await savedFirstName(email)) ?? (user.name?.trim().split(/\s+/)[0] || null);
   // Opaque id of the account for this browser's storage: never the e-mail itself.
-  const accountKey = createHash("sha256").update(user.email.trim().toLowerCase()).digest("hex").slice(0, 24);
+  const accountKey = createHash("sha256").update(email).digest("hex").slice(0, 24);
   return (
     <>
-      <AccountMenu viewer={{ firstName: user.name?.trim().split(/\s+/)[0] || null }} />
+      <AccountMenu viewer={{ firstName, backOfficeUrl: user.staff ? (process.env.ADMIN_URL ?? null) : null }} />
       <AccountSync key={accountKey} accountKey={accountKey} />
     </>
   );

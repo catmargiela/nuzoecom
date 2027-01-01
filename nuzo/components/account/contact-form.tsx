@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import { sendContactAction, type ContactFormState } from "@/lib/account/support-actions";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
+import { guarded } from "@/lib/forms/guarded";
 import { INPUT_CLASS } from "../checkout/address-field";
 import { buttonClasses } from "../ui/button";
 
@@ -15,7 +16,7 @@ interface ContactFormProps {
 }
 
 export function ContactForm({ subjects, orderNumber }: ContactFormProps) {
-  const [state, action, pending] = useActionState(sendContactAction, INITIAL_STATE);
+  const [state, action, pending] = useActionState(guarded(sendContactAction), INITIAL_STATE);
   const hydrated = useHydrated();
   const confirmationRef = useRef<HTMLParagraphElement>(null);
 

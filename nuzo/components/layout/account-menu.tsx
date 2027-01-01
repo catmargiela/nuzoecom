@@ -13,6 +13,8 @@ const ITEM_CLASS = "block rounded-[3px] px-4 py-2.5 transition-colors hover:bg-b
 
 export interface AccountViewer {
   readonly firstName: string | null;
+  /** For staff only. */
+  readonly backOfficeUrl: string | null;
 }
 
 interface AccountMenuProps {
@@ -51,6 +53,11 @@ export function AccountMenu({ viewer }: AccountMenuProps) {
           ) : null}
           {viewer ? (
             <p className="px-4 pt-2 pb-1 font-display text-xl">Bonjour{viewer.firstName ? ` ${viewer.firstName}` : ""}</p>
+          ) : null}
+          {viewer?.backOfficeUrl ? (
+            <a href={viewer.backOfficeUrl} className={ITEM_CLASS}>
+              Administration
+            </a>
           ) : null}
           <Link href={routes.account} onClick={close} className={ITEM_CLASS}>
             Mon espace

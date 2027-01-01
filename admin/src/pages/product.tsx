@@ -137,7 +137,7 @@ function ProductEditor({ product, onSaved, reload }: EditorProps) {
         <p>Leur stock, leur référence et leur prix seront perdus :</p>
         <ul>{lost.map((variant) => <li key={variant.id}>{variant.optionValues.join(" / ") || "Variante unique"}{variant.trackInventory && ` (${variant.stock} en stock)`}</li>)}</ul>
       </Modal>}
-      {deleting && <Modal title="Supprimer ce produit ?" onClose={() => setDeleting(false)} footer={<><Button onClick={() => setDeleting(false)}>Retour</Button><Button variant="critical" pending={other.pending} onClick={() => void remove()}>Supprimer</Button></>}><ErrorBanner error={other.error} /><p>La suppression est définitive.</p></Modal>}
+      {deleting && <Modal title="Supprimer ce produit ?" busy={other.pending} onClose={() => setDeleting(false)} footer={<><Button disabled={other.pending} onClick={() => setDeleting(false)}>Retour</Button><Button variant="critical" pending={other.pending} onClick={() => void remove()}>Supprimer</Button></>}><ErrorBanner error={other.error} /><p>La suppression est définitive.</p></Modal>}
     </Page>
   );
 }

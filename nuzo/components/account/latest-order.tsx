@@ -84,11 +84,12 @@ export function LatestOrder({ order, onSale }: LatestOrderProps) {
           <OrderedProduct key={item.id} item={item} isOnSale={onSale.has(item.productSlug)} />
         ))}
       </ul>
-      <p className="flex items-baseline justify-between border-t border-line pt-4">
+      <p className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
         <span className="text-ink-soft">
           Total{order.shippingCents > 0 ? `, dont ${formatPrice(order.shippingCents)} de livraison` : ", livraison offerte"}
+          {order.discountCents > 0 ? `, réduction de ${formatPrice(order.discountCents)} déduite` : ""}
         </span>
-        <span className="font-display text-2xl">{formatPrice(order.totalCents)}</span>
+        <span className="shrink-0 font-display text-2xl">{formatPrice(order.totalCents)}</span>
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href={routes.order(order.id)} className={buttonClasses("primary", BUTTON_SIZE)}>

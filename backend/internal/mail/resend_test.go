@@ -24,18 +24,18 @@ func TestResend(t *testing.T) {
 	}))
 	defer srv.Close()
 	sender := Resend{Key: "re_test", From: "commandes@example.test", URL: srv.URL}
-	message := Message{ID: "a", To: "camille@example.test", Subject: "Commande n° 12", Body: "Bonjour Zoé,\nÀ bientôt"}
+	message := Message{ID: "a", To: "camille@example.test", ReplyTo: "boutique@example.test", Subject: "Commande n° 12", Body: "Bonjour Zoé,\nÀ bientôt"}
 	for range 2 {
 		if err := sender.Send(context.Background(), message); err != nil {
 			t.Fatal(err)
 		}
 	}
-	want := resendRequest{From: `NUZO <commandes@example.test>`, To: message.To, ReplyTo: ShopAddress, Subject: message.Subject, Text: message.Body}
+	want := resendRequest{From: `NUZO <commandes@example.test>`, To: message.To, ReplyTo: message.ReplyTo, Subject: message.Subject, Text: message.Body}
 	if got != want {
 		t.Errorf("sent %+v, want %+v", got, want)
 	}
 	// The storefront computes the same key: see lib/email/transport.ts.
-	if want := "ff5bd958922ab19c30493ea09257525765c4c1b07dcc496ba7b828fdf3c4fa8e"; keys[0] != want {
+	if want := "b9c52188dbaca1d8f892643cd3bf48ad36eaabfb06c26a80c9f357913cf89b37"; keys[0] != want {
 		t.Errorf("key %q, want %q", keys[0], want)
 	}
 	message.Body = "autre"

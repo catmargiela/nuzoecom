@@ -105,7 +105,11 @@ func (s Store) Reply(ctx context.Context, id, reply string) error {
 		}
 		// Not tied to the order: the outbox keeps one e-mail of each kind per order, and a
 		// customer may write several times about the same one.
-		return mail.Queue(ctx, tx, "support_reply", nil, s.email(message, reply))
+		shopAddress, err := mail.ShopAddress(ctx, tx)
+		if err != nil {
+			return err
+		}
+		return mail.Queue(ctx, tx, "support_reply", nil, s.email(message, reply, shopAddress))
 	})
 	if err == nil {
 		s.Outbox.Wake()
@@ -113,12 +117,12 @@ func (s Store) Reply(ctx context.Context, id, reply string) error {
 	return err
 }
 
-func (s Store) email(message Message, reply string) mail.Message {
+func (s Store) email(message Message, reply, shopAddress string) mail.Message {
 	lines := []string{strings.TrimSpace("Bonjour "+message.Name) + ",", "", reply, ""}
 	if link, err := url.JoinPath(s.SiteURL, "compte", "contact"); err == nil && s.SiteURL != "" {
 		lines = append(lines, "Retrouvez cet échange dans votre espace : "+link, "")
 	}
-	lines = append(lines, "À très vite,", "L’équipe NUZO", mail.ShopAddress, "", "Votre message :", message.Message)
+	lines = append(lines, "À très vite,", "L’équipe NUZO", shopAddress, "", "Votre message :", message.Message)
 	return mail.Message{To: message.AccountEmail, Subject: "NUZO · Réponse à votre message : " + message.Subject, Body: strings.Join(lines, "\n")}
 }
 

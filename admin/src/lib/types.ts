@@ -1,6 +1,6 @@
 import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/browser";
 
-/** Mirrors the JSON of the Go API (backend/internal: catalog/model.go, orders/model.go, orders/overview.go, orders/analytics.go, customers/model.go, support/store.go, reviews/reviews.go, mail/outbox.go). */
+/** Mirrors the JSON of the Go API (backend/internal: catalog/model.go, orders/model.go, orders/overview.go, orders/analytics.go, customers/model.go, support/store.go, reviews/reviews.go, mail/outbox.go, discounts/model.go, settings/settings.go). */
 export interface List<T> {
   readonly items: readonly T[];
   readonly total: number;
@@ -74,6 +74,8 @@ export interface Order {
   readonly shippingCity: string;
   readonly shippingCountry: string;
   readonly subtotalCents: number;
+  readonly discountCode: string | null;
+  readonly discountCents: number;
   readonly shippingCents: number;
   readonly totalCents: number;
   readonly currency: string;
@@ -290,6 +292,46 @@ export interface Customer extends CustomerRow {
   readonly reviews: readonly Pick<Review, "id" | "productTitle" | "rating" | "body" | "hidden" | "createdAt">[];
   readonly favourites: readonly CustomerProduct[];
   readonly cart: readonly (CustomerProduct & { readonly colorId: string; readonly quantity: number })[];
+}
+
+export type DiscountKind = "percentage" | "fixed_amount" | "free_shipping";
+export type DiscountStatus = "active" | "scheduled" | "expired" | "used_up" | "disabled";
+
+export interface DiscountInput {
+  readonly code: string;
+  readonly kind: DiscountKind;
+  /** Percent, cents, or 0 for free shipping. */
+  readonly value: number;
+  readonly minSubtotalCents: number | null;
+  readonly usageLimit: number | null;
+  readonly oncePerCustomer: boolean;
+  readonly enabled: boolean;
+  readonly startsAt: string;
+  readonly endsAt: string | null;
+  readonly version: number;
+}
+
+export interface Discount extends DiscountInput {
+  readonly id: string;
+  readonly status: DiscountStatus;
+  /** Without cancelled orders, as salesCents. */
+  readonly usedCount: number;
+  readonly salesCents: number;
+  readonly createdAt: string;
+}
+
+export interface ShopSettingsInput {
+  readonly contactEmail: string;
+  readonly shippingCents: number;
+  readonly freeShippingFromCents: number | null;
+  readonly deliveryMinDays: number;
+  readonly deliveryMaxDays: number;
+  readonly announcements: readonly string[];
+  readonly version: number;
+}
+
+export interface ShopSettings extends ShopSettingsInput {
+  readonly updatedAt: string;
 }
 
 export type MessageStatus = "open" | "answered" | "closed";

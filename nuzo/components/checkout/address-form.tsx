@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 import type { CartItem } from "@/lib/cart/cart-lines";
 import { startCheckout } from "@/lib/checkout/actions";
+import type { Discount } from "@/lib/checkout/totals";
 import {
   parseShippingAddress,
   SHIPPING_COUNTRIES,
@@ -47,15 +48,31 @@ export type CheckoutDefaults = Pick<ShippingAddress, "email"> & Partial<Omit<Shi
 interface AddressFormProps {
   items: readonly CartItem[];
   defaults: CheckoutDefaults;
+  /** The code and the total on screen: the server refuses to charge anything else. */
+  shown: { readonly code: string | null; readonly totalCents: number };
+  /** The server found the code changed, or gone. */
+  onDiscountChange: (discount: Discount | null) => void;
 }
 
 /** Contact and delivery details, checked here then on the server before Stripe takes over. */
-export function AddressForm({ items, defaults }: AddressFormProps) {
-  const [pending, startTransition] = useTransition();
+export function AddressForm({ items, defaults, shown, onDiscountChange }: AddressFormProps) {
+  const [sending, startTransition] = useTransition();
+  // Stays true until the payment page replaces this one.
+  const [leaving, setLeaving] = useState(false);
+  const pending = sending || leaving;
   const [errors, setErrors] = useState<AddressErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [country, setCountry] = useState<ShippingCountry>(defaults.country ?? "FR");
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Back from the payment page, the browser may show this page exactly as it was left.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent): void => {
+      if (event.persisted) setLeaving(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   const onPickSuggestion = (suggestion: AddressSuggestion): void => {
     fillFromSuggestion(formRef.current, suggestion);
@@ -84,7 +101,13 @@ export function AddressForm({ items, defaults }: AddressFormProps) {
     const lines = items.map(({ slug, colorId, quantity }) => ({ slug, colorId, quantity }));
     startTransition(async () => {
       try {
-        const result = await startCheckout(lines, parsed.address);
+        const result = await startCheckout(lines, parsed.address, shown);
+        if ("paymentUrl" in result) {
+          setLeaving(true);
+          window.location.assign(result.paymentUrl);
+          return;
+        }
+        if (result.discount !== undefined) onDiscountChange(result.discount);
         showErrors(result.fieldErrors ?? {}, result.error);
       } catch (cause: unknown) {
         console.error("[checkout]", cause);
@@ -121,9 +144,9 @@ export function AddressForm({ items, defaults }: AddressFormProps) {
 
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-10">
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="font-display text-[1.9rem] leading-none">Vos coordonnées</legend>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           {CONTACT_FIELDS.map(renderField)}
           <AddressField name="phone" label="Téléphone" error={errors.phone} className="sm:col-span-2">
             <PhoneInput
@@ -135,9 +158,9 @@ export function AddressForm({ items, defaults }: AddressFormProps) {
         </div>
       </fieldset>
 
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="font-display text-[1.9rem] leading-none">Adresse de livraison</legend>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <AddressField name="country" label="Pays" error={errors.country} className="sm:col-span-2">
             <select
               id="country"

@@ -1,4 +1,4 @@
-import { ChartColumn, Home, Mail, Package, ShoppingBag, Store, Users, type LucideIcon } from "lucide-react";
+import { ChartColumn, Home, Mail, Package, Percent, Settings, ShoppingBag, Store, Users, type LucideIcon } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation } from "react-router";
 import type { Overview } from "../lib/types";
@@ -32,8 +32,10 @@ const SECTIONS: readonly NavSection[] = [
     children: [{ to: "/collections", label: "Collections" }, { to: "/inventory", label: "Stock", waiting: (o) => o.lowStock }, { to: "/reviews", label: "Avis" }],
   },
   { to: "/customers", label: "Clients", icon: Users, children: [{ to: "/messages", label: "Messages", waiting: (o) => o.openMessages }] },
+  { to: "/discounts", label: "Réductions", icon: Percent },
   { to: "/analytics", label: "Statistiques", icon: ChartColumn },
   { to: "/emails", label: "E-mails", icon: Mail, waiting: (o) => o.failedEmails },
+  { to: "/settings", label: "Réglages", icon: Settings },
 ];
 
 /** The back office lives on admin.<shop's domain>; from anywhere else (SSH tunnel), the shop's address is not known. */

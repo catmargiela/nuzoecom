@@ -33,6 +33,7 @@ warm() { curl -fsS -o /dev/null --retry 30 --retry-connrefused --retry-all-error
 for round in 1 2; do
   warm /
   warm /boutique
+  for page in /a-propos /cgv /confidentialite /livraison /mentions-legales /retours; do warm "$page"; done
   for page in $(curl -fsS http://127.0.0.1:4880/boutique | grep -oE 'href="/(produits|boutique|collections)/[a-z0-9-]+"' | cut -d'"' -f2 | sort -u); do warm "$page"; done
   sleep 3
 done

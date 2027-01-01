@@ -30,7 +30,7 @@ type querier interface {
 var errNotFound = web.NotFound("Cette commande n’existe pas.")
 
 const orderColumns = `id, number, status::text AS status, account_email, email, customer_name, phone, shipping_line1, shipping_line2,
-	shipping_postal_code, shipping_city, shipping_country, subtotal_cents, shipping_cents, total_cents, currency, carrier,
+	shipping_postal_code, shipping_city, shipping_country, subtotal_cents, shipping_cents, discount_code, discount_cents, total_cents, currency, carrier,
 	tracking_number, admin_note, stripe_payment_intent_id, created_at, updated_at`
 
 func collect[T any](ctx context.Context, db querier, sql string, args ...any) ([]T, error) {

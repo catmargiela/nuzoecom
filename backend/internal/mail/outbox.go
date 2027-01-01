@@ -24,6 +24,8 @@ type Message struct {
 	// ID, when set, keeps a retry from sending the e-mail twice.
 	ID                string
 	To, Subject, Body string
+	// ReplyTo is set by the outbox when the e-mail leaves.
+	ReplyTo string
 }
 
 type Sender interface {
@@ -71,6 +73,17 @@ func Queue(ctx context.Context, db execer, kind string, orderID *string, message
 	_, err := db.Exec(ctx, `INSERT INTO emails (kind, order_id, to_address, subject, body) VALUES ($1, $2, $3, $4, $5)`,
 		kind, orderID, message.To, message.Subject, message.Body)
 	return err
+}
+
+type rowQuerier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
+}
+
+// ShopAddress is the mailbox the shop reads, chosen in its settings: customers' answers go there.
+func ShopAddress(ctx context.Context, db rowQuerier) (string, error) {
+	var address string
+	err := db.QueryRow(ctx, `SELECT contact_email FROM shop_settings`).Scan(&address)
+	return address, err
 }
 
 // Wake asks the worker to send now; it never blocks.
@@ -139,7 +152,10 @@ func (o *Outbox) claim(ctx context.Context, where string, arg any) (*Email, erro
 
 // deliver sends one claimed e-mail and says whether it left; the error is the database's.
 func (o *Outbox) deliver(ctx context.Context, email Email) (bool, error) {
-	sendErr := o.Sender.Send(ctx, Message{ID: email.ID, To: email.ToAddress, Subject: email.Subject, Body: email.Body})
+	replyTo, sendErr := ShopAddress(ctx, o.Pool)
+	if sendErr == nil {
+		sendErr = o.Sender.Send(ctx, Message{ID: email.ID, To: email.ToAddress, ReplyTo: replyTo, Subject: email.Subject, Body: email.Body})
+	}
 	// Recorded even while the server stops, or the e-mail would be sent again.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
 	defer cancel()

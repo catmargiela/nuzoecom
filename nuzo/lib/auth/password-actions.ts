@@ -11,8 +11,9 @@ import { routes } from "../routes";
 import { sendAccountExistsEmail, sendConfirmEmail, sendResetPasswordEmail } from "./auth-emails";
 import { clientIp, findCredential, parseEmail, storePassword } from "./credentials";
 import { passwordProblem, spendPasswordCheck, verifyPassword } from "./password";
-import { safeRedirectPath } from "./safe-redirect";
-import { staffHandoffUrl } from "./staff-handoff";
+import { safeRedirectPath, withReturn } from "./safe-redirect";
+import { STAFF_PROVIDER, staffHandoffUrl } from "./staff-handoff";
+import { createStaffTicket } from "./staff-ticket";
 import { consumeAuthToken, createAuthToken, peekAuthToken } from "./tokens";
 
 export interface AuthFormState {
@@ -78,7 +79,8 @@ export async function signUpAction(_previous: AuthFormState, formData: FormData)
   if (existing?.emailVerifiedAt) await spendPasswordCheck(password);
   else stored = await storePassword(db, email, password, false);
   const token = stored ? await createAuthToken(db, email, "verify_email") : null;
-  after(() => (token ? sendConfirmEmail(email, token) : sendAccountExistsEmail(email)).catch(logSendFailure));
+  const redirectTo = safeRedirectPath(formData.get("redirectTo"), routes.account);
+  after(() => (token ? sendConfirmEmail(email, token, redirectTo) : sendAccountExistsEmail(email)).catch(logSendFailure));
   return done(MESSAGES.sent);
 }
 
@@ -105,7 +107,8 @@ export async function confirmEmailAction(_previous: AuthFormState, formData: For
   if (!(await consumeAuthToken(db, token, "verify_email"))) return fail(MESSAGES.link);
   await storePassword(db, email, password, true);
   await registerCustomer(email);
-  return signInOrFail(email, password, `${routes.profile}?bienvenue=1`);
+  const redirectTo = safeRedirectPath(formData.get("redirectTo"), routes.account);
+  return signInOrFail(email, password, withReturn(`${routes.profile}?bienvenue=1`, redirectTo));
 }
 
 /** Signs in through Auth.js; on success it redirects (by throwing), so this only returns errors. */
@@ -119,13 +122,26 @@ async function signInOrFail(email: string, password: string, redirectTo: string)
   return fail(MESSAGES.signIn);
 }
 
+/** Staff are signed in to the shop too, or coming back from the back office they would be strangers here. */
+async function openStaffSession(email: string): Promise<void> {
+  const ticket = createStaffTicket(email);
+  if (!ticket) return;
+  await signIn(STAFF_PROVIDER, { email, ticket, redirect: false }).catch((cause: unknown) => {
+    // The back office stays reachable whatever happens here.
+    console.error("[auth] Staff not signed in to the shop:", cause instanceof Error ? cause.name : "unknown error");
+  });
+}
+
 export async function signInWithPasswordAction(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = parseEmail(formData.get("email"));
   if (!email) return fail(MESSAGES.email);
   const password = text(formData, "password");
   // Asked for every sign-in, so that the answer time does not tell staff addresses apart.
   const backOffice = await staffHandoffUrl(email, password);
-  if (backOffice) redirect(backOffice);
+  if (backOffice) {
+    await openStaffSession(email);
+    redirect(backOffice);
+  }
   return signInOrFail(email, password, safeRedirectPath(formData.get("redirectTo"), routes.account));
 }
 

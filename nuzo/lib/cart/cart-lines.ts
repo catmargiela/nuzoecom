@@ -19,6 +19,8 @@ export interface CartSummary {
   readonly items: readonly CartItem[];
   readonly count: number;
   readonly subtotalCents: number;
+  /** Lines whose product or version is no longer sold: never charged, the customer is told. */
+  readonly unavailable: readonly CartLine[];
 }
 
 export const MAX_QUANTITY = 10;
@@ -74,7 +76,7 @@ export function removeLine(
 
 /**
  * Resolves lines against a catalog: the live one in the browser (CatalogProvider) and,
- * at checkout, the one read fresh from the database. What is no longer sold drops out.
+ * at checkout, the one read fresh from the database. What is no longer sold is set aside.
  */
 export function summarizeCart(lines: readonly CartLine[], lookup: ProductLookup): CartSummary {
   const items = lines.flatMap((line): CartItem[] => {
@@ -85,6 +87,7 @@ export function summarizeCart(lines: readonly CartLine[], lookup: ProductLookup)
   });
   return {
     items,
+    unavailable: lines.filter((line) => !items.some((item) => isSameLine(item, line.slug, line.colorId))),
     count: items.reduce((total, item) => total + item.quantity, 0),
     subtotalCents: items.reduce((total, item) => total + item.lineTotalCents, 0),
   };

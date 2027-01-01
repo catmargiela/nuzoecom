@@ -23,6 +23,7 @@ function Items({ order }: { readonly order: Order }) {
       </ul>
       <dl className="totals totals-flush">
         <dt>Sous-total</dt><dd>{formatCents(order.subtotalCents)}</dd>
+        {order.discountCode && <><dt className="anywhere">Code {order.discountCode}</dt><dd>{order.discountCents > 0 ? `− ${formatCents(order.discountCents)}` : "Livraison offerte"}</dd></>}
         <dt>Livraison</dt><dd>{order.shippingCents === 0 ? "Offerte" : formatCents(order.shippingCents)}</dd>
         <dt className="strong">Total payé</dt><dd className="strong">{formatCents(order.totalCents)}</dd>
         {refunded > 0 && <><dt>Remboursé ou en cours</dt><dd>− {formatCents(refunded)}</dd></>}

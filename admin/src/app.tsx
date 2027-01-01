@@ -10,6 +10,8 @@ import { CollectionPage } from "./pages/collection";
 import { CollectionsPage } from "./pages/collections";
 import { CustomerPage } from "./pages/customer";
 import { CustomersPage } from "./pages/customers";
+import { DiscountPage } from "./pages/discount";
+import { DiscountsPage } from "./pages/discounts";
 import { EmailsPage } from "./pages/emails";
 import { FailedCheckoutsPage } from "./pages/failed-checkouts";
 import { HomePage } from "./pages/home";
@@ -22,6 +24,7 @@ import { OrdersPage } from "./pages/orders";
 import { ProductPage } from "./pages/product";
 import { ProductsPage } from "./pages/products";
 import { ReviewsPage } from "./pages/reviews";
+import { SettingsPage } from "./pages/settings";
 
 function NotFound() {
   return <Page title="Page introuvable"><EmptyState title="Cette page n’existe pas"><Link to="/">Retour à l’accueil</Link></EmptyState></Page>;
@@ -52,6 +55,9 @@ const router = createBrowserRouter([
       { path: "messages", element: <MessagesPage /> },
       { path: "messages/:id", element: <MessagePage /> },
       { path: "reviews", element: <ReviewsPage /> },
+      { path: "discounts", element: <DiscountsPage /> },
+      { path: "discounts/:id", element: <DiscountPage /> },
+      { path: "settings", element: <SettingsPage /> },
       { path: "analytics", element: <AnalyticsPage /> },
       { path: "emails", element: <EmailsPage /> },
       { path: "*", element: <NotFound /> },

@@ -14,7 +14,7 @@ const maxExportRows = 5000
 
 var exportHeader = []string{
 	"Numéro", "Date", "Statut", "Client", "E-mail", "Téléphone", "Adresse", "Complément", "Code postal", "Ville", "Pays",
-	"Sous-total (€)", "Livraison (€)", "Total (€)", "Transporteur", "Suivi", "Note interne",
+	"Sous-total (€)", "Réduction (€)", "Code promo", "Livraison (€)", "Total (€)", "Transporteur", "Suivi", "Note interne",
 }
 
 // cell quotes a value and defuses what a spreadsheet would run as a formula.
@@ -71,7 +71,7 @@ func writeCSV(w io.Writer, orders []Order) error {
 		line([]string{
 			cell(strconv.Itoa(o.Number)), cell(o.CreatedAt.In(paris).Format("02/01/2006 15:04")), cell(labels[o.Status]), cell(o.CustomerName),
 			cell(o.Email), phoneCell(text(o.Phone)), cell(o.ShippingLine1), cell(text(o.ShippingLine2)), cell(o.ShippingPostalCode),
-			cell(o.ShippingCity), cell(o.ShippingCountry), cell(euros(o.SubtotalCents)), cell(euros(o.ShippingCents)), cell(euros(o.TotalCents)),
+			cell(o.ShippingCity), cell(o.ShippingCountry), cell(euros(o.SubtotalCents)), cell(euros(o.DiscountCents)), cell(text(o.DiscountCode)), cell(euros(o.ShippingCents)), cell(euros(o.TotalCents)),
 			cell(text(o.Carrier)), cell(text(o.TrackingNumber)), cell(text(o.AdminNote)),
 		})
 	}

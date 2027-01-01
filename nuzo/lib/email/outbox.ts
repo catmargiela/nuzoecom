@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq, gt, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { emails } from "../db/schema";
+import { readSettings } from "../settings/read";
 import type { EmailDraft } from "./templates";
 import { getMailer, type Mailer } from "./transport";
 
@@ -43,7 +44,8 @@ async function claim(db: Database, where: SQL | undefined, limit: number): Promi
 
 async function deliver(db: Database, mailer: Mailer, row: EmailRow): Promise<"sent" | "failed"> {
   try {
-    await mailer.send({ id: row.id, to: row.toAddress, subject: row.subject, body: row.body });
+    const { contactEmail } = await readSettings(db);
+    await mailer.send({ id: row.id, to: row.toAddress, replyTo: contactEmail, subject: row.subject, body: row.body });
   } catch (error: unknown) {
     const code = errorCode(error);
     console.error(`[email] ${row.kind} ${row.id} not sent: ${code}`);

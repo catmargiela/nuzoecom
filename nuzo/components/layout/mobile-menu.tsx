@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { routes, type NavLink } from "@/lib/routes";
-import { SITE } from "@/lib/site";
+import { useShopSettings } from "../settings-provider";
 import { HeaderLogo } from "../brand/logo";
 import { IconButton } from "../ui/icon-button";
 import { CloseIcon, MailIcon, MenuIcon } from "../ui/icons";
@@ -39,6 +39,7 @@ interface MobileMenuProps {
 
 export function MobileMenu({ shop, collections }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
+  const { contactEmail } = useShopSettings();
   const close = (): void => setOpen(false);
 
   return (
@@ -67,9 +68,9 @@ export function MobileMenu({ shop, collections }: MobileMenuProps) {
               onNavigate={close}
             />
           </div>
-          <a href={`mailto:${SITE.email}`} className="mt-auto flex items-center gap-3 pt-10 text-ink-soft">
+          <a href={`mailto:${contactEmail}`} className="mt-auto flex items-center gap-3 pt-10 text-ink-soft">
             <MailIcon className="text-xl" />
-            {SITE.email}
+            {contactEmail}
           </a>
         </nav>
       </Sheet>

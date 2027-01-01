@@ -84,7 +84,7 @@ function CollectionEditor({ collection, onSaved, reload }: EditorProps) {
           </div></Card>
         </div>
       </fieldset>
-      {deleting && <Modal title="Supprimer cette collection ?" onClose={() => setDeleting(false)} footer={<><Button onClick={() => setDeleting(false)}>Retour</Button><Button variant="critical" pending={removing.pending} onClick={() => void remove()}>Supprimer</Button></>}><ErrorBanner error={removing.error} /><p>Ses produits ne sont pas supprimés.</p></Modal>}
+      {deleting && <Modal title="Supprimer cette collection ?" busy={removing.pending} onClose={() => setDeleting(false)} footer={<><Button disabled={removing.pending} onClick={() => setDeleting(false)}>Retour</Button><Button variant="critical" pending={removing.pending} onClick={() => void remove()}>Supprimer</Button></>}><ErrorBanner error={removing.error} /><p>Ses produits ne sont pas supprimés.</p></Modal>}
     </Page>
   );
 }

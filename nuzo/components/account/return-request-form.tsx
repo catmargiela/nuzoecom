@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { requestReturnAction, type ReturnFormState } from "@/lib/account/return-actions";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { RETURN_REASONS } from "@/lib/orders/returns";
+import { guarded } from "@/lib/forms/guarded";
 import { buttonClasses } from "../ui/button";
 
 const INITIAL: ReturnFormState = { error: null, done: false };
@@ -17,7 +18,7 @@ interface ReturnRequestFormProps {
 
 /** "Demander un retour" on a delivered order: opens a short form (reason + details). */
 export function ReturnRequestForm({ orderId, deadline }: ReturnRequestFormProps) {
-  const [state, action, pending] = useActionState(requestReturnAction, INITIAL);
+  const [state, action, pending] = useActionState(guarded(requestReturnAction), INITIAL);
   const [open, setOpen] = useState(false);
   const hydrated = useHydrated();
   if (!hydrated) return null;

@@ -45,6 +45,11 @@ export const orders = pgTable(
     shippingCountry: text("shipping_country").notNull(),
     subtotalCents: integer("subtotal_cents").notNull(),
     shippingCents: integer("shipping_cents").notNull(),
+    /** No foreign key: the order outlives the discount. */
+    discountId: uuid("discount_id"),
+    discountCode: text("discount_code"),
+    /** Taken off the subtotal; 0 for a code that offers shipping. */
+    discountCents: integer("discount_cents").notNull().default(0),
     totalCents: integer("total_cents").notNull(),
     currency: text("currency").notNull(),
     status: orderStatus("status").notNull().default("paid"),

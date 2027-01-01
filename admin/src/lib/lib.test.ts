@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { scaleTop } from "./chart-scale";
+import { blankDiscount, randomCode, toDiscountDraft, toDiscountInput } from "./discount-draft";
 import { centsToInput, parseCents, parseCount } from "./format";
 import { oldestWindow } from "./oldest-window";
 import { BLANK_PRODUCT, combinations, renameValue, toPayload, withOptions, type ProductDraft } from "./product-draft";
+import { toSettingsInput } from "./settings-draft";
 
 const value = (name: string) => ({ name, code: "", hex: "" });
 const color = { name: "Couleur", values: [value("Rose"), value("Ivoire")] };
@@ -60,4 +62,33 @@ describe("oldest orders", () => {
       expect(limit).toBeLessThanOrEqual(100);
     }
   });
+});
+
+describe("discounts", () => {
+  const blank = { ...blankDiscount(new Date("2027-01-01T10:00:00Z")), code: "TEST" };
+
+  it("sends amounts in cents and empty limits as null", () => {
+    const checked = toDiscountInput({ ...blank, kind: "fixed_amount", value: "5,50", minimum: "30" }, 2);
+    expect(checked).toMatchObject({ ok: true, input: { value: 550, minSubtotalCents: 3000, usageLimit: null, endsAt: null, version: 2, startsAt: "2027-01-01T10:00:00.000Z" } });
+  });
+
+  it("opens a saved discount as it was typed", () => {
+    const checked = toDiscountInput({ ...blank, value: "15", limit: "100", endsAt: "2027-02-01T09:30" }, 1);
+    if (!checked.ok) throw new Error("refused");
+    const saved = { ...checked.input, id: "1", status: "active", usedCount: 0, salesCents: 0, createdAt: "" } as const;
+    expect(toDiscountDraft(saved)).toEqual({ ...blank, value: "15", limit: "100", endsAt: "2027-02-01T09:30" });
+  });
+
+  it("names the fields it cannot read", () => {
+    const checked = toDiscountInput({ ...blank, value: "dix", minimum: "x", limit: "1,5", startsAt: "" }, 0);
+    expect(checked.ok ? [] : Object.keys(checked.fields)).toEqual(["value", "minSubtotalCents", "usageLimit", "startsAt"]);
+  });
+
+  it("makes codes the API accepts", () => expect(randomCode()).toMatch(/^[A-Z0-9]{10}$/));
+});
+
+describe("settings", () => {
+  const typed = { contactEmail: "a@example.test", shipping: "4,90", freeFrom: "", minDays: "7", maxDays: "15", announcements: ["Bonjour"] };
+  it("reads amounts and days", () => expect(toSettingsInput(typed, 3)).toMatchObject({ ok: true, input: { shippingCents: 490, freeShippingFromCents: null, deliveryMaxDays: 15, version: 3 } }));
+  it("refuses an empty fee instead of taking it for free", () => expect(toSettingsInput({ ...typed, shipping: "" }, 3).ok).toBe(false));
 });

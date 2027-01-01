@@ -63,3 +63,26 @@ export const catalogMemberships = pgTable(
   },
   (table) => [primaryKey({ columns: [table.collectionId, table.productId] })],
 );
+
+export const shopSettings = pgTable("shop_settings", {
+  contactEmail: text("contact_email").notNull(),
+  shippingCents: integer("shipping_cents").notNull(),
+  freeShippingFromCents: integer("free_shipping_from_cents"),
+  deliveryMinDays: integer("delivery_min_days").notNull(),
+  deliveryMaxDays: integer("delivery_max_days").notNull(),
+  announcements: text("announcements").array().notNull(),
+});
+
+export const discounts = pgTable("discounts", {
+  id: uuid("id").primaryKey(),
+  /** In capitals. */
+  code: text("code").notNull(),
+  kind: text("kind").$type<"percentage" | "fixed_amount" | "free_shipping">().notNull(),
+  value: integer("value").notNull(),
+  minSubtotalCents: integer("min_subtotal_cents"),
+  usageLimit: integer("usage_limit"),
+  oncePerCustomer: boolean("once_per_customer").notNull(),
+  enabled: boolean("enabled").notNull(),
+  startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
+});

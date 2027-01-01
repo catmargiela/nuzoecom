@@ -12,10 +12,12 @@ import (
 	"nuzo/backend/internal/catalog"
 	"nuzo/backend/internal/config"
 	"nuzo/backend/internal/customers"
+	"nuzo/backend/internal/discounts"
 	"nuzo/backend/internal/mail"
 	"nuzo/backend/internal/media"
 	"nuzo/backend/internal/orders"
 	"nuzo/backend/internal/reviews"
+	"nuzo/backend/internal/settings"
 	"nuzo/backend/internal/staff"
 	"nuzo/backend/internal/support"
 	"nuzo/backend/internal/web"
@@ -49,6 +51,8 @@ func New(cfg config.Config, pool *pgxpool.Pool, services Services) http.Handler 
 	customers.Handler{Store: customers.Store{Pool: pool}}.AdminRoutes(admin)
 	support.Handler{Store: support.Store{Pool: pool, Outbox: services.Outbox, SiteURL: cfg.SiteURL}}.AdminRoutes(admin)
 	reviews.Handler{Pool: pool}.AdminRoutes(admin)
+	discounts.Handler{Store: discounts.Store{Pool: pool}}.AdminRoutes(admin)
+	settings.Handler{Pool: pool}.AdminRoutes(admin)
 	admin.Handle("/", web.Handler(notFound))
 
 	root := http.NewServeMux()

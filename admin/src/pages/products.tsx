@@ -72,7 +72,7 @@ export function ProductsPage() {
       </Card>
       <Pagination page={list.page} pageSize={PAGE_SIZE} total={list.data?.total ?? 0} onChange={list.setPage} />
       {deleting && (
-        <Modal title={`Supprimer ${plural(selected.length, "produit")} ?`} onClose={() => setDeleting(false)} footer={<><Button onClick={() => setDeleting(false)}>Retour</Button><Button variant="critical" pending={bulk.pending} onClick={() => void run("delete")}>Supprimer</Button></>}>
+        <Modal title={`Supprimer ${plural(selected.length, "produit")} ?`} busy={bulk.pending} onClose={() => setDeleting(false)} footer={<><Button disabled={bulk.pending} onClick={() => setDeleting(false)}>Retour</Button><Button variant="critical" pending={bulk.pending} onClick={() => void run("delete")}>Supprimer</Button></>}>
           <p>La suppression est définitive. Pour le retirer de la vente en le gardant, choisissez plutôt « Archiver ».</p>
         </Modal>
       )}

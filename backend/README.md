@@ -56,6 +56,8 @@ The migrations here own the database schema from now on: `bun run db:migrate` (D
 | `POST /api/admin/orders/{id}/refunds/{refund}/check` | after a 502: ask Stripe what happened, without sending money |
 | `POST /api/admin/orders/{id}/refunds/{refund}/send` | send it again if Stripe never got it |
 | `POST /api/admin/orders/{id}/refunds/{refund}/abandon` | give it up after 10 minutes; `checkedOnStripe` when Stripe cannot be asked |
+| `GET` `POST /api/admin/discounts`, `GET` `PUT` `DELETE /{id}` | discount codes (`percentage`, `fixed_amount`, `free_shipping`), with their uses; list filters `q`, `status`; `PUT` needs `version` |
+| `GET` `PUT /api/admin/settings` | contact e-mail, shipping fee, free-shipping threshold, delivery time, announcement bar; `PUT` needs `version` |
 | `GET /api/admin/analytics` | report over `days` (7, 30 or 90): sales, new and returning customers, top products |
 | `GET /api/admin/customers`, `/customers/detail?email=` | accounts and guests (`q`, `segment`); everything known about one |
 | `PUT /api/admin/customers/note` | `email`, `note`: private note |

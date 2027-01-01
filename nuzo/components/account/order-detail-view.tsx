@@ -66,6 +66,12 @@ function Summary({ order }: SectionProps) {
           <dt>Sous-total</dt>
           <dd>{formatPrice(order.subtotalCents)}</dd>
         </div>
+        {order.discountCode ? (
+          <div className="flex justify-between gap-4 text-ink-soft">
+            <dt className="wrap-anywhere">Code {order.discountCode}</dt>
+            <dd>{order.discountCents > 0 ? `− ${formatPrice(order.discountCents)}` : "Livraison offerte"}</dd>
+          </div>
+        ) : null}
         <div className="flex justify-between text-ink-soft">
           <dt>Livraison</dt>
           <dd>{order.shippingCents === 0 ? "Offerte" : formatPrice(order.shippingCents)}</dd>

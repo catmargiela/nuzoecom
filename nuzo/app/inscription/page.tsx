@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { GoogleSubmitButton } from "@/components/account/google-submit-button";
 import { SignUpForm } from "@/components/auth/account-forms";
+import { ReturnLink } from "@/components/auth/return-link";
 import {
   AuthPage,
   FieldsPlaceholder,
   OrDivider,
 } from "@/components/auth/auth-page";
 import { signInWithGoogle } from "@/lib/auth/actions";
+import { safeRedirectPath } from "@/lib/auth/safe-redirect";
 import { getSession } from "@/lib/auth/session";
 import { routes } from "@/lib/routes";
 
@@ -18,22 +19,25 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-async function SignUpPanel() {
+type Props = PageProps<"/inscription">;
+
+async function SignUpPanel({ searchParams }: Pick<Props, "searchParams">) {
+  const redirectTo = safeRedirectPath((await searchParams).callbackUrl, routes.account);
   const session = await getSession();
-  if (session?.user) redirect(routes.account);
+  if (session?.user) redirect(redirectTo);
   return (
     <>
-      <SignUpForm />
+      <SignUpForm redirectTo={redirectTo} />
       <OrDivider />
       <form action={signInWithGoogle} className="mt-6 w-full">
-        <input type="hidden" name="redirectTo" value={routes.account} />
+        <input type="hidden" name="redirectTo" value={redirectTo} />
         <GoogleSubmitButton />
       </form>
     </>
   );
 }
 
-export default function SignUpPage() {
+export default function SignUpPage({ searchParams }: Props) {
   return (
     <AuthPage
       eyebrow="Mon compte"
@@ -42,17 +46,14 @@ export default function SignUpPage() {
       footer={
         <p>
           Déjà un compte ?{" "}
-          <Link
-            href={routes.signIn}
-            className="text-mauve-deep underline underline-offset-4"
-          >
+          <ReturnLink href={routes.signIn} searchParams={searchParams}>
             Se connecter
-          </Link>
+          </ReturnLink>
         </p>
       }
     >
       <Suspense fallback={<FieldsPlaceholder />}>
-        <SignUpPanel />
+        <SignUpPanel searchParams={searchParams} />
       </Suspense>
     </AuthPage>
   );

@@ -1,18 +1,22 @@
+import type { ReactNode } from "react";
 import type { CartSummary } from "@/lib/cart/cart-lines";
-import { shippingCents } from "@/lib/checkout/shipping";
+import type { Totals } from "@/lib/checkout/totals";
 import { formatPrice } from "@/lib/format";
-import { SITE } from "@/lib/site";
+import { useShopSettings } from "../settings-provider";
 import { ProductPhoto } from "../product/product-photo";
 
 interface OrderRecapProps {
   cart: CartSummary;
+  totals: Totals;
   /** Reopens the cart drawer so quantities can still be changed. */
   onEditCart: () => void;
+  /** The discount code, between the lines and the totals. */
+  children: ReactNode;
 }
 
-/** Read-only summary of the order: lines, shipping and total, as Stripe will charge them. */
-export function OrderRecap({ cart, onEditCart }: OrderRecapProps) {
-  const shipping = shippingCents();
+/** Summary of the order: lines, discount, shipping and total, as Stripe will charge them. */
+export function OrderRecap({ cart, totals, onEditCart, children }: OrderRecapProps) {
+  const { deliveryDays } = useShopSettings();
 
   return (
     <section aria-labelledby="recap-title" className="rounded-[4px] bg-blush/70 p-6 sm:p-8">
@@ -47,23 +51,30 @@ export function OrderRecap({ cart, onEditCart }: OrderRecapProps) {
         ))}
       </ul>
 
-      <dl className="mt-2 space-y-1.5 border-t border-line pt-4">
+      {children}
+      <dl className="space-y-1.5 border-t border-line pt-4">
         <div className="flex items-baseline justify-between">
           <dt className="text-ink-soft">Sous-total</dt>
-          <dd className="tabular-nums">{formatPrice(cart.subtotalCents)}</dd>
+          <dd className="tabular-nums">{formatPrice(totals.subtotalCents)}</dd>
         </div>
+        {totals.discountCents > 0 ? (
+          <div className="flex items-baseline justify-between">
+            <dt className="text-ink-soft">Réduction</dt>
+            <dd className="tabular-nums">− {formatPrice(totals.discountCents)}</dd>
+          </div>
+        ) : null}
         <div className="flex items-baseline justify-between">
           <dt className="text-ink-soft">
             Livraison suivie{" "}
             <span className="text-sm">
-              ({SITE.deliveryDays.min} à {SITE.deliveryDays.max} jours ouvrés)
+              ({deliveryDays.min} à {deliveryDays.max} jours ouvrés)
             </span>
           </dt>
-          <dd className="tabular-nums">{formatPrice(shipping)}</dd>
+          <dd className="tabular-nums">{totals.shippingCents === 0 ? "Offerte" : formatPrice(totals.shippingCents)}</dd>
         </div>
         <div className="flex items-baseline justify-between pt-1.5">
           <dt className="text-lg">Total TTC</dt>
-          <dd aria-live="polite" className="font-display text-2xl tabular-nums">{formatPrice(cart.subtotalCents + shipping)}</dd>
+          <dd aria-live="polite" className="font-display text-2xl tabular-nums">{formatPrice(totals.totalCents)}</dd>
         </div>
       </dl>
     </section>

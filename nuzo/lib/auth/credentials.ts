@@ -7,6 +7,7 @@ import { customers, passwordCredentials } from "../db/schema";
 import { claimRateLimit } from "../rate-limit";
 import { hashPassword, spendPasswordCheck, verifyPassword } from "./password";
 import { normaliseEmail } from "./session-email";
+import { isStaffTicket } from "./staff-ticket";
 
 /** Plain addresses only: no commas, brackets or quotes a mailer could read as a list. */
 const EMAIL_PATTERN = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
@@ -78,6 +79,17 @@ export async function checkPasswordSignIn(rawEmail: unknown, password: unknown):
   }
   const valid = await verifyPassword(password, credential.passwordHash);
   if (!valid || !credential.emailVerifiedAt) return null;
+  return passwordUser(db, email);
+}
+
+async function passwordUser(db: Database, email: string): Promise<PasswordUser> {
   const [profile] = await db.select({ firstName: customers.firstName }).from(customers).where(eq(customers.email, email));
   return { email, name: profile?.firstName ?? null };
+}
+
+/** Auth.js `authorize` for staff: their password was checked by the back office, the ticket says so. */
+export async function checkStaffSignIn(rawEmail: unknown, ticket: unknown): Promise<PasswordUser | null> {
+  const email = parseEmail(rawEmail);
+  const db = getDb();
+  return email && db && isStaffTicket(email, ticket) ? passwordUser(db, email) : null;
 }

@@ -53,6 +53,8 @@ export async function getOrderDetail(db: Database, accountEmail: string, id: str
       shippingCity: orders.shippingCity,
       shippingCountry: orders.shippingCountry,
       subtotalCents: orders.subtotalCents,
+      discountCode: orders.discountCode,
+      discountCents: orders.discountCents,
       shippingCents: orders.shippingCents,
       carrier: orders.carrier,
       trackingNumber: orders.trackingNumber,

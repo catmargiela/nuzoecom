@@ -39,7 +39,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .page { max-width: 1152px; margin: 0 auto; display: grid; gap: 16px; } .page-narrow { max-width: 1024px; } .page > * { min-width: 0; }
 .page-header { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; } .page-heading { flex: 1 1 180px; min-width: 0; } .page-heading h1 { overflow-wrap: anywhere; } .refresh-error { margin-bottom: 16px; }
 .page-heading h1 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .page-actions { flex-wrap: wrap; }
-.columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; } .columns-single { grid-template-columns: minmax(0, 1fr); }
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 4px; padding: 8px; }
 .metric { display: block; height: 100%; padding: 12px; border-radius: 14px; color: inherit; text-decoration: none; } a.metric { transition: background-color 0.15s; } a.metric:hover { background: var(--blush); }
 .metric-label { display: block; color: var(--muted); font-size: 14px; } .metric-value { display: block; margin: 4px 0; font-family: var(--display); font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
