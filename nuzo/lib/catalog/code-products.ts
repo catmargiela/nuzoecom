@@ -31,7 +31,7 @@ export const CODE_PRODUCTS: readonly CodeProduct[] = [
   {
     slug: "essentiel-360",
     name: "L’Essentiel 360°",
-    priceCents: 2490,
+    priceCents: 2990,
     category: "rangements",
     collections: ["nouveautes", "essentiels"],
     isNew: true,
@@ -55,7 +55,7 @@ export const CODE_PRODUCTS: readonly CodeProduct[] = [
   {
     slug: "le-studio",
     name: "Le Studio",
-    priceCents: 2990,
+    priceCents: 3490,
     category: "rangements",
     collections: ["essentiels"],
     isNew: false,
@@ -80,7 +80,7 @@ export const CODE_PRODUCTS: readonly CodeProduct[] = [
   {
     slug: "le-halo",
     name: "Le Halo",
-    priceCents: 3990,
+    priceCents: 2990,
     category: "miroirs",
     collections: ["essentiels"],
     isNew: false,
@@ -104,7 +104,7 @@ export const CODE_PRODUCTS: readonly CodeProduct[] = [
   {
     slug: "le-muse",
     name: "Le Muse",
-    priceCents: 1490,
+    priceCents: 2490,
     category: "accessoires",
     collections: ["essentiels"],
     isNew: false,
