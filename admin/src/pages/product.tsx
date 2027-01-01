@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { CatalogNotice } from "../components/catalog-notice";
 import { ProductMediaCard } from "../components/product-media";
 import { ProductOptionsCard } from "../components/product-options";
 import { ProductVariantsCard } from "../components/product-variants";
@@ -121,7 +120,6 @@ function ProductEditor({ product, onSaved, reload }: EditorProps) {
       <Button variant="critical" disabled={editor.dirty} onClick={() => setDeleting(true)}>Supprimer</Button>
     </> : undefined}>
       <SaveBar dirty={editor.dirty} pending={saving.pending} waiting={uploading} onSave={() => { if (lost.length > 0) setConfirming(true); else save(); }} onDiscard={editor.discard} />
-      <CatalogNotice />
       {editor.invalid && <Banner tone="critical">Vérifiez les champs signalés.</Banner>}
       <ErrorBanner error={saving.error} {...(saving.error?.status === 409 ? { retry: reload } : {})} />
       <ErrorBanner error={other.error} />

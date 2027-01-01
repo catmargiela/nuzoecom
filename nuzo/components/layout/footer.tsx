@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { COLLECTION_LINKS, routes, SHOP_LINKS, type NavLink } from "@/lib/routes";
+import { getShopNavigation } from "@/lib/catalog/navigation";
+import { routes, type NavLink } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 import { BrandLockup } from "../brand/logo";
 import { MailIcon } from "../ui/icons";
@@ -36,7 +37,8 @@ function FooterColumn({ title, links }: FooterColumnProps) {
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const { shop, collections } = await getShopNavigation();
   return (
     <footer data-site-chrome className="border-t border-line bg-shell/55">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-14 sm:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-10 lg:py-16">
@@ -51,8 +53,8 @@ export function Footer() {
             {SITE.email}
           </a>
         </div>
-        <FooterColumn title="Boutique" links={SHOP_LINKS} />
-        <FooterColumn title="Collections" links={COLLECTION_LINKS} />
+        <FooterColumn title="Boutique" links={shop} />
+        <FooterColumn title="Collections" links={collections} />
         <FooterColumn title="La maison" links={HOUSE_LINKS} />
       </div>
       <div className="border-t border-line/80">

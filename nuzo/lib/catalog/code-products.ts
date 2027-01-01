@@ -23,10 +23,11 @@ import studioPeluche1 from "@/assets/images/studio-peluche-1.webp";
 import studioPeluche2 from "@/assets/images/studio-peluche-2.webp";
 import studioRose1 from "@/assets/images/studio-rose-1.webp";
 import studioTrio from "@/assets/images/studio-trio.webp";
-import type { Product } from "./types";
+import type { CodeProduct } from "./code-types";
 
 // Product copy is placeholder text written from the mockup: to be validated by the brand.
-export const PRODUCTS: readonly Product[] = [
+// Only shown when the database cannot be reached (see fallback.ts): products are edited in the back office.
+export const CODE_PRODUCTS: readonly CodeProduct[] = [
   {
     slug: "essentiel-360",
     name: "L’Essentiel 360°",

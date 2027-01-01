@@ -8,6 +8,7 @@ bun install
 bun run dev      # http://localhost:3000
 bun run build    # production build, every page is prerendered
 bun run lint
+TEST_DATABASE_URL=postgres://… bun run test  # throwaway database, migrated by the backend
 ```
 
 ## Pages
@@ -26,14 +27,9 @@ is not wired yet: the cart ends with an "order by e-mail" button that pre-fills 
 
 ## Editing the content
 
-- **Products**: `lib/catalog/products.ts` (name, price in cents, colours, texts, images).
-- **Categories and collections**: `lib/catalog/categories.ts`.
-- **Colours**: `lib/catalog/colors.ts`.
+- **Products, prices, photos, stock and collections**: in the back office (`admin/`), read from the
+  database by `lib/catalog/` and shown within a minute or two. Photos go through `/media`, which needs
+  `STAFF_API_URL` (address of the Go API).
+- `lib/catalog/code-products.ts` is the former catalog: shown at build time and when the database cannot be read.
 - **Contact e-mail, free-shipping threshold, announcement bar**: `lib/site.ts`.
 - **Palette and fonts**: `app/globals.css` (`@theme`) and `app/layout.tsx`.
-
-## Images
-
-`assets/images/` holds crops of the mockup, used as placeholders. They are low resolution
-(about 220 px wide for the product cards): replace them with real product photos of at least
-1200 px wide, keeping the same file names, or point `lib/catalog/*.ts` to new files.

@@ -2,7 +2,7 @@ import Stripe from "stripe";
 import { getDb } from "@/lib/db/client";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
-import { CATALOG_TAG } from "@/lib/catalog/settings";
+import { CATALOG_TAG } from "@/lib/catalog/live";
 import { deliverPendingEmails } from "@/lib/email/outbox";
 import { queueNewOrderEmails } from "@/lib/email/order-emails";
 import { recordPaidSession } from "@/lib/orders/record";
@@ -53,7 +53,7 @@ export async function POST(request: Request): Promise<Response> {
     // Read the session again from Stripe, with what the event payload leaves out.
     const sessions = setup.stripe.checkout.sessions;
     const session = await sessions.retrieve(event.data.object.id);
-    // A cart holds at most 20 lines (4 products × 5 colours): one page of 100 covers it.
+    // A cart holds at most 100 lines (MAX_CART_LINES): one page covers it.
     const lines = await sessions.listLineItems(session.id, { limit: 100, expand: ["data.price.product"] });
     if (lines.has_more) throw new Error("More line items than one page");
     const result = await recordPaidSession(db, session, lines.data);

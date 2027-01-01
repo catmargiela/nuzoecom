@@ -2,9 +2,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import type { Database } from "../db/client";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
-import { failedCheckouts, orderEvents, orderItems, orders, productSettings } from "../db/schema";
+import { failedCheckouts, orderEvents, orderItems, orders } from "../db/schema";
 import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY } from "../checkout/source";
+import { takeStock } from "./stock";
 
 export type RecordResult = "recorded" | "duplicate" | "ignored" | "needs_review";
 
@@ -29,17 +29,18 @@ function isUniqueViolation(error: unknown): boolean {
   return codeOf(error) === UNIQUE_VIOLATION || codeOf(cause) === UNIQUE_VIOLATION;
 }
 
-/** Slug and colour stamped on each Stripe product by the checkout (see session-params.ts). */
+/** Slug, choice and variant stamped on each Stripe product by the checkout (see session-params.ts). */
 function toItem(orderId: string, line: Stripe.LineItem): NewItem | null {
   const product = line.price?.product;
   const unitCents = line.price?.unit_amount;
   if (!product || typeof product === "string" || product.deleted) return null;
-  const { slug, color } = product.metadata;
+  const { slug, color, variant } = product.metadata;
   if (!slug || !color || !line.quantity || unitCents == null) return null;
   return {
     orderId,
     productSlug: slug,
     colorId: color,
+    variantId: variant || null,
     name: line.description ?? product.name,
     unitCents,
     quantity: line.quantity,
@@ -117,24 +118,14 @@ export async function recordPaidSession(
     return "needs_review";
   }
 
-  // Units sold per product (all colours), taken off tracked stock in the same transaction:
-  // a duplicate webhook fails on the unique session id and decrements nothing.
-  const sold = new Map<string, number>();
-  for (const item of built.items) sold.set(item.productSlug, (sold.get(item.productSlug) ?? 0) + item.quantity);
-  // Always in the same order, so that two sales at once cannot block each other.
-  const units = [...sold].sort(([a], [b]) => (a < b ? -1 : 1));
-
   try {
     await db.transaction(async (tx) => {
-      await tx.insert(orders).values(built.order);
+      const [saved] = await tx.insert(orders).values(built.order).returning({ number: orders.number });
+      if (!saved) throw new Error("Order not returned by the database");
       await tx.insert(orderItems).values([...built.items]);
       await tx.insert(orderEvents).values({ orderId: built.order.id, status: "paid" });
-      for (const [slug, quantity] of units) {
-        await tx
-          .update(productSettings)
-          .set({ stock: sql`greatest(${productSettings.stock} - ${quantity}, 0)` })
-          .where(and(eq(productSettings.slug, slug), isNotNull(productSettings.stock)));
-      }
+      // In the same transaction: a second delivery fails above and takes nothing.
+      await takeStock(tx, built.order.id, saved.number);
     });
     return "recorded";
   } catch (error: unknown) {

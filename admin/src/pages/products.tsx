@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { CatalogNotice } from "../components/catalog-notice";
 import { useSession } from "../components/session";
 import { Badge, Button, Card, EmptyState, ErrorBanner, Loading, Modal, Page, Pagination, SearchBox, Select, Tabs, Thumbnail } from "../components/ui";
 import { api } from "../lib/api";
@@ -40,7 +39,6 @@ export function ProductsPage() {
   };
   return (
     <Page title="Produits" actions={<Link className="button button-primary" to="/products/new">Ajouter un produit</Link>}>
-      <CatalogNotice />
       <ErrorBanner error={bulk.error} />
       <Card flush>
         <div className="toolbar">

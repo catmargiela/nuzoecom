@@ -1,16 +1,17 @@
-import { isColorId } from "../catalog/colors";
-import { getProduct } from "../catalog/queries";
-import type { ProductLookup } from "../catalog/availability";
-import type { ColorId, Product } from "../catalog/types";
+import { findChoice, type ProductLookup } from "../catalog/availability";
+import { isChoiceId, isSlug } from "../catalog/keys";
+import type { Choice, Product } from "../catalog/types";
 
 export interface CartLine {
   readonly slug: string;
-  readonly colorId: ColorId;
+  /** The picked version (Choice.id), a colour at first: stored carts and orders keep this name. */
+  readonly colorId: string;
   readonly quantity: number;
 }
 
 export interface CartItem extends CartLine {
   readonly product: Product;
+  readonly choice: Choice;
   readonly lineTotalCents: number;
 }
 
@@ -21,6 +22,10 @@ export interface CartSummary {
 }
 
 export const MAX_QUANTITY = 10;
+/** Most a line may hold, given the stock when it is low. */
+export const maxQuantityOf = (choice: Choice): number => Math.min(MAX_QUANTITY, choice.left ?? MAX_QUANTITY);
+/** Stripe accepts 100 lines per payment. */
+export const MAX_CART_LINES = 100;
 
 export const EMPTY_CART: readonly CartLine[] = [];
 
@@ -29,14 +34,14 @@ function clampQuantity(quantity: number): number {
   return Math.min(MAX_QUANTITY, Math.max(1, Math.floor(quantity)));
 }
 
-function isSameLine(line: CartLine, slug: string, colorId: ColorId): boolean {
+function isSameLine(line: CartLine, slug: string, colorId: string): boolean {
   return line.slug === slug && line.colorId === colorId;
 }
 
 export function addLine(
   lines: readonly CartLine[],
   slug: string,
-  colorId: ColorId,
+  colorId: string,
   quantity: number,
 ): readonly CartLine[] {
   const existing = lines.find((line) => isSameLine(line, slug, colorId));
@@ -51,7 +56,7 @@ export function addLine(
 export function setLineQuantity(
   lines: readonly CartLine[],
   slug: string,
-  colorId: ColorId,
+  colorId: string,
   quantity: number,
 ): readonly CartLine[] {
   return lines.map((line) =>
@@ -62,20 +67,21 @@ export function setLineQuantity(
 export function removeLine(
   lines: readonly CartLine[],
   slug: string,
-  colorId: ColorId,
+  colorId: string,
 ): readonly CartLine[] {
   return lines.filter((line) => !isSameLine(line, slug, colorId));
 }
 
 /**
  * Resolves lines against a catalog: the live one in the browser (CatalogProvider) and,
- * at checkout, settings read fresh from the database. Unknown or hidden products drop out.
+ * at checkout, the one read fresh from the database. What is no longer sold drops out.
  */
 export function summarizeCart(lines: readonly CartLine[], lookup: ProductLookup): CartSummary {
   const items = lines.flatMap((line): CartItem[] => {
     const product = lookup(line.slug);
-    if (!product) return [];
-    return [{ ...line, product, lineTotalCents: product.priceCents * line.quantity }];
+    const choice = product && findChoice(product, line.colorId);
+    if (!product || !choice) return [];
+    return [{ ...line, product, choice, lineTotalCents: choice.priceCents * line.quantity }];
   });
   return {
     items,
@@ -88,21 +94,20 @@ function toCartLine(value: unknown): CartLine | null {
   if (typeof value !== "object" || value === null) return null;
   if (!("slug" in value) || !("colorId" in value) || !("quantity" in value)) return null;
   const { slug, colorId, quantity } = value;
-  if (typeof slug !== "string" || !isColorId(colorId)) return null;
+  if (!isSlug(slug) || !isChoiceId(colorId)) return null;
   if (typeof quantity !== "number" || !Number.isInteger(quantity)) return null;
   if (quantity < 1 || quantity > MAX_QUANTITY) return null;
-  const product = getProduct(slug);
-  if (!product || !product.colors.includes(colorId)) return null;
   return { slug, colorId, quantity };
 }
 
 /**
- * Validates what comes back from localStorage: unknown or tampered lines are
- * dropped, and duplicates are merged with their quantity capped.
+ * Validates what comes back from localStorage or from the browser: malformed lines are
+ * dropped, and duplicates are merged with their quantity capped. Whether a product still
+ * exists is decided by summarizeCart.
  */
 export function parseCartLines(raw: unknown): readonly CartLine[] {
   if (!Array.isArray(raw)) return EMPTY_CART;
-  return raw.reduce<readonly CartLine[]>((lines, value: unknown) => {
+  return raw.slice(0, MAX_CART_LINES).reduce<readonly CartLine[]>((lines, value: unknown) => {
     const line = toCartLine(value);
     return line ? addLine(lines, line.slug, line.colorId, line.quantity) : lines;
   }, EMPTY_CART);

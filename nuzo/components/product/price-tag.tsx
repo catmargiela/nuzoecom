@@ -1,18 +1,20 @@
 import { formatPrice } from "@/lib/format";
-import type { Product } from "@/lib/catalog/types";
 
 interface PriceTagProps {
-  product: Pick<Product, "priceCents" | "compareAtCents">;
+  priceCents: number;
+  compareAtCents: number | null;
+  /** Other versions cost more: the price shown is the lowest. */
+  from?: boolean;
   className?: string;
 }
 
 /** Price, with the former price struck through during a promotion. */
-export function PriceTag({ product, className = "" }: PriceTagProps) {
-  const { priceCents, compareAtCents } = product;
-  if (compareAtCents === undefined) return <span className={`tabular-nums ${className}`}>{formatPrice(priceCents)}</span>;
+export function PriceTag({ priceCents, compareAtCents, from = false, className = "" }: PriceTagProps) {
+  const price = `${from ? "Dès " : ""}${formatPrice(priceCents)}`;
+  if (compareAtCents === null) return <span className={`tabular-nums ${className}`}>{price}</span>;
   return (
     <span className={`inline-flex flex-wrap items-baseline gap-x-2 tabular-nums ${className}`}>
-      <span className="text-mauve-deep">{formatPrice(priceCents)}</span>
+      <span className="text-mauve-deep">{price}</span>
       <s className="text-[0.8em] text-ink-soft">
         <span className="sr-only">au lieu de </span>
         {formatPrice(compareAtCents)}
@@ -22,13 +24,13 @@ export function PriceTag({ product, className = "" }: PriceTagProps) {
 }
 
 interface StockNoteProps {
-  stock: number | undefined;
+  available: boolean;
+  /** Units left when they are few, null otherwise. */
+  left?: number | null;
 }
 
-/** "Rupture de stock" or "Plus que N" when few are left; nothing when stock is untracked. */
-export function StockNote({ stock }: StockNoteProps) {
-  if (stock === undefined || stock > 5) return null;
-  return (
-    <span className="text-[0.95rem] text-mauve-deep">{stock === 0 ? "Rupture de stock" : `Plus que ${stock} en stock`}</span>
-  );
+/** "Rupture de stock" or "Plus que N" when few are left; nothing the rest of the time. */
+export function StockNote({ available, left = null }: StockNoteProps) {
+  if (available && left === null) return null;
+  return <span className="text-[0.95rem] text-mauve-deep">{available ? `Plus que ${left} en stock` : "Rupture de stock"}</span>;
 }

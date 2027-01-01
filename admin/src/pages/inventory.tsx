@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { CatalogNotice } from "../components/catalog-notice";
 import { useSession } from "../components/session";
 import { Banner, Button, Card, EmptyState, ErrorBanner, Loading, Modal, Page, Pagination, SearchBox, Select, Tabs, TextField } from "../components/ui";
 import { api, isUnsure } from "../lib/api";
@@ -17,7 +16,8 @@ const MODES = [{ value: "delta", label: "Ajouter ou retirer" }, { value: "set", 
 const TABS = [{ value: "", label: "Tout" }, { value: "3", label: "Stock bas" }] as const;
 
 /** Stock movements recorded by the program itself, next to the reasons above. */
-const reasonLabel = (reason: string): string => REASONS.find((item) => item.value === reason)?.label ?? (reason === "initial" ? "Stock de départ" : reason);
+const AUTOMATIC: Readonly<Record<string, string>> = { initial: "Stock de départ", order_sold: "Vente", order_cancelled: "Commande annulée", order_returned: "Retour de commande" };
+const reasonLabel = (reason: string): string => REASONS.find((item) => item.value === reason)?.label ?? AUTOMATIC[reason] ?? reason;
 const nameOf = (row: InventoryRow): string => [row.productTitle, row.optionValues.join(" / ")].filter(Boolean).join(" · ");
 
 function AdjustDialog({ row, onClose, onDone }: { readonly row: InventoryRow; readonly onClose: () => void; readonly onDone: (message: string) => void }) {
@@ -59,7 +59,6 @@ export function InventoryPage() {
   const [open, setOpen] = useState<InventoryRow>();
   return (
     <Page title="Stock">
-      <CatalogNotice />
       <Card flush>
         <div className="toolbar">
           <Tabs tabs={TABS} value={list.get("low") ? "3" : ""} onChange={(value) => list.set("low", value)} />

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SHIPPING_COUNTRIES } from "@/lib/checkout/address";
-import { COLORS, isColorId } from "@/lib/catalog/colors";
 import { formatDate, formatPrice } from "@/lib/format";
+import { splitItemName } from "@/lib/orders/item-name";
 import type { OrderDetail } from "@/lib/orders/queries";
 import { STATUS_LABELS } from "@/lib/orders/status";
 import { routes } from "@/lib/routes";
@@ -13,7 +13,6 @@ import { ReturnRequestForm } from "./return-request-form";
 import { StatusBadge } from "./status-badge";
 
 const countryName = (code: string): string => SHIPPING_COUNTRIES.find((c) => c.code === code)?.name ?? code;
-const colorName = (id: string): string => (isColorId(id) ? COLORS[id].name : id);
 
 interface SectionProps {
   order: OrderDetail;
@@ -52,10 +51,10 @@ function Summary({ order }: SectionProps) {
             <OrderItemPhoto slug={item.productSlug} colorId={item.colorId} quantity={item.quantity} className="w-16 shrink-0" />
             <span className="min-w-0 flex-1 leading-snug">
               <Link href={routes.product(item.productSlug)} className="hover:text-mauve-deep">
-                {item.name}
+                {splitItemName(item.name).product}
               </Link>
               <span className="block text-sm text-ink-soft">
-                {colorName(item.colorId)} · Quantité {item.quantity}
+                {[splitItemName(item.name).choice, `Quantité ${item.quantity}`].filter(Boolean).join(" · ")}
               </span>
             </span>
             <span className="tabular-nums">{formatPrice(item.unitCents * item.quantity)}</span>

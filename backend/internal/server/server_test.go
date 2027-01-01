@@ -488,13 +488,13 @@ func TestMigrateKeepsExistingStorefront(t *testing.T) {
 	c := newClient(t)
 	ctx := t.Context()
 	// As on production: the storefront's tables exist, the backend has never run.
-	drop := `ALTER TABLE order_events DROP COLUMN staff_email; DROP TABLE refunds, backend_migrations, customer_notes, staff_passkeys, staff_logins, staff_sessions, staff_users, inventory_adjustments, collection_products, collections, product_media, product_variants, products`
+	drop := `ALTER TABLE order_events DROP COLUMN staff_email; ALTER TABLE order_items DROP COLUMN variant_id, DROP COLUMN stock_taken; DROP TABLE refunds, backend_migrations, customer_notes, staff_passkeys, staff_logins, staff_sessions, staff_users, inventory_adjustments, collection_products, collections, product_media, product_variants, products`
 	_, err := c.pool.Exec(ctx, drop)
 	must(t, err)
 	applied, err := db.Migrate(ctx, c.pool)
 	must(t, err)
-	if len(applied) != 6 {
-		t.Errorf("applied %v, want only the six backend migrations", applied)
+	if len(applied) != 7 {
+		t.Errorf("applied %v, want only the seven backend migrations", applied)
 	}
 	if applied, err = db.Migrate(ctx, c.pool); err != nil || len(applied) != 0 {
 		t.Errorf("second run applied %v (%v)", applied, err)

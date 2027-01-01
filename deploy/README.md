@@ -40,6 +40,19 @@ ssh -t danilov docker exec -it nuzo-api-1 /nuzo admin <e-mail> "<name>"   # asks
 The first sign-in creates the passkey asked for afterwards. Lost device or password: run the same command again,
 it resets both.
 
+## Catalog
+
+The shop reads products, prices, photos and stock from the back office's tables; a change shows within a minute or two.
+What the code's former catalog has and the database lacks (photos, colours) is added once, after reading the preview:
+
+```bash
+cd /opt/nuzo && images="$PWD/releases/<tag>/nuzo/assets/images:/images:ro"
+docker compose run --rm -v "$images" api sync /images         # preview, changes nothing
+docker compose run --rm -v "$images" api sync /images apply
+```
+
+Run before the new shop goes live, otherwise it shows the former version of these products.
+
 ## Backups
 
 Every night at 03:45 UTC, `/opt/nuzo/backup.sh` writes the database, the uploaded images and `.env` to `/opt/nuzo/backups`

@@ -1,5 +1,5 @@
-import Image from "next/image";
-import { orderItemPhoto } from "@/lib/orders/item-photo";
+import { findAnyProduct } from "@/lib/catalog/live";
+import { ProductPhoto } from "../product/product-photo";
 import { BagIcon } from "../ui/icons";
 
 interface OrderItemPhotoProps {
@@ -10,13 +10,14 @@ interface OrderItemPhotoProps {
 }
 
 /** Photo of an ordered product in its colour, with the quantity when above one. Decorative: the name is written beside it. */
-export function OrderItemPhoto({ slug, colorId, quantity, className = "min-w-0 max-w-20 flex-1" }: OrderItemPhotoProps) {
-  const photo = orderItemPhoto(slug, colorId);
+export async function OrderItemPhoto({ slug, colorId, quantity, className = "min-w-0 max-w-20 flex-1" }: OrderItemPhotoProps) {
+  const product = await findAnyProduct(slug);
+  const photo = product?.choices.find((choice) => choice.id === colorId)?.images[0] ?? product?.image;
   return (
     <span aria-hidden="true" className={`relative block aspect-square ${className}`}>
       <span className="relative flex size-full items-center justify-center overflow-hidden rounded-[4px] border border-line/70 bg-blush">
         {photo ? (
-          <Image src={photo} alt="" fill sizes="96px" className="object-cover" />
+          <ProductPhoto src={photo} alt="" sizes="96px" />
         ) : (
           <BagIcon className="text-2xl text-ink-soft" />
         )}

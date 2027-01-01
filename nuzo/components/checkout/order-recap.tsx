@@ -1,10 +1,8 @@
-import Image from "next/image";
-import { COLORS } from "@/lib/catalog/colors";
-import { galleryFor } from "@/lib/catalog/gallery";
 import type { CartSummary } from "@/lib/cart/cart-lines";
 import { shippingCents } from "@/lib/checkout/shipping";
 import { formatPrice } from "@/lib/format";
 import { SITE } from "@/lib/site";
+import { ProductPhoto } from "../product/product-photo";
 
 interface OrderRecapProps {
   cart: CartSummary;
@@ -36,12 +34,12 @@ export function OrderRecap({ cart, onEditCart }: OrderRecapProps) {
         {cart.items.map((item) => (
           <li key={`${item.slug}-${item.colorId}`} className="flex items-center gap-4 py-4">
             <span className="relative size-20 shrink-0 overflow-hidden rounded-[3px] bg-shell">
-              <Image src={galleryFor(item.product, item.colorId)[0]} alt="" fill sizes="80px" className="object-cover" />
+              <ProductPhoto src={item.choice.images[0]} alt="" sizes="80px" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="font-display text-xl leading-tight">{item.product.name}</p>
               <p className="text-sm text-ink-soft">
-                Coloris : {COLORS[item.colorId].name} · Quantité : {item.quantity}
+                {item.choice.name ? `${item.product.choiceLabel} : ${item.choice.name} · ` : ""}Quantité : {item.quantity}
               </p>
             </div>
             <p className="shrink-0 tabular-nums">{formatPrice(item.lineTotalCents)}</p>

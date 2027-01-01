@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { OrderDetail } from "@/lib/orders/queries";
 import { isOnDeliveryPath, STATUS_NOTIFICATIONS } from "@/lib/orders/status";
+import { splitItemName } from "@/lib/orders/item-name";
 import { routes } from "@/lib/routes";
 import { buttonClasses, ButtonLink } from "../ui/button";
 import { ACCOUNT_LINK, ACCOUNT_PANEL } from "./account-ui";
@@ -18,8 +19,7 @@ interface OrderedProductProps {
 }
 
 function OrderedProduct({ item, isOnSale }: OrderedProductProps) {
-  // Names are stored as "Le Muse — Rose poudré".
-  const [name, ...details] = item.name.split(" — ");
+  const { product: name, choice } = splitItemName(item.name);
   return (
     <li className="flex items-center gap-4 py-3">
       <OrderItemPhoto slug={item.productSlug} colorId={item.colorId} quantity={item.quantity} className="w-16 shrink-0 sm:w-20" />
@@ -34,7 +34,7 @@ function OrderedProduct({ item, isOnSale }: OrderedProductProps) {
           )}
         </span>
         <span className="block text-ink-soft">
-          {[...details, `Quantité ${item.quantity}`].join(" · ")}
+          {[choice, `Quantité ${item.quantity}`].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="shrink-0 tabular-nums">{formatPrice(item.unitCents * item.quantity)}</span>

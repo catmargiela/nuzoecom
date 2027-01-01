@@ -1,5 +1,4 @@
-import { CATEGORIES, COLLECTIONS } from "./catalog/categories";
-import type { CategorySlug, CollectionSlug } from "./catalog/types";
+import type { Collection } from "./catalog/types";
 
 export const routes = {
   home: "/",
@@ -27,22 +26,13 @@ export const routes = {
   checkout: "/commande",
   orderConfirmed: "/commande/confirmee",
   orderCancelled: "/commande/annulee",
-  category: (slug: CategorySlug) => `/boutique/${slug}`,
-  collection: (slug: CollectionSlug) => `/collections/${slug}`,
+  category: (slug: string) => `/boutique/${slug}`,
+  collection: (slug: string) => `/collections/${slug}`,
   product: (slug: string) => `/produits/${slug}`,
 } as const;
 
 export type NavLink = { readonly label: string; readonly href: string };
 
-export const SHOP_LINKS: readonly NavLink[] = [
-  { label: "Tout voir", href: routes.shop },
-  ...CATEGORIES.map((category) => ({
-    label: category.name,
-    href: routes.category(category.slug),
-  })),
-];
-
-export const COLLECTION_LINKS: readonly NavLink[] = COLLECTIONS.map((collection) => ({
-  label: collection.name,
-  href: routes.collection(collection.slug),
-}));
+/** A collection's page: product families live under /boutique. */
+export const collectionHref = ({ slug, isCategory }: Pick<Collection, "slug" | "isCategory">): string =>
+  isCategory ? routes.category(slug) : routes.collection(slug);

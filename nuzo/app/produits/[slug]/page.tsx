@@ -3,23 +3,22 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductDetails } from "@/components/product/product-details";
 import { ProductReviews } from "@/components/reviews/product-reviews";
-import { getLiveProduct } from "@/lib/catalog/live";
-import { ALL_PRODUCTS } from "@/lib/catalog/queries";
+import { findProductPage, getLiveProducts } from "@/lib/catalog/live";
 
 type Props = PageProps<"/produits/[slug]">;
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  return ALL_PRODUCTS.map((product) => ({ slug: product.slug }));
+  return (await getLiveProducts()).map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getLiveProduct((await params).slug);
-  return product ? { title: product.name, description: product.tagline } : {};
+  const product = await findProductPage((await params).slug);
+  return product ? { title: product.seoTitle || product.name, description: product.seoDescription || product.tagline } : {};
 }
 
 async function ProductContent({ params }: Pick<Props, "params">) {
   // Hidden from the back office: the page answers "not found".
-  const product = await getLiveProduct((await params).slug);
+  const product = await findProductPage((await params).slug);
   if (!product) notFound();
   return (
     <>

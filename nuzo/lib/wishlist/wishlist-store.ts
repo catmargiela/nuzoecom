@@ -1,17 +1,13 @@
 import { useSyncExternalStore } from "react";
-import { getProduct } from "../catalog/queries";
+import { parseSlugs } from "../catalog/keys";
 import { createPersistentStore } from "../store/persistent-store";
 
 const EMPTY_WISHLIST: readonly string[] = [];
 
-/** Keeps only slugs that still exist in the catalog, without duplicates. */
-function parseWishlist(raw: unknown): readonly string[] {
-  if (!Array.isArray(raw)) return EMPTY_WISHLIST;
-  const slugs = raw.filter(
-    (value: unknown): value is string => typeof value === "string" && !!getProduct(value),
-  );
-  return [...new Set(slugs)];
-}
+const MAX_FAVOURITES = 100;
+
+/** Products that have left the shop stay saved: they are only hidden, and may come back. */
+const parseWishlist = (raw: unknown): readonly string[] => parseSlugs(raw, MAX_FAVOURITES);
 
 const wishlistStore = createPersistentStore("nuzo:wishlist:v1", EMPTY_WISHLIST, parseWishlist);
 
@@ -21,7 +17,7 @@ export function toggleWishlist(slug: string): void {
   );
 }
 
-/** Replaces all favourites (account sync); unknown products are dropped. */
+/** Replaces all favourites (account sync). */
 export function replaceWishlist(slugs: unknown): void {
   wishlistStore.update(() => parseWishlist(slugs));
 }

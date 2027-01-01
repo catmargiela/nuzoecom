@@ -5,6 +5,7 @@ import type { ComponentType, SVGProps } from "react";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { routes } from "@/lib/routes";
 import { useWishlist } from "@/lib/wishlist/wishlist-store";
+import { useProductLookup } from "../catalog/catalog-provider";
 import { BellIcon, BoxIcon, HeartIcon } from "../ui/icons";
 import { ACCOUNT_PANEL } from "./account-ui";
 
@@ -41,7 +42,8 @@ interface AccountTilesProps {
 
 /** Three figures at the top of the account, each opening its page. Favourites live in the browser. */
 export function AccountTiles({ orderCount, unreadCount }: AccountTilesProps) {
-  const favourites = useWishlist().length;
+  const lookup = useProductLookup();
+  const favourites = useWishlist().filter((slug) => lookup(slug)).length;
   const hydrated = useHydrated();
   return (
     <ul className="grid grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">

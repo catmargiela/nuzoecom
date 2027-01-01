@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
 import { auth } from "@/auth";
 import { normaliseEmail } from "../auth/session-email";
-import { getProduct } from "../catalog/queries";
+import { isSlug } from "../catalog/keys";
 import { getDb } from "../db/client";
 import { claimRateLimit } from "../rate-limit";
 import { getReviewEligibility, receivedProductCondition, REVIEWS_TAG } from "./queries";
@@ -31,7 +31,7 @@ export async function submitReviewAction(_previous: ReviewFormState, formData: F
   if (!db) return fail("Les avis sont momentanément indisponibles.");
 
   const slug = formData.get("slug");
-  if (typeof slug !== "string" || !getProduct(slug)) return fail("Produit introuvable.");
+  if (!isSlug(slug)) return fail("Produit introuvable.");
   const parsed = parseReview(formData.get("rating"), formData.get("body"));
   if (!parsed.ok) return fail(parsed.error);
   if (!(await claimRateLimit(db, `review:${email}`, MAX_REVIEWS_PER_HOUR))) {

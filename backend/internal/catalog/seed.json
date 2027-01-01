@@ -4,7 +4,11 @@
     "sable": { "name": "Sable", "hex": "#D5B39A" },
     "ivoire": { "name": "Ivoire", "hex": "#FCF4F0" },
     "leopard": { "name": "Léopard", "hex": "#7A5A3C" },
-    "peluche": { "name": "Rose peluche", "hex": "#E8A0AC" }
+    "peluche": { "name": "Rose peluche", "hex": "#E8A0AC" },
+    "beige": { "name": "Beige", "hex": "#E9DCC3" },
+    "blanc": { "name": "Blanc", "hex": "#FFFFFF" },
+    "gris": { "name": "Gris", "hex": "#A8A9A6" },
+    "noir": { "name": "Noir", "hex": "#2A2A2A" }
   },
   "collections": [
     { "handle": "rangements", "title": "Rangements", "description": "Organisateurs et tiroirs pensés pour donner à chaque produit sa juste place.", "image": "essentiel-rose-1.webp" },
@@ -56,11 +60,15 @@
     {
       "handle": "le-muse", "title": "Le Muse", "priceCents": 1490, "productType": "Accessoires",
       "collections": ["accessoires", "essentiels"],
-      "tagline": "Le pot à pinceaux cannelé, simple et précieux.",
-      "description": "Pinceaux, crayons et goupillons s’y tiennent bien droits, prêts à servir. Sa silhouette cannelée habille votre coiffeuse avec douceur.",
-      "highlights": ["Finition cannelée signature", "Accueille pinceaux et crayons", "S’accorde à toute la collection"],
-      "colors": ["rose", "sable", "ivoire"],
-      "images": [{ "file": "p-muse.webp", "color": "" }, { "file": "cat-accessoires.webp", "color": "" }]
+      "tagline": "Le pot à pinceaux cannelé qui range et nettoie.",
+      "description": "Vos pinceaux s’y tiennent bien droits, prêts à servir. Retournez-le : son socle amovible devient un bol de nettoyage, avec une surface texturée qui libère le maquillage des poils. Six trous d’évacuation au fond laissent l’eau s’écouler pour un séchage rapide.",
+      "highlights": ["2-en-1 : rangement et nettoyage des pinceaux", "Socle amovible à surface texturée", "6 trous d’évacuation, séchage rapide", "Ø 9 cm, hauteur 11,4 cm"],
+      "colors": ["rose", "beige", "blanc", "gris", "noir"],
+      "images": [
+        { "file": "muse-rose-2.webp", "color": "rose" }, { "file": "muse-rose-1.webp", "color": "rose" }, { "file": "muse-beige-1.webp", "color": "beige" },
+        { "file": "muse-blanc-1.webp", "color": "blanc" }, { "file": "muse-gris-1.webp", "color": "gris" }, { "file": "muse-noir-1.webp", "color": "noir" },
+        { "file": "muse-details.webp", "color": "" }, { "file": "muse-coloris.webp", "color": "" }
+      ]
     }
   ]
 }

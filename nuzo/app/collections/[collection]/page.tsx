@@ -2,32 +2,31 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogSkeleton, CatalogView } from "@/components/catalog/catalog-view";
-import { COLLECTIONS } from "@/lib/catalog/categories";
-import { getLiveProductsByCollection } from "@/lib/catalog/live";
-import { getCollection } from "@/lib/catalog/queries";
+import { findCollectionPage, getSelections } from "@/lib/catalog/live";
 import { routes } from "@/lib/routes";
 
 type Props = PageProps<"/collections/[collection]">;
 
 export async function generateStaticParams(): Promise<{ collection: string }[]> {
-  return COLLECTIONS.map((collection) => ({ collection: collection.slug }));
+  return (await getSelections()).map((collection) => ({ collection: collection.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const collection = getCollection((await params).collection);
+  const collection = (await findCollectionPage((await params).collection, false))?.collection;
   return collection ? { title: collection.name, description: collection.description } : {};
 }
 
 async function CollectionContent({ params }: Pick<Props, "params">) {
-  const collection = getCollection((await params).collection);
-  if (!collection) notFound();
+  const found = await findCollectionPage((await params).collection, false);
+  if (!found) notFound();
+  const { collection, products } = found;
 
   return (
     <CatalogView
       eyebrow="Collection"
       title={collection.name}
       description={collection.description}
-      products={await getLiveProductsByCollection(collection.slug)}
+      products={products}
       activeHref={routes.collection(collection.slug)}
     />
   );

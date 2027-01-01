@@ -1,5 +1,4 @@
 import { Link, useNavigate } from "react-router";
-import { CatalogNotice } from "../components/catalog-notice";
 import { Badge, Card, EmptyState, ErrorBanner, Loading, Page, Pagination, SearchBox, Thumbnail } from "../components/ui";
 import { plural } from "../lib/format";
 import type { Collection } from "../lib/types";
@@ -10,7 +9,6 @@ export function CollectionsPage() {
   const list = useList<Collection>("/collections", { q: "q" });
   return (
     <Page title="Collections" actions={<Link className="button button-primary" to="/collections/new">Créer une collection</Link>}>
-      <CatalogNotice />
       <Card flush>
         <div className="toolbar"><SearchBox value={list.get("q")} onChange={(value) => list.set("q", value)} placeholder="Rechercher une collection" /></div>
         <ErrorBanner error={list.error} retry={list.reload} />

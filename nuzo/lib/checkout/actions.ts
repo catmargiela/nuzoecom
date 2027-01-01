@@ -8,7 +8,7 @@ import { sessionEmail } from "../auth/session-email";
 import { getDb } from "../db/client";
 import { claimRateLimit } from "../rate-limit";
 import { priceCartFresh } from "./live-cart";
-import type { CartSummary } from "../cart/cart-lines";
+import { MAX_CART_LINES, type CartSummary } from "../cart/cart-lines";
 import { getStripeSetup } from "../stripe/server";
 import { parseShippingAddress, type AddressErrors, type ShippingAddress } from "./address";
 import { buildSessionParams } from "./session-params";
@@ -19,9 +19,6 @@ export interface CheckoutError {
   /** Per-field messages when the address did not pass the server check. */
   readonly fieldErrors?: AddressErrors;
 }
-
-/** More raw lines than any real cart can hold (4 products × 5 colours). */
-const MAX_RAW_LINES = 30;
 
 const MESSAGES = {
   unavailable: "Le paiement en ligne est momentanément indisponible. Réessayez dans quelques instants.",
@@ -87,7 +84,7 @@ export async function startCheckout(rawLines: unknown, rawAddress: unknown): Pro
   // Ordering requires a Google account: the order is attached to it (see lib/orders/record.ts).
   const accountEmail = await sessionEmail();
   if (!accountEmail) return { error: MESSAGES.signedOut };
-  if (!Array.isArray(rawLines) || rawLines.length > MAX_RAW_LINES) return { error: MESSAGES.empty };
+  if (!Array.isArray(rawLines) || rawLines.length > MAX_CART_LINES) return { error: MESSAGES.empty };
 
   const db = getDb();
   const priced = await priceCartFresh(db, rawLines);

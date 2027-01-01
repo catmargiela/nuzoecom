@@ -28,6 +28,14 @@ install -m 644 "releases/$tag/deploy/nuzo-backup.cron" /etc/cron.d/nuzo-backup
 sed -i "s/^NUZO_TAG=.*/NUZO_TAG=$tag/" .env
 docker compose up -d --wait --wait-timeout 90 postgres
 docker compose up -d
+# Pages were built without the database: a first visit makes each one read the real catalog.
+warm() { curl -fsS -o /dev/null --retry 30 --retry-connrefused --retry-all-errors --retry-delay 1 "http://127.0.0.1:4880$1" || echo "not warmed: $1" >&2; }
+for round in 1 2; do
+  warm /
+  warm /boutique
+  for page in $(curl -fsS http://127.0.0.1:4880/boutique | grep -oE 'href="/(produits|boutique|collections)/[a-z0-9-]+"' | cut -d'"' -f2 | sort -u); do warm "$page"; done
+  sleep 3
+done
 docker compose ps -a --format '{{.Service}} {{.Status}}'
 REMOTE
 echo "deployed $tag"

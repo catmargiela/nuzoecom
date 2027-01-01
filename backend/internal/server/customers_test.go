@@ -177,6 +177,8 @@ func TestMessageCloseAndReopen(t *testing.T) {
 func TestReviewsCanBeHidden(t *testing.T) {
 	c := newClient(t)
 	c.addPeople()
+	_, err := c.pool.Exec(t.Context(), `DELETE FROM products`) // a review outlives its product
+	must(t, err)
 	call[failure](c, "GET", "/api/admin/reviews", nil, 401)
 	c.login()
 	list := func(query string) web.List[reviews.Review] {

@@ -1,7 +1,7 @@
 import "server-only";
 import type Stripe from "stripe";
-import { COLORS } from "../catalog/colors";
 import type { CartItem, CartSummary } from "../cart/cart-lines";
+import { itemName } from "../orders/item-name";
 import { routes } from "../routes";
 import { SITE } from "../site";
 import { SHIPPING_COUNTRIES } from "./address";
@@ -25,16 +25,17 @@ const BRANDING: Stripe.Checkout.SessionCreateParams.BrandingSettings = {
 
 function toLineItem(item: CartItem, siteUrl: URL): Stripe.Checkout.SessionCreateParams.LineItem {
   // Stripe downloads product images itself: only public HTTPS URLs make sense.
-  const images = siteUrl.protocol === "https:" ? [new URL(item.product.image.src, siteUrl).href] : [];
+  const photo = item.choice.images[0];
+  const images = photo && siteUrl.protocol === "https:" ? [new URL(typeof photo === "string" ? photo : photo.src, siteUrl).href] : [];
   return {
     quantity: item.quantity,
     price_data: {
       currency: "eur",
-      unit_amount: item.product.priceCents,
+      unit_amount: item.choice.priceCents,
       product_data: {
-        name: `${item.product.name} — ${COLORS[item.colorId].name}`,
+        name: itemName(item.product.name, item.choice.name),
         images,
-        metadata: { slug: item.slug, color: item.colorId },
+        metadata: { slug: item.slug, color: item.colorId, ...(item.choice.variantId ? { variant: item.choice.variantId } : {}) },
       },
     },
   };

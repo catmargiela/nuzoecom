@@ -1,4 +1,4 @@
-// Command nuzo runs the shop's backend: serve, migrate, seed, admin.
+// Command nuzo runs the shop's backend: serve, migrate, seed, sync, admin.
 package main
 
 import (
@@ -31,6 +31,8 @@ const usage = `usage:
   nuzo serve                  start the HTTP server
   nuzo migrate                apply the missing migrations
   nuzo seed <images-dir>      import the storefront's former catalog
+  nuzo sync <images-dir>      show what the storefront's code has and the catalog lacks
+  nuzo sync <images-dir> apply  add it
   nuzo admin <e-mail> <name>  create a back-office account, or reset its password and passkey`
 
 func main() {
@@ -67,6 +69,18 @@ func run(ctx context.Context, args []string) error {
 		return err
 	case args[0] == "seed" && len(args) == 2:
 		return catalog.Store{DB: pool}.Seed(ctx, args[1], media.Store{Dir: cfg.MediaDir}.Save)
+	case args[0] == "sync" && (len(args) == 2 || len(args) == 3 && args[2] == "apply"):
+		apply := len(args) == 3
+		changes, err := catalog.Store{DB: pool}.Sync(ctx, args[1], media.Store{Dir: cfg.MediaDir}.Save, apply)
+		for _, change := range changes {
+			fmt.Println(change)
+		}
+		if err == nil && len(changes) == 0 {
+			fmt.Println("nothing to add")
+		} else if err == nil && !apply {
+			fmt.Println("nothing was changed: read the lines above, then run it again with \"apply\"")
+		}
+		return err
 	case args[0] == "admin" && len(args) == 3:
 		return saveAdmin(ctx, staff.Store{Pool: pool}, args[1], args[2])
 	}

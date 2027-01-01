@@ -96,17 +96,34 @@ func (s Store) seed(ctx context.Context, imagesDir string, save ImageSaver) erro
 		collections[c.Handle] = saved.ID
 	}
 	for _, p := range data.Products {
-		if err := s.seedProduct(ctx, p, data, collections, image); err != nil {
+		in, err := s.seedInput(ctx, p, data, collections, image)
+		if err == nil {
+			_, err = s.CreateProduct(ctx, in, seedAuthor)
+		}
+		if err != nil {
 			return fmt.Errorf("product %s: %w", p.Handle, err)
 		}
 	}
-	return nil
+	return s.spreadCreation(ctx, data.Products)
 }
 
-func (s Store) seedProduct(ctx context.Context, p seedProduct, data seedData, collections map[string]string, image func(string) (string, error)) error {
+// spreadCreation tells apart products created in the same instant: the storefront lists
+// them by date, and would otherwise show them in any order.
+func (s Store) spreadCreation(ctx context.Context, products []seedProduct) error {
+	handles := make([]string, len(products))
+	for i, p := range products {
+		handles[i] = p.Handle
+	}
+	_, err := s.DB.Exec(ctx, `UPDATE products p SET created_at = created_at + array_position($1::text[], handle) * interval '1 millisecond'
+		WHERE handle = ANY($1::text[]) AND EXISTS (SELECT 1 FROM products o WHERE o.created_at = p.created_at AND o.id <> p.id)`, handles)
+	return err
+}
+
+// seedInput is a product of the code as the back office would have typed it.
+func (s Store) seedInput(ctx context.Context, p seedProduct, data seedData, collections map[string]string, image func(string) (string, error)) (ProductInput, error) {
 	changed, err := s.readOverride(ctx, p.Handle)
 	if err != nil {
-		return err
+		return ProductInput{}, err
 	}
 	in := ProductInput{
 		Handle: p.Handle, Title: or(changed.Name, p.Title), Tagline: or(changed.Tagline, p.Tagline), Description: or(changed.Description, p.Description),
@@ -139,7 +156,7 @@ func (s Store) seedProduct(ctx context.Context, p seedProduct, data seedData, co
 	for _, picture := range p.Images {
 		url, err := image(picture.File)
 		if err != nil {
-			return err
+			return ProductInput{}, err
 		}
 		in.Media = append(in.Media, Media{URL: url, Alt: in.Title, OptionValue: data.Colors[picture.Color].Name})
 	}
@@ -153,8 +170,7 @@ func (s Store) seedProduct(ctx context.Context, p seedProduct, data seedData, co
 	for _, handle := range handles {
 		in.CollectionIDs = append(in.CollectionIDs, collections[handle])
 	}
-	_, err = s.CreateProduct(ctx, in, seedAuthor)
-	return err
+	return in, nil
 }
 
 func (s Store) readOverride(ctx context.Context, slug string) (override, error) {

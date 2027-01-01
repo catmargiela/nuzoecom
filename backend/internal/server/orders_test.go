@@ -70,6 +70,7 @@ func (f *fakeSender) Send(_ context.Context, message mail.Message) error {
 const (
 	orderID = "11111111-1111-4111-8111-111111111111"
 	path    = "/api/admin/orders/" + orderID
+	haloID  = "22222222-2222-4222-8222-222222222222"
 	refundA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 	refundB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
 )
@@ -82,9 +83,11 @@ func (c *client) addOrder() {
 			shipping_postal_code, shipping_city, shipping_country, subtotal_cents, shipping_cents, total_cents, currency)
 		VALUES ('`+orderID+`', 'cs_1', 'pi_1', 'camille@example.test', 'camille@example.test', 'Camille Durand', '+33 6 12 34 56 78', '=1+1 rue',
 			'06000', 'Nice', 'FR', 4980, 490, 5470, 'eur');
-		INSERT INTO order_items (order_id, product_slug, color_id, name, unit_cents, quantity) VALUES ('`+orderID+`', 'le-halo', 'rose', 'Le Halo', 2490, 2);
+		INSERT INTO products (id, handle, title, options) VALUES ('`+haloID+`', 'le-halo', 'Le Halo', '[{"name":"Couleur","values":[{"name":"Rose","code":"rose","hex":""}]}]');
+		INSERT INTO product_variants (id, product_id, position, option_values, price_cents, stock) VALUES ('`+haloID+`', '`+haloID+`', 0, '{Rose}', 2490, 3);
+		INSERT INTO order_items (order_id, product_slug, color_id, name, unit_cents, quantity, variant_id, stock_taken)
+			VALUES ('`+orderID+`', 'le-halo', 'rose', 'Le Halo', 2490, 2, '`+haloID+`', true);
 		INSERT INTO order_events (order_id, status) VALUES ('`+orderID+`', 'paid');
-		INSERT INTO product_settings (slug, stock) VALUES ('le-halo', 3);
 		INSERT INTO loyalty_entries (account_email, points, reason, order_id) VALUES
 			('camille@example.test', 49, 'order', '`+orderID+`'), ('camille@example.test', -100, 'reward_used', '`+orderID+`');`)
 	must(c.t, err)
@@ -102,7 +105,7 @@ func (c *client) move(from, to string, status int) {
 }
 
 const (
-	stock  = `SELECT stock FROM product_settings WHERE slug = 'le-halo'`
+	stock  = `SELECT stock FROM product_variants WHERE id = '` + haloID + `'`
 	points = `SELECT coalesce(sum(points), 0)::int FROM loyalty_entries`
 )
 
@@ -120,6 +123,9 @@ func TestOrderShippingAndReturn(t *testing.T) {
 	c.move("return_requested", "returned", 200)
 	if got := c.count(stock); got != 5 {
 		t.Errorf("stock %d, want 5", got)
+	}
+	if got := c.count(`SELECT count(*)::int FROM inventory_adjustments WHERE reason = 'order_returned' AND delta = 2 AND stock_after = 5 AND staff_email = '` + testEmail + `'`); got != 1 {
+		t.Errorf("%d movements logged, want 1", got)
 	}
 	if got := c.count(points); got != -100 { // earned points taken back, spent ones kept
 		t.Errorf("points %d, want -100", got)
@@ -363,5 +369,17 @@ func TestOverview(t *testing.T) {
 	c.move("paid", "cancelled", 200)
 	if got := overview(); today(got).SalesCents != 0 || got.ToRefund != 1 {
 		t.Errorf("after cancelling: %+v", got)
+	}
+}
+
+func TestUntrackedSaleGivesNothingBack(t *testing.T) {
+	c := newClient(t)
+	c.addOrder()
+	_, err := c.pool.Exec(t.Context(), `UPDATE order_items SET stock_taken = false`)
+	must(t, err)
+	c.login()
+	c.move("paid", "cancelled", 200)
+	if got := c.count(stock); got != 3 {
+		t.Errorf("stock %d, want 3: these units were never taken", got)
 	}
 }

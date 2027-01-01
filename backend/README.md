@@ -7,6 +7,7 @@ docker compose up -d --wait
 export DATABASE_URL=postgres://nuzo@127.0.0.1:5436/nuzo COOKIE_SECURE=false
 go run ./cmd/nuzo migrate
 go run ./cmd/nuzo seed ../nuzo/assets/images      # former catalog, empty database only
+go run ./cmd/nuzo sync ../nuzo/assets/images      # preview of what the code has and the catalog lacks; add `apply` to do it
 go run ./cmd/nuzo admin you@example.com "Your name"  # asks for the password
 go run ./cmd/nuzo serve                           # http://127.0.0.1:8080
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ComponentType, SVGProps } from "react";
-import { getProduct } from "@/lib/catalog/queries";
+import type { Product } from "@/lib/catalog/types";
 import { formatDate } from "@/lib/format";
 import type { AccountDashboardData } from "@/lib/account/dashboard";
 import { routes } from "@/lib/routes";
@@ -14,11 +14,14 @@ interface Task {
   readonly Icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
-type TodoData = Pick<AccountDashboardData, "latestOrder" | "returnDeadline" | "reviewableSlugs" | "address">;
+type TodoData = Pick<AccountDashboardData, "latestOrder" | "returnDeadline" | "reviewableSlugs" | "address"> & {
+  /** Products on sale: the others have no page to review them on. */
+  products: readonly Product[];
+};
 
-function tasksFrom({ latestOrder, returnDeadline, reviewableSlugs, address }: TodoData): readonly Task[] {
+function tasksFrom({ latestOrder, returnDeadline, reviewableSlugs, address, products }: TodoData): readonly Task[] {
   const reviews = reviewableSlugs.flatMap((slug): Task[] => {
-    const product = getProduct(slug);
+    const product = products.find((candidate) => candidate.slug === slug);
     if (!product) return [];
     return [{ href: `${routes.product(slug)}#reviews-title`, title: `Donner mon avis sur ${product.name}`, detail: "Il aide les autres clientes à choisir", Icon: HeartIcon }];
   });

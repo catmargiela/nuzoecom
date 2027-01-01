@@ -2,6 +2,7 @@ package orders
 
 import (
 	"context"
+	"fmt"
 	"slices"
 	"strings"
 
@@ -73,7 +74,7 @@ func (s Store) move(ctx context.Context, tx pgx.Tx, order Order, in StatusInput,
 		return err
 	}
 	if in.To == cancelled || in.To == returned {
-		if err := restock(ctx, tx, order.ID, in.To == cancelled); err != nil {
+		if err := restock(ctx, tx, order, in.To == cancelled, staffEmail); err != nil {
 			return err
 		}
 	}
@@ -84,19 +85,34 @@ func (s Store) move(ctx context.Context, tx pgx.Tx, order Order, in StatusInput,
 	return mail.QueueStatus(ctx, tx, order.ID, message)
 }
 
-func restock(ctx context.Context, tx pgx.Tx, orderID string, givesRewardBack bool) error {
-	// The storefront still takes sales off product_settings: units go back to the same place.
-	// Both must move to product_variants together, when the checkout is ported.
+// restock undoes what the storefront did at the sale (nuzo/lib/orders/record.ts): only the
+// units it took off a tracked stock come back.
+func restock(ctx context.Context, tx pgx.Tx, order Order, isCancelled bool, staffEmail string) error {
+	// Locked in the same order as a sale, so that the two cannot block each other.
+	if _, err := tx.Exec(ctx, `SELECT id FROM product_variants
+		WHERE id IN (SELECT variant_id FROM order_items WHERE order_id = $1 AND stock_taken) ORDER BY id FOR UPDATE`, order.ID); err != nil {
+		return err
+	}
+	reason := "order_returned"
+	if isCancelled {
+		reason = "order_cancelled"
+	}
 	if _, err := tx.Exec(ctx, `
-		UPDATE product_settings p SET stock = p.stock + sold.units, updated_at = now()
-		FROM (SELECT product_slug, sum(quantity)::int AS units FROM order_items WHERE order_id = $1 GROUP BY product_slug) sold
-		WHERE p.slug = sold.product_slug AND p.stock IS NOT NULL`, orderID); err != nil {
+		WITH given AS (
+			UPDATE product_variants v SET stock = v.stock + sold.units, updated_at = now()
+			FROM (SELECT variant_id, sum(quantity)::int AS units FROM order_items WHERE order_id = $1 AND stock_taken GROUP BY variant_id) sold
+			WHERE v.id = sold.variant_id
+			RETURNING v.id, v.product_id, v.option_values, v.stock, sold.units
+		)
+		INSERT INTO inventory_adjustments (variant_id, product_title, variant_title, delta, stock_after, reason, note, staff_email)
+		SELECT g.id, p.title, array_to_string(g.option_values, ' / '), g.units, g.stock, $2, $3, $4
+		FROM given g JOIN products p ON p.id = g.product_id`, order.ID, reason, fmt.Sprintf("Commande #%d", order.Number), staffEmail); err != nil {
 		return err
 	}
 	_, err := tx.Exec(ctx, `
 		INSERT INTO loyalty_entries (account_email, points, reason, order_id)
 		SELECT account_email, -points, CASE reason WHEN 'order' THEN 'order_reversed' ELSE 'reward_refunded' END::loyalty_reason, order_id
 		FROM loyalty_entries WHERE order_id = $1 AND (reason = 'order' OR ($2 AND reason = 'reward_used'))
-		ON CONFLICT DO NOTHING`, orderID, givesRewardBack)
+		ON CONFLICT DO NOTHING`, order.ID, isCancelled)
 	return err
 }

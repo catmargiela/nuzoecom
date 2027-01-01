@@ -288,6 +288,10 @@ func saveMemberships(ctx context.Context, tx pgx.Tx, productID string, collectio
 }
 
 func saveVariants(ctx context.Context, tx pgx.Tx, productID string, variants []VariantInput, staffEmail string) error {
+	// Locked by id, as a sale does (nuzo/lib/orders/stock.ts): the two cannot block each other.
+	if _, err := tx.Exec(ctx, `SELECT id FROM product_variants WHERE product_id = $1 ORDER BY id FOR UPDATE`, productID); err != nil {
+		return err
+	}
 	kept := make([]string, 0, len(variants))
 	for _, variant := range variants {
 		if variant.ID != "" {
