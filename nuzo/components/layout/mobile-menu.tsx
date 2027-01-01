@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { COLLECTION_LINKS, routes, SHOP_LINKS, type NavLink } from "@/lib/routes";
-import { SITE } from "@/lib/site";
+import { routes, type NavLink } from "@/lib/routes";
+import { useShopSettings } from "../settings-provider";
 import { HeaderLogo } from "../brand/logo";
 import { IconButton } from "../ui/icon-button";
 import { CloseIcon, MailIcon, MenuIcon } from "../ui/icons";
@@ -32,8 +32,14 @@ function MenuGroup({ title, links, onNavigate }: MenuGroupProps) {
   );
 }
 
-export function MobileMenu() {
+interface MobileMenuProps {
+  shop: readonly NavLink[];
+  collections: readonly NavLink[];
+}
+
+export function MobileMenu({ shop, collections }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
+  const { contactEmail } = useShopSettings();
   const close = (): void => setOpen(false);
 
   return (
@@ -50,8 +56,8 @@ export function MobileMenu() {
             </IconButton>
           </div>
           <div className="mt-10 space-y-8">
-            <MenuGroup title="Boutique" links={SHOP_LINKS} onNavigate={close} />
-            <MenuGroup title="Collections" links={COLLECTION_LINKS} onNavigate={close} />
+            <MenuGroup title="Boutique" links={shop} onNavigate={close} />
+            {collections.length > 0 ? <MenuGroup title="Collections" links={collections} onNavigate={close} /> : null}
             <MenuGroup
               title="La maison"
               links={[
@@ -62,9 +68,9 @@ export function MobileMenu() {
               onNavigate={close}
             />
           </div>
-          <a href={`mailto:${SITE.email}`} className="mt-auto flex items-center gap-3 pt-10 text-ink-soft">
+          <a href={`mailto:${contactEmail}`} className="mt-auto flex items-center gap-3 pt-10 text-ink-soft">
             <MailIcon className="text-xl" />
-            {SITE.email}
+            {contactEmail}
           </a>
         </nav>
       </Sheet>

@@ -5,6 +5,7 @@ import { BrandLockup } from "@/components/brand/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { ArrowRightIcon, MailIcon } from "@/components/ui/icons";
 import { routes } from "@/lib/routes";
+import { getShopSettings } from "@/lib/settings/live";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -31,7 +32,8 @@ const PILLARS = [
   },
 ] as const;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { contactEmail } = await getShopSettings();
   return (
     <>
       <section className="bg-blush/60 px-5 py-20 text-center lg:py-28">
@@ -98,11 +100,11 @@ export default function AboutPage() {
       <section className="border-t border-line/70 px-5 py-16 text-center">
         <p className="font-display text-3xl italic">Une question, une envie ?</p>
         <a
-          href={`mailto:${SITE.email}`}
+          href={`mailto:${contactEmail}`}
           className="mt-4 inline-flex items-center gap-2.5 text-lg text-mauve-deep underline-offset-4 hover:underline"
         >
           <MailIcon className="text-xl" />
-          {SITE.email}
+          {contactEmail}
         </a>
       </section>
     </>

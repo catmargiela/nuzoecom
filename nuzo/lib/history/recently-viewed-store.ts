@@ -1,17 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { getProduct } from "../catalog/queries";
+import { parseSlugs } from "../catalog/keys";
 import { createPersistentStore } from "../store/persistent-store";
 
 /** Products remembered, most recent first. */
 const MAX_ITEMS = 12;
 const EMPTY: readonly string[] = [];
 
-/** Keeps only slugs that still exist in the catalog, without duplicates. */
-function parseHistory(raw: unknown): readonly string[] {
-  if (!Array.isArray(raw)) return EMPTY;
-  const slugs = raw.filter((value: unknown): value is string => typeof value === "string" && !!getProduct(value));
-  return [...new Set(slugs)].slice(0, MAX_ITEMS);
-}
+const parseHistory = (raw: unknown): readonly string[] => parseSlugs(raw, MAX_ITEMS);
 
 const historyStore = createPersistentStore("nuzo:recently-viewed:v1", EMPTY, parseHistory);
 
@@ -25,7 +20,7 @@ export function readHistory(): readonly string[] {
   return historyStore.getSnapshot();
 }
 
-/** Replaces the history (account sync); unknown products are dropped. */
+/** Replaces the history (account sync). */
 export function replaceHistory(slugs: unknown): void {
   historyStore.update(() => parseHistory(slugs));
 }

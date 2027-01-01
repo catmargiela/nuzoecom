@@ -1,0 +1,76 @@
+# Click "Send Request" above a request (REST Client extension), with "Backend: serve" running.
+# The session cookie is kept between requests. The password is asked for, never saved here.
+@api = http://127.0.0.1:8080/api
+
+### Sign in. Breakpoint: Login in internal/staff/handler.go
+# @prompt email
+# @prompt password
+POST {{api}}/admin/session
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### Who am I
+GET {{api}}/admin/session
+
+### Products. Breakpoint: ListProducts in internal/catalog/products.go
+# @name products
+GET {{api}}/admin/products?sort=title
+
+### First product of the list above
+# @name product
+GET {{api}}/admin/products/{{products.response.body.$.items[0].id}}
+
+### Create a product. Breakpoint: validProduct in internal/catalog/validate.go
+POST {{api}}/admin/products
+Content-Type: application/json
+
+{
+  "title": "Produit d’essai",
+  "status": "draft",
+  "options": [{ "name": "Couleur", "values": [{ "name": "Rose", "code": "", "hex": "" }] }],
+  "variants": [{ "optionValues": ["Rose"], "priceCents": 1990, "trackInventory": true, "initialStock": 5 }]
+}
+
+### The same with mistakes: a message per field, status 422
+POST {{api}}/admin/products
+Content-Type: application/json
+
+{ "title": "", "status": "draft", "variants": [{ "priceCents": -1 }] }
+
+### Set the stock of its first variant. Breakpoint: AdjustStock in internal/catalog/inventory.go
+POST {{api}}/admin/inventory/adjustments
+Content-Type: application/json
+
+{ "variantId": "{{product.response.body.$.variants[0].id}}", "mode": "set", "quantity": 12, "reason": "count" }
+
+### History of that stock
+GET {{api}}/admin/inventory/{{product.response.body.$.variants[0].id}}/adjustments
+
+### Orders (none? run the task "backend: add a test order"). Breakpoint: List in internal/orders/queries.go
+# @name orders
+GET {{api}}/admin/orders
+
+### Latest order
+GET {{api}}/admin/orders/{{orders.response.body.$.items[0].id}}
+
+### Prepare it. Breakpoint: ChangeStatus in internal/orders/status.go. Sent twice: 409
+POST {{api}}/admin/orders/{{orders.response.body.$.items[0].id}}/status
+Content-Type: application/json
+
+{ "from": "paid", "to": "processing" }
+
+### Ship it
+POST {{api}}/admin/orders/{{orders.response.body.$.items[0].id}}/status
+Content-Type: application/json
+
+{ "from": "processing", "to": "shipped", "carrier": "Colissimo", "trackingNumber": "6A00000000000" }
+
+### E-mails waiting to be sent
+GET {{api}}/admin/emails
+
+### What the shop sees, without signing in
+GET {{api}}/store/products/le-halo
+
+### Sign out
+DELETE {{api}}/admin/session

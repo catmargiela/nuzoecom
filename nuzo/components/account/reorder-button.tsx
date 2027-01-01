@@ -1,7 +1,6 @@
 "use client";
 
-import { isAvailable } from "@/lib/catalog/availability";
-import { isColorId } from "@/lib/catalog/colors";
+import { findChoice } from "@/lib/catalog/availability";
 import { addToCart } from "@/lib/cart/cart-store";
 import type { CartLine } from "@/lib/cart/cart-lines";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
@@ -29,7 +28,7 @@ export function ReorderButton({ items, orderNumber, className = "" }: ReorderBut
 
   const lines = items.flatMap(({ productSlug, colorId, quantity }): CartLine[] => {
     const product = lookup(productSlug);
-    if (!product || !isAvailable(product) || !isColorId(colorId) || !product.colors.includes(colorId)) return [];
+    if (!product || !findChoice(product, colorId)?.available) return [];
     return [{ slug: productSlug, colorId, quantity }];
   });
   if (lines.length === 0) return null;

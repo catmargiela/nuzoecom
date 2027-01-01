@@ -98,15 +98,6 @@ export const ShieldIcon = (props: IconProps) => (
   </Icon>
 );
 
-export const HeadsetIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M4.5 14v-2a7.5 7.5 0 0 1 15 0v2" />
-    <rect x="3.5" y="13" width="3.5" height="5.5" rx="1.2" />
-    <rect x="17" y="13" width="3.5" height="5.5" rx="1.2" />
-    <path d="M19 18.5c0 1.5-1.5 2.5-4 2.5h-2" />
-  </Icon>
-);
-
 export const MailIcon = (props: IconProps) => (
   <Icon {...props}>
     <rect x="3" y="5.5" width="18" height="13" rx="1.5" />
@@ -149,19 +140,5 @@ export const BellIcon = (props: IconProps) => (
   <Icon {...props}>
     <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
     <path d="M10 20.5a2 2 0 0 0 4 0" />
-  </Icon>
-);
-
-export const TagIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M12.5 3.5H20a.5.5 0 0 1 .5.5v7.5L12 20.2a1 1 0 0 1-1.4 0l-6.8-6.8a1 1 0 0 1 0-1.4z" />
-    <circle cx="16.5" cy="7.5" r="1.2" />
-  </Icon>
-);
-
-export const StoreIcon = (props: IconProps) => (
-  <Icon {...props}>
-    <path d="M4.5 4.5h15l1.5 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z" />
-    <path d="M5 12.5V20h14v-7.5M10 20v-4.5h4V20" />
   </Icon>
 );

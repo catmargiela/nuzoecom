@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatDate, formatPrice } from "@/lib/format";
 import type { OrderDetail } from "@/lib/orders/queries";
 import { isOnDeliveryPath, STATUS_NOTIFICATIONS } from "@/lib/orders/status";
+import { splitItemName } from "@/lib/orders/item-name";
 import { routes } from "@/lib/routes";
 import { buttonClasses, ButtonLink } from "../ui/button";
 import { ACCOUNT_LINK, ACCOUNT_PANEL } from "./account-ui";
@@ -18,8 +19,7 @@ interface OrderedProductProps {
 }
 
 function OrderedProduct({ item, isOnSale }: OrderedProductProps) {
-  // Names are stored as "Le Muse — Rose poudré".
-  const [name, ...details] = item.name.split(" — ");
+  const { product: name, choice } = splitItemName(item.name);
   return (
     <li className="flex items-center gap-4 py-3">
       <OrderItemPhoto slug={item.productSlug} colorId={item.colorId} quantity={item.quantity} className="w-16 shrink-0 sm:w-20" />
@@ -34,7 +34,7 @@ function OrderedProduct({ item, isOnSale }: OrderedProductProps) {
           )}
         </span>
         <span className="block text-ink-soft">
-          {[...details, `Quantité ${item.quantity}`].join(" · ")}
+          {[choice, `Quantité ${item.quantity}`].filter(Boolean).join(" · ")}
         </span>
       </span>
       <span className="shrink-0 tabular-nums">{formatPrice(item.unitCents * item.quantity)}</span>
@@ -84,11 +84,12 @@ export function LatestOrder({ order, onSale }: LatestOrderProps) {
           <OrderedProduct key={item.id} item={item} isOnSale={onSale.has(item.productSlug)} />
         ))}
       </ul>
-      <p className="flex items-baseline justify-between border-t border-line pt-4">
+      <p className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
         <span className="text-ink-soft">
           Total{order.shippingCents > 0 ? `, dont ${formatPrice(order.shippingCents)} de livraison` : ", livraison offerte"}
+          {order.discountCents > 0 ? `, réduction de ${formatPrice(order.discountCents)} déduite` : ""}
         </span>
-        <span className="font-display text-2xl">{formatPrice(order.totalCents)}</span>
+        <span className="shrink-0 font-display text-2xl">{formatPrice(order.totalCents)}</span>
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href={routes.order(order.id)} className={buttonClasses("primary", BUTTON_SIZE)}>

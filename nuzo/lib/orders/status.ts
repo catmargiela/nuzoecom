@@ -42,7 +42,6 @@ export const ORDER_FILTERS = [
 ] as const satisfies readonly { slug: string; label: string; statuses: readonly OrderStatus[] | null }[];
 
 export type OrderFilter = (typeof ORDER_FILTERS)[number];
-export type OrderFilterSlug = OrderFilter["slug"];
 
 /** Unknown or missing values fall back to "toutes". */
 export function orderFilterFrom(value: unknown): OrderFilter {

@@ -1,6 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { useProductLookup } from "@/components/catalog/catalog-provider";
-import type { ColorId } from "../catalog/types";
 import { createPersistentStore } from "../store/persistent-store";
 import {
   addLine,
@@ -19,15 +18,15 @@ const cartStore = createPersistentStore<readonly CartLine[]>(
   parseCartLines,
 );
 
-export function addToCart(slug: string, colorId: ColorId, quantity = 1): void {
+export function addToCart(slug: string, colorId: string, quantity = 1): void {
   cartStore.update((lines) => addLine(lines, slug, colorId, quantity));
 }
 
-export function setCartQuantity(slug: string, colorId: ColorId, quantity: number): void {
+export function setCartQuantity(slug: string, colorId: string, quantity: number): void {
   cartStore.update((lines) => setLineQuantity(lines, slug, colorId, quantity));
 }
 
-export function removeFromCart(slug: string, colorId: ColorId): void {
+export function removeFromCart(slug: string, colorId: string): void {
   cartStore.update((lines) => removeLine(lines, slug, colorId));
 }
 

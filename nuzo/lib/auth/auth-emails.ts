@@ -1,6 +1,8 @@
 import "server-only";
 import { getMailer } from "../email/transport";
 import { routes } from "../routes";
+import { getShopSettings } from "../settings/live";
+import { withReturn } from "./safe-redirect";
 import { SITE } from "../site";
 
 function link(path: string, token?: string): string | null {
@@ -21,15 +23,16 @@ const NOT_YOU = "Si vous n’êtes pas à l’origine de cette demande, ignorez 
 async function send(to: string, subject: string, lines: readonly string[]): Promise<boolean> {
   const mailer = getMailer();
   if (!mailer) {
-    console.error("[auth-email] Mailer not configured: set GMAIL_USER and GMAIL_APP_PASSWORD.");
+    console.error("[auth-email] Mailer not configured: set RESEND_API_KEY and EMAIL_FROM.");
     return false;
   }
-  await mailer.send({ to, subject, body: [...lines, ...SIGNATURE].join("\n") });
+  const { contactEmail } = await getShopSettings();
+  await mailer.send({ to, replyTo: contactEmail, subject, body: [...lines, ...SIGNATURE].join("\n") });
   return true;
 }
 
-export async function sendConfirmEmail(to: string, token: string): Promise<boolean> {
-  const url = link(routes.confirmEmail, token);
+export async function sendConfirmEmail(to: string, token: string, redirectTo: string): Promise<boolean> {
+  const url = link(withReturn(routes.confirmEmail, redirectTo), token);
   if (!url) return false;
   return send(to, `Confirmez votre compte ${SITE.name}`, [
     "Bonjour,",

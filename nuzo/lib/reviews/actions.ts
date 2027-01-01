@@ -1,14 +1,13 @@
 "use server";
 
 import { sql } from "drizzle-orm";
-import { revalidatePath, updateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { auth } from "@/auth";
-import { adminFromSession } from "../admin/session";
+import { getProfile } from "../account/profile";
 import { normaliseEmail } from "../auth/session-email";
-import { getProduct } from "../catalog/queries";
+import { isSlug } from "../catalog/keys";
 import { getDb } from "../db/client";
 import { claimRateLimit } from "../rate-limit";
-import { routes } from "../routes";
 import { getReviewEligibility, receivedProductCondition, REVIEWS_TAG } from "./queries";
 import { authorNameFrom, parseReview } from "./rules";
 
@@ -33,7 +32,7 @@ export async function submitReviewAction(_previous: ReviewFormState, formData: F
   if (!db) return fail("Les avis sont momentanément indisponibles.");
 
   const slug = formData.get("slug");
-  if (typeof slug !== "string" || !getProduct(slug)) return fail("Produit introuvable.");
+  if (!isSlug(slug)) return fail("Produit introuvable.");
   const parsed = parseReview(formData.get("rating"), formData.get("body"));
   if (!parsed.ok) return fail(parsed.error);
   if (!(await claimRateLimit(db, `review:${email}`, MAX_REVIEWS_PER_HOUR))) {
@@ -41,9 +40,12 @@ export async function submitReviewAction(_previous: ReviewFormState, formData: F
   }
 
   const { rating, body } = parsed.review;
+  // The profile first: a password account may have no name in its session.
+  const profile = await getProfile(db, email);
+  const savedName = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ");
   const result = await db.execute(sql`
     INSERT INTO product_reviews (product_slug, account_email, author_name, rating, body)
-    SELECT ${slug}, ${email}, ${authorNameFrom(session?.user?.name)}, ${rating}, ${body}
+    SELECT ${slug}, ${email}, ${authorNameFrom(savedName || session?.user?.name)}, ${rating}, ${body}
     WHERE ${receivedProductCondition(email, slug)}
     ON CONFLICT (account_email, product_slug) DO NOTHING
     RETURNING id
@@ -58,16 +60,4 @@ export async function submitReviewAction(_previous: ReviewFormState, formData: F
   }
   updateTag(REVIEWS_TAG);
   return { error: null, sent: true };
-}
-
-/** Back office: hides an insulting or off-topic review, or shows it again. */
-export async function setReviewHiddenAction(formData: FormData): Promise<void> {
-  if (!(await adminFromSession())) return;
-  const db = getDb();
-  const id = Number(formData.get("id"));
-  if (!db || !Number.isInteger(id) || id <= 0) return;
-  const hidden = formData.get("hidden") === "true";
-  await db.execute(sql`UPDATE product_reviews SET hidden = ${hidden} WHERE id = ${id}`);
-  updateTag(REVIEWS_TAG);
-  revalidatePath(routes.adminReviews);
 }

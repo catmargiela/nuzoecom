@@ -2,11 +2,10 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { lookupIn, type ProductLookup } from "@/lib/catalog/availability";
-import { PRODUCTS } from "@/lib/catalog/products";
 import type { Product } from "@/lib/catalog/types";
 
-/** Products on sale, with their back-office changes. */
-const CatalogContext = createContext<readonly Product[]>(PRODUCTS);
+/** Products on sale, as set in the back office. */
+const CatalogContext = createContext<readonly Product[]>([]);
 
 interface CatalogProviderProps {
   products: readonly Product[];

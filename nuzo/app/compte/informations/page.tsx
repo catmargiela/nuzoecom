@@ -5,6 +5,7 @@ import { AccountCard, AccountSkeleton, AccountTitle } from "@/components/account
 import { ProfileForm, type ProfileValues } from "@/components/account/profile-form";
 import { getProfile, isProfileComplete, type Profile } from "@/lib/account/profile";
 import { requireAccount } from "@/lib/account/session";
+import { safeRedirectPath } from "@/lib/auth/safe-redirect";
 import { getDb } from "@/lib/db/client";
 import { routes } from "@/lib/routes";
 
@@ -28,7 +29,9 @@ function formValues(profile: Profile | null, googleName: string | null): Profile
 
 async function ProfileContent({ searchParams }: Pick<Props, "searchParams">) {
   const account = await requireAccount(routes.profile);
-  const welcome = (await searchParams).bienvenue === "1";
+  const params = await searchParams;
+  const welcome = params.bienvenue === "1";
+  const next = safeRedirectPath(params.callbackUrl, routes.account);
   const db = getDb();
   if (!db) {
     return (
@@ -47,7 +50,7 @@ async function ProfileContent({ searchParams }: Pick<Props, "searchParams">) {
       </AccountTitle>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <AccountCard title="Mes informations">
-          <ProfileForm values={formValues(profile, account.name)} welcome={asking} />
+          <ProfileForm values={formValues(profile, account.name)} welcome={asking} next={next} />
         </AccountCard>
         <div className="space-y-6">
           <AccountCard title="E-mail du compte">

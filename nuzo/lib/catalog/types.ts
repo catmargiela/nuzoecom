@@ -1,56 +1,59 @@
 import type { StaticImageData } from "next/image";
 
-export type ColorId = "rose" | "sable" | "ivoire" | "leopard" | "peluche" | "beige" | "blanc" | "gris" | "noir";
+/** Address of an uploaded photo, or a file of the repository. */
+export type ShopImage = string | StaticImageData;
 
-export type ColorOption = {
-  readonly id: ColorId;
+/** What the customer picks on a product page: one variant, most often a colour. */
+export interface Choice {
+  /** Stable key kept in carts and orders ("rose"). */
+  readonly id: string;
+  /** "Rose poudré", or "" for a product sold in a single version. */
   readonly name: string;
-  readonly hex: string;
-};
+  /** Colour of the swatch, null when the choice is not a colour. */
+  readonly hex: string | null;
+  /** Row that holds its price and stock; null for the fallback catalog. */
+  readonly variantId: string | null;
+  readonly priceCents: number;
+  /** Former price, struck through. */
+  readonly compareAtCents: number | null;
+  readonly available: boolean;
+  /** Units left when they are few; null otherwise: the exact stock stays private. */
+  readonly left: number | null;
+  /** Photos shown when it is picked, its own first. */
+  readonly images: readonly ShopImage[];
+}
 
-export type CategorySlug = "rangements" | "miroirs" | "accessoires";
-
-export type CollectionSlug = "nouveautes" | "essentiels";
-
-export type Category = {
-  readonly slug: CategorySlug;
-  readonly name: string;
-  readonly description: string;
-  readonly image: StaticImageData;
-};
-
-export type Collection = {
-  readonly slug: CollectionSlug;
-  readonly name: string;
-  readonly description: string;
-  readonly image: StaticImageData;
-};
-
-/** Ordered product photos, the first one being the main view. */
-export type Gallery = readonly [StaticImageData, ...StaticImageData[]];
-
-export type Product = {
+export interface Product {
   readonly slug: string;
   readonly name: string;
-  /** Price in euro cents, to avoid floating-point rounding. */
-  readonly priceCents: number;
-  readonly category: CategorySlug;
-  readonly collections: readonly CollectionSlug[];
-  readonly isNew: boolean;
-  /** Image used on product cards and in the cart. */
-  readonly image: StaticImageData;
-  /** Images shown on the product page, the first one being the main view. */
-  readonly gallery: Gallery;
-  /** Photos of each colour, shown when that colour is picked. Falls back to `gallery`. */
-  readonly colorGalleries?: Partial<Record<ColorId, Gallery>>;
   readonly tagline: string;
   readonly description: string;
   readonly highlights: readonly string[];
-  readonly colors: readonly [ColorId, ...ColorId[]];
-  /** Former price, struck through (set from the back office). */
-  readonly compareAtCents?: number;
-  /** Units left; undefined when stock is not tracked (set from the back office). */
-  readonly stock?: number;
-  /** Hidden from the shop (set from the back office). */
-  readonly hidden?: boolean;
-};
+  readonly seoTitle: string;
+  readonly seoDescription: string;
+  /** Photo of the product cards. */
+  readonly image: ShopImage | null;
+  /** "Coloris", or the names of its options. */
+  readonly choiceLabel: string;
+  readonly choices: readonly [Choice, ...Choice[]];
+  readonly isNew: boolean;
+}
+
+export interface Collection {
+  readonly slug: string;
+  readonly name: string;
+  readonly description: string;
+  /** A family of products, under "Boutique"; the others are selections, under "Collections". */
+  readonly isCategory: boolean;
+  /** Products on sale, in display order. */
+  readonly productSlugs: readonly string[];
+}
+
+export interface Catalog {
+  /** Products on sale. */
+  readonly products: readonly Product[];
+  /** Drafts and archives: only for the photos of past orders, never sent to the browser. */
+  readonly offSale: readonly Product[];
+  /** Published ones, in menu order. */
+  readonly collections: readonly Collection[];
+}

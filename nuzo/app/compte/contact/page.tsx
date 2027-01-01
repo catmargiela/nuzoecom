@@ -8,7 +8,7 @@ import { listSupportRequests, SUPPORT_SUBJECTS, type SupportRequest } from "@/li
 import { getDb } from "@/lib/db/client";
 import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { SITE } from "@/lib/site";
+import { getShopSettings } from "@/lib/settings/live";
 
 export const metadata: Metadata = { title: "Nous contacter", robots: { index: false } };
 
@@ -68,10 +68,11 @@ async function ContactContent({ searchParams }: Pick<PageProps<"/compte/contact"
   );
 }
 
-export default function ContactPage({ searchParams }: PageProps<"/compte/contact">) {
+export default async function ContactPage({ searchParams }: PageProps<"/compte/contact">) {
+  const { contactEmail } = await getShopSettings();
   return (
     <>
-      <AccountTitle lead={`Une question sur une commande, un produit, un retour ? Écrivez-nous ici ou à ${SITE.email}.`}>
+      <AccountTitle lead={`Une question sur une commande, un produit, un retour ? Écrivez-nous ici ou à ${contactEmail}.`}>
         Nous contacter
       </AccountTitle>
       <Suspense fallback={<AccountSkeleton />}>

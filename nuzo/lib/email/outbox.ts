@@ -2,12 +2,11 @@ import "server-only";
 import { and, eq, gt, inArray, lt, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { emails } from "../db/schema";
+import { readSettings } from "../settings/read";
 import type { EmailDraft } from "./templates";
 import { getMailer, type Mailer } from "./transport";
 
 type EmailRow = typeof emails.$inferSelect;
-
-export type SendOutcome = "sent" | "failed" | "not_configured" | "not_found";
 
 const MAX_ATTEMPTS = 3;
 const BATCH = 10;
@@ -27,9 +26,8 @@ function errorCode(error: unknown): string {
   return error instanceof Error ? error.name.slice(0, 40) : "unknown";
 }
 
-const stuck = and(eq(emails.status, "sending"), lt(emails.claimedAt, STUCK_AFTER));
-/** Automatic sending gives up on a row interrupted MAX_ATTEMPTS times; a manual resend still can. */
-const stuckRetryable = and(stuck, lt(emails.attempts, MAX_ATTEMPTS));
+/** Given up after MAX_ATTEMPTS interruptions; the back office (Go) can still resend it by hand. */
+const stuckRetryable = and(eq(emails.status, "sending"), lt(emails.claimedAt, STUCK_AFTER), lt(emails.attempts, MAX_ATTEMPTS));
 
 /** Takes rows for sending in one statement; concurrent senders never get the same row. */
 async function claim(db: Database, where: SQL | undefined, limit: number): Promise<EmailRow[]> {
@@ -43,7 +41,8 @@ async function claim(db: Database, where: SQL | undefined, limit: number): Promi
 
 async function deliver(db: Database, mailer: Mailer, row: EmailRow): Promise<"sent" | "failed"> {
   try {
-    await mailer.send({ to: row.toAddress, subject: row.subject, body: row.body });
+    const { contactEmail } = await readSettings(db);
+    await mailer.send({ id: row.id, to: row.toAddress, replyTo: contactEmail, subject: row.subject, body: row.body });
   } catch (error: unknown) {
     const code = errorCode(error);
     console.error(`[email] ${row.kind} ${row.id} not sent: ${code}`);
@@ -64,21 +63,15 @@ async function deliver(db: Database, mailer: Mailer, row: EmailRow): Promise<"se
 export async function deliverPendingEmails(db: Database): Promise<void> {
   const mailer = getMailer();
   if (!mailer) {
-    console.warn("[email] Not configured: set GMAIL_USER and GMAIL_APP_PASSWORD. E-mails wait in the outbox.");
+    console.warn("[email] Not configured: set RESEND_API_KEY and EMAIL_FROM. E-mails wait in the outbox.");
     return;
   }
-  const rows = await claim(db, and(gt(emails.createdAt, AUTO_SEND_WINDOW), or(eq(emails.status, "pending"), stuckRetryable)), BATCH);
-  for (const row of rows) await deliver(db, mailer, row);
-}
-
-/** Back-office "send again": any e-mail not already sent, whatever its age. */
-export async function resendEmail(db: Database, id: string): Promise<SendOutcome> {
-  const mailer = getMailer();
-  if (!mailer) return "not_configured";
-  const waiting = or(inArray(emails.status, ["pending", "failed"]), stuck);
-  const [row] = await claim(db, and(eq(emails.id, id), waiting), 1);
-  if (!row) return "not_found";
-  return deliver(db, mailer, row);
+  // One at a time: an e-mail held while another is slow could be taken over and sent twice.
+  // A failure ends the run, or the same e-mail would use up its attempts at once.
+  for (let sent = 0; sent < BATCH; sent += 1) {
+    const [row] = await claim(db, and(gt(emails.createdAt, AUTO_SEND_WINDOW), or(eq(emails.status, "pending"), stuckRetryable)), 1);
+    if (!row || (await deliver(db, mailer, row)) === "failed") return;
+  }
 }
 
 /**

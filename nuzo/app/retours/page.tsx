@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { PolicyPage, ToComplete } from "@/components/legal/policy-page";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
-import { SITE } from "@/lib/site";
+import { getShopSettings } from "@/lib/settings/live";
 
 export const metadata: Metadata = { title: "Retours et remboursements" };
 
-export default function ReturnsPolicyPage() {
+export default async function ReturnsPolicyPage() {
+  const { contactEmail } = await getShopSettings();
   return (
     <PolicyPage title="Retours et remboursements" updated="31 décembre 2026">
       <h2>14 jours pour changer d’avis</h2>
@@ -17,7 +18,7 @@ export default function ReturnsPolicyPage() {
       <h2>Comment faire</h2>
       <ul>
         <li>
-          Prévenez-nous depuis « Nous contacter » (sujet « Un retour ou un remboursement »), à {SITE.email}, ou avec le{" "}
+          Prévenez-nous depuis « Nous contacter » (sujet « Un retour ou un remboursement »), à {contactEmail}, ou avec le{" "}
           <Link href={routes.terms}>formulaire de rétractation</Link> des conditions générales de vente, en indiquant votre
           numéro de commande. Pour une commande livrée, vous pouvez aussi demander le retour depuis la commande, dans
           « Mes commandes ».

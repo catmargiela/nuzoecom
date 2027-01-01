@@ -46,7 +46,8 @@ export function AccountHome({ data, products, fullName, email }: AccountHomeProp
           <AccountTodo
             latestOrder={latestOrder}
             returnDeadline={returnDeadline}
-            reviewableSlugs={reviewableSlugs.filter((slug) => onSale.has(slug))}
+            reviewableSlugs={reviewableSlugs}
+            products={products}
             address={address}
           />
           <RecentNotifications notifications={notifications} />

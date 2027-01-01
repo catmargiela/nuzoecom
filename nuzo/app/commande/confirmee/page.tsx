@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { getOrderConfirmation } from "@/lib/checkout/orders";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
-import { SITE } from "@/lib/site";
+import { getShopSettings } from "@/lib/settings/live";
 
 export const metadata: Metadata = {
   title: "Commande confirmée",
@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 type Props = PageProps<"/commande/confirmee">;
 
 async function Confirmation({ searchParams }: Pick<Props, "searchParams">) {
+  const { contactEmail } = await getShopSettings();
   const order = await getOrderConfirmation((await searchParams).session_id);
 
   if (!order) {
@@ -24,8 +25,8 @@ async function Confirmation({ searchParams }: Pick<Props, "searchParams">) {
         <h1 className="mt-4 font-display text-5xl italic">Commande introuvable.</h1>
         <p className="mt-4 text-lg text-ink-soft">
           Nous ne retrouvons pas cette commande. Si un montant a été prélevé, écrivez-nous à{" "}
-          <a href={`mailto:${SITE.email}`} className="text-mauve-deep underline underline-offset-4">
-            {SITE.email}
+          <a href={`mailto:${contactEmail}`} className="text-mauve-deep underline underline-offset-4">
+            {contactEmail}
           </a>
           , nous vérifions tout de suite.
         </p>

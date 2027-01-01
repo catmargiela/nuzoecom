@@ -1,8 +1,8 @@
 import { SHIPPING_COUNTRIES } from "../checkout/address";
-import type { EmailKind, OrderStatus } from "../db/schema";
+import type { EmailKind } from "../db/schema";
 import { formatPrice } from "../format";
-import { STATUS_NOTIFICATIONS } from "../orders/status";
 import { routes } from "../routes";
+import type { ShopSettings } from "../settings/types";
 import { SITE } from "../site";
 
 /** What the e-mails need from an order; matches the `orders` row. */
@@ -19,6 +19,8 @@ export interface EmailOrder {
   readonly shippingCity: string;
   readonly shippingCountry: string;
   readonly subtotalCents: number;
+  readonly discountCode: string | null;
+  readonly discountCents: number;
   readonly shippingCents: number;
   readonly totalCents: number;
 }
@@ -38,14 +40,6 @@ export interface EmailDraft {
   readonly body: string;
 }
 
-export interface TrackingInfo {
-  readonly carrier: string | null;
-  readonly tracking: string | null;
-}
-
-/** Statuses the customer is told about by e-mail ("paid" has its own confirmation). */
-export const EMAILED_STATUSES: ReadonlySet<OrderStatus> = new Set(["shipped", "delivered", "returned", "refunded", "cancelled"]);
-
 function siteLink(path: string): string | null {
   const base = process.env.SITE_URL;
   return base && URL.canParse(path, base) ? new URL(path, base).toString() : null;
@@ -61,7 +55,8 @@ function itemLines(items: readonly EmailItem[]): string[] {
 
 function totals(order: EmailOrder): string[] {
   const shipping = order.shippingCents === 0 ? "offerte" : formatPrice(order.shippingCents);
-  return [`Sous-total : ${formatPrice(order.subtotalCents)}`, `Livraison : ${shipping}`, `Total payé : ${formatPrice(order.totalCents)}`];
+  const discount = order.discountCents > 0 ? [`Réduction (${order.discountCode ?? "code promo"}) : − ${formatPrice(order.discountCents)}`] : [];
+  return [`Sous-total : ${formatPrice(order.subtotalCents)}`, ...discount, `Livraison : ${shipping}`, `Total payé : ${formatPrice(order.totalCents)}`];
 }
 
 function address(order: EmailOrder): string[] {
@@ -80,11 +75,10 @@ function customerOrderLink(order: EmailOrder): string[] {
   return link ? ["", `Suivre votre commande : ${link}`] : [];
 }
 
-const signature = ["", "À très vite,", `L’équipe ${SITE.name}`, SITE.email];
+const signature = (settings: ShopSettings): string[] => ["", "À très vite,", `L’équipe ${SITE.name}`, settings.contactEmail];
 
 /** Alert to the shop: everything needed to prepare the parcel. */
-export function adminNewOrderEmail(order: EmailOrder, items: readonly EmailItem[]): EmailDraft {
-  const link = siteLink(routes.adminOrder(order.id));
+export function adminNewOrderEmail(order: EmailOrder, items: readonly EmailItem[], settings: ShopSettings): EmailDraft {
   const body = [
     `Nouvelle commande n° ${order.number} : ${formatPrice(order.totalCents)}.`,
     "",
@@ -97,17 +91,16 @@ export function adminNewOrderEmail(order: EmailOrder, items: readonly EmailItem[
     "",
     `E-mail : ${order.email}`,
     ...(order.phone ? [`Téléphone : ${order.phone}`] : []),
-    ...(link ? ["", `Voir la commande : ${link}`] : []),
   ].join("\n");
-  return { kind: "admin_new_order", orderId: order.id, toAddress: SITE.email, subject: `Nouvelle commande n° ${order.number} · ${formatPrice(order.totalCents)}`, body };
+  return { kind: "admin_new_order", orderId: order.id, toAddress: settings.contactEmail, subject: `Nouvelle commande n° ${order.number} · ${formatPrice(order.totalCents)}`, body };
 }
 
-export function orderConfirmationEmail(order: EmailOrder, items: readonly EmailItem[]): EmailDraft {
+export function orderConfirmationEmail(order: EmailOrder, items: readonly EmailItem[], settings: ShopSettings): EmailDraft {
   const body = [
     `Bonjour ${order.customerName},`,
     "",
     `Merci pour votre commande n° ${order.number} : votre paiement est confirmé.`,
-    `Nous préparons votre colis ; il vous parviendra sous ${SITE.deliveryDays.min} à ${SITE.deliveryDays.max} jours ouvrés.`,
+    `Nous préparons votre colis ; il vous parviendra sous ${settings.deliveryDays.min} à ${settings.deliveryDays.max} jours ouvrés.`,
     "",
     ...itemLines(items),
     "",
@@ -116,23 +109,7 @@ export function orderConfirmationEmail(order: EmailOrder, items: readonly EmailI
     "Adresse de livraison :",
     ...address(order),
     ...customerOrderLink(order),
-    ...signature,
+    ...signature(settings),
   ].join("\n");
   return { kind: "order_confirmation", orderId: order.id, toAddress: order.email, subject: `${SITE.name} · Commande n° ${order.number} confirmée`, body };
-}
-
-export function orderStatusEmail(order: EmailOrder, status: OrderStatus, tracking: TrackingInfo): EmailDraft {
-  const trackingLines =
-    status === "shipped" && tracking.tracking
-      ? ["", `Numéro de suivi : ${tracking.tracking}${tracking.carrier ? ` (${tracking.carrier})` : ""}`]
-      : [];
-  const body = [
-    `Bonjour ${order.customerName},`,
-    "",
-    `Commande n° ${order.number} : ${STATUS_NOTIFICATIONS[status]}`,
-    ...trackingLines,
-    ...customerOrderLink(order),
-    ...signature,
-  ].join("\n");
-  return { kind: "order_status", orderId: order.id, toAddress: order.email, subject: `${SITE.name} · Commande n° ${order.number}`, body };
 }

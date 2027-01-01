@@ -3,11 +3,13 @@ import Link from "next/link";
 import { PolicyPage, ToComplete } from "@/components/legal/policy-page";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import { getShopSettings } from "@/lib/settings/live";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Conditions générales de vente" };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { contactEmail, shippingCents } = await getShopSettings();
   return (
     <PolicyPage title="Conditions générales de vente" updated="31 décembre 2026">
       <h2>1. Objet</h2>
@@ -24,13 +26,14 @@ export default function TermsPage() {
       </p>
       <h2>3. Commande</h2>
       <p>
-        La commande nécessite un compte Google. Elle est confirmée après la vérification de vos coordonnées et le
+        La commande nécessite un compte, créé avec votre e-mail ou avec Google. Elle est confirmée après la vérification de vos coordonnées et le
         paiement. Elle reste ensuite visible dans votre espace, rubrique « Mes commandes ».
       </p>
       <h2>4. Prix et paiement</h2>
       <p>
-        Les prix sont indiqués en euros toutes taxes comprises, hors frais de livraison ({formatPrice(SITE.standardShippingCents)}
-        par commande). Le paiement se fait par carte sur la page sécurisée de Stripe et est débité à la commande.
+        Les prix sont indiqués en euros toutes taxes comprises, hors frais de livraison
+        {shippingCents > 0 ? ` (${formatPrice(shippingCents)} par commande au plus)` : " (offerts)"}. Une réduction ou la livraison
+        offerte est déduite avant le paiement. Le paiement se fait par carte sur la page sécurisée de Stripe et est débité à la commande.
       </p>
       <h2>5. Livraison</h2>
       <p>
@@ -41,7 +44,7 @@ export default function TermsPage() {
       <p>
         Vous disposez de 14 jours à compter de la réception pour vous rétracter, sans avoir à vous justifier ni à payer de
         pénalité. Pour l’exercer, informez-nous de votre décision par une déclaration sans ambiguïté, depuis « Nous
-        contacter », par e-mail à {SITE.email}, ou avec le formulaire ci-dessous. Renvoyez les articles au plus tard
+        contacter », par e-mail à {contactEmail}, ou avec le formulaire ci-dessous. Renvoyez les articles au plus tard
         14 jours après nous avoir informés ; les frais de retour sont à votre charge. Nous vous remboursons le prix des
         articles et les frais de livraison standard au plus tard 14 jours après votre décision, avec le même moyen de
         paiement ; nous pouvons attendre la réception des articles ou la preuve de leur envoi. Les détails figurent sur la
@@ -51,7 +54,7 @@ export default function TermsPage() {
       <p className="text-ink-soft">(à compléter et à renvoyer uniquement si vous souhaitez vous rétracter)</p>
       <div className="mt-3 rounded-[4px] border border-line bg-ivory p-5">
         <p className="!mt-0">
-          À l’attention de {SITE.name}, <ToComplete>adresse</ToComplete>, {SITE.email} :
+          À l’attention de {SITE.name}, <ToComplete>adresse</ToComplete>, {contactEmail} :
         </p>
         <p>Je vous notifie par la présente ma rétractation du contrat portant sur la vente du bien ci-dessous :</p>
         <p>Commandé le … / reçu le …</p>
@@ -83,7 +86,7 @@ export default function TermsPage() {
       </p>
       <h2>10. Litiges</h2>
       <p>
-        En cas de difficulté, écrivez-nous d’abord à {SITE.email}. À défaut d’accord, vous pouvez recourir gratuitement
+        En cas de difficulté, écrivez-nous d’abord à {contactEmail}. À défaut d’accord, vous pouvez recourir gratuitement
         au médiateur de la consommation : <ToComplete>nom et site du médiateur</ToComplete>. Le droit français
         s’applique.
       </p>

@@ -7,6 +7,7 @@ import { SHIPPING_COUNTRIES, isShippingCountry, type ShippingCountry } from "@/l
 import type { AddressField as FieldName } from "@/lib/checkout/address";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { routes } from "@/lib/routes";
+import { guarded } from "@/lib/forms/guarded";
 import { AddressAutocomplete } from "../checkout/address-autocomplete";
 import { AddressField, INPUT_CLASS } from "../checkout/address-field";
 import { fillFromSuggestion } from "../checkout/fill-address";
@@ -45,7 +46,7 @@ interface SavedAddressFormProps {
 
 /** Add or edit a delivery address of the account. Checked on the server with the checkout rules. */
 export function SavedAddressForm({ initial }: SavedAddressFormProps) {
-  const [state, action, pending] = useActionState(saveAddressAction, INITIAL_STATE);
+  const [state, action, pending] = useActionState(guarded(saveAddressAction), INITIAL_STATE);
   const [country, setCountry] = useState<ShippingCountry>(
     initial && isShippingCountry(initial.country) ? initial.country : "FR",
   );

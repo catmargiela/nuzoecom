@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
+  // Self-contained server for the Docker image (nuzo/Dockerfile).
+  output: "standalone",
   async redirects() {
     // The loyalty program was withdrawn: old links land on the account home.
     return [{ source: "/compte/fidelite", destination: "/compte", permanent: false }];

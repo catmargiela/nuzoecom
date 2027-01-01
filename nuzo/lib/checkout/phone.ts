@@ -15,7 +15,7 @@ export const DIAL_CODES = [
 
 export type DialCountry = (typeof DIAL_CODES)[number]["code"];
 
-export const DEFAULT_DIAL_COUNTRY: DialCountry = "FR";
+const DEFAULT_DIAL_COUNTRY: DialCountry = "FR";
 
 function dialOf(country: DialCountry): string {
   return DIAL_CODES.find((entry) => entry.code === country)?.dial ?? "+33";

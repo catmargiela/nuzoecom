@@ -39,9 +39,10 @@ export function PasswordSignInForm({ redirectTo }: RedirectProps) {
   );
 }
 
-export function SignUpForm() {
+export function SignUpForm({ redirectTo }: RedirectProps) {
   return (
     <AuthForm action={signUpAction} submitLabel="Créer mon compte" pendingLabel="Création…">
+      <input type="hidden" name="redirectTo" value={redirectTo} />
       <AuthField name="email" label="E-mail" type="email" autoComplete="email" />
       <AuthField name="password" label="Mot de passe" autoComplete="new-password" hint={PASSWORD_HINT} />
       <AuthField name="confirm" label="Confirmer le mot de passe" autoComplete="new-password" />
@@ -53,9 +54,10 @@ interface TokenProps {
   token: string;
 }
 
-export function ConfirmEmailForm({ token }: TokenProps) {
+export function ConfirmEmailForm({ token, redirectTo }: TokenProps & RedirectProps) {
   return (
     <AuthForm action={confirmEmailAction} submitLabel="Activer mon compte" pendingLabel="Activation…">
+      <input type="hidden" name="redirectTo" value={redirectTo} />
       <input type="hidden" name="token" value={token} />
       <AuthField name="password" label="Mot de passe choisi à l’inscription" autoComplete="current-password" />
     </AuthForm>

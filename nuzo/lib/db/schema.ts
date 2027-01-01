@@ -45,6 +45,11 @@ export const orders = pgTable(
     shippingCountry: text("shipping_country").notNull(),
     subtotalCents: integer("subtotal_cents").notNull(),
     shippingCents: integer("shipping_cents").notNull(),
+    /** No foreign key: the order outlives the discount. */
+    discountId: uuid("discount_id"),
+    discountCode: text("discount_code"),
+    /** Taken off the subtotal; 0 for a code that offers shipping. */
+    discountCents: integer("discount_cents").notNull().default(0),
     totalCents: integer("total_cents").notNull(),
     currency: text("currency").notNull(),
     status: orderStatus("status").notNull().default("paid"),
@@ -73,6 +78,10 @@ export const orderItems = pgTable(
       .references(() => orders.id, { onDelete: "cascade" }),
     productSlug: text("product_slug").notNull(),
     colorId: text("color_id").notNull(),
+    /** Variant sold, whose stock it came from. Column added by the backend's migration 0008. */
+    variantId: uuid("variant_id"),
+    /** True when the units were taken off tracked stock: only those come back on a return (0008). */
+    stockTaken: boolean("stock_taken").notNull().default(false),
     /** Name as paid, kept even if the catalog changes later. */
     name: text("name").notNull(),
     unitCents: integer("unit_cents").notNull(),
@@ -195,8 +204,8 @@ export const wishlistItems = pgTable(
 );
 
 /**
- * Back-office changes to a catalog product (lib/catalog/products.ts holds the defaults
- * and the photos). A null column means "use the default from the code".
+ * Former back office's changes to the catalog of the code. No longer read by the shop: the
+ * catalog is in the tables of catalog-schema.ts, which took these values at import.
  */
 export const productSettings = pgTable(
   "product_settings",
@@ -285,7 +294,7 @@ export const loyaltyEntries = pgTable(
 );
 
 /** E-mails the shop sends: an alert to the shop, and order updates to the customer. */
-export const EMAIL_KINDS = ["admin_new_order", "order_confirmation", "order_status"] as const;
+export const EMAIL_KINDS = ["admin_new_order", "order_confirmation", "order_status", "support_reply"] as const;
 export type EmailKind = (typeof EMAIL_KINDS)[number];
 export const emailKind = pgEnum("email_kind", EMAIL_KINDS);
 

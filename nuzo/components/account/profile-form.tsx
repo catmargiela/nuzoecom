@@ -4,6 +4,7 @@ import { startTransition, useActionState, type FormEvent } from "react";
 import { INPUT_CLASS } from "@/components/checkout/address-field";
 import { buttonClasses } from "@/components/ui/button";
 import { saveProfileAction, type ProfileFormState } from "@/lib/account/profile-actions";
+import { guarded } from "@/lib/forms/guarded";
 
 const INITIAL: ProfileFormState = { error: null, fieldErrors: {}, saved: false };
 
@@ -69,12 +70,13 @@ function Submit({ welcome, pending }: SubmitProps) {
 
 interface ProfileFormProps {
   values: ProfileValues;
-  /** Right after sign-up: saving leads on to the account. */
+  /** Right after sign-up: saving leads on to `next`. */
   welcome: boolean;
+  next: string;
 }
 
-export function ProfileForm({ values, welcome }: ProfileFormProps) {
-  const [state, formAction, pending] = useActionState(saveProfileAction, INITIAL);
+export function ProfileForm({ values, welcome, next }: ProfileFormProps) {
+  const [state, formAction, pending] = useActionState(guarded(saveProfileAction), INITIAL);
   const errors = state.fieldErrors;
 
   // Submitted by hand once hydrated: React resets a form after its action, which would
@@ -87,7 +89,7 @@ export function ProfileForm({ values, welcome }: ProfileFormProps) {
 
   return (
     <form action={formAction} onSubmit={submit} className="max-w-xl space-y-6" noValidate>
-      {welcome ? <input type="hidden" name="welcome" value="1" /> : null}
+      {welcome ? <input type="hidden" name="next" value={next} /> : null}
       {state.error ? (
         <p role="alert" className="rounded-[3px] bg-blush px-4 py-3 text-mauve-deep">{state.error}</p>
       ) : null}

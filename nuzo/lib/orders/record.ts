@@ -2,9 +2,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
 import type { Database } from "../db/client";
-import { and, eq, isNotNull, sql } from "drizzle-orm";
-import { failedCheckouts, orderEvents, orderItems, orders, productSettings } from "../db/schema";
-import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY } from "../checkout/source";
+import { failedCheckouts, orderEvents, orderItems, orders } from "../db/schema";
+import { ACCOUNT_EMAIL_KEY, CHECKOUT_SOURCE, CHECKOUT_SOURCE_KEY, DISCOUNT_CODE_KEY, DISCOUNT_ID_KEY } from "../checkout/source";
+import { takeStock } from "./stock";
 
 export type RecordResult = "recorded" | "duplicate" | "ignored" | "needs_review";
 
@@ -29,32 +29,34 @@ function isUniqueViolation(error: unknown): boolean {
   return codeOf(error) === UNIQUE_VIOLATION || codeOf(cause) === UNIQUE_VIOLATION;
 }
 
-/** Slug and colour stamped on each Stripe product by the checkout (see session-params.ts). */
+/** Slug, choice and variant stamped on each Stripe product by the checkout (see session-params.ts). */
 function toItem(orderId: string, line: Stripe.LineItem): NewItem | null {
   const product = line.price?.product;
   const unitCents = line.price?.unit_amount;
   if (!product || typeof product === "string" || product.deleted) return null;
-  const { slug, color } = product.metadata;
+  const { slug, color, variant } = product.metadata;
   if (!slug || !color || !line.quantity || unitCents == null) return null;
   return {
     orderId,
     productSlug: slug,
     colorId: color,
+    variantId: variant || null,
     name: line.description ?? product.name,
     unitCents,
     quantity: line.quantity,
   };
 }
 
-/** Amounts must come from Stripe, in euros, and add up: lines + shipping = total. */
+/** Amounts must come from Stripe, in euros, and add up: lines - discount + shipping = total. */
 function amountsOf(session: Stripe.Checkout.Session, items: readonly NewItem[]) {
   const subtotal = session.amount_subtotal;
   const total = session.amount_total;
   const shipping = session.total_details?.amount_shipping ?? 0;
+  const discount = session.total_details?.amount_discount ?? 0;
   const linesSum = items.reduce((sum, item) => sum + item.unitCents * item.quantity, 0);
   const consistent =
-    session.currency === "eur" && subtotal != null && total != null && linesSum === subtotal && subtotal + shipping === total;
-  return consistent ? { subtotalCents: subtotal, shippingCents: shipping, totalCents: total, currency: "eur" } : null;
+    session.currency === "eur" && subtotal != null && total != null && linesSum === subtotal && subtotal - discount + shipping === total;
+  return consistent ? { subtotalCents: subtotal, discountCents: discount, shippingCents: shipping, totalCents: total, currency: "eur" } : null;
 }
 
 function build(session: Stripe.Checkout.Session, lines: readonly Stripe.LineItem[]): Built {
@@ -88,6 +90,8 @@ function build(session: Stripe.Checkout.Session, lines: readonly Stripe.LineItem
     shippingPostalCode: address.postal_code,
     shippingCity: address.city,
     shippingCountry: address.country,
+    discountId: session.metadata?.[DISCOUNT_ID_KEY] || null,
+    discountCode: session.metadata?.[DISCOUNT_CODE_KEY] || null,
     ...amounts,
   };
   return { ok: true, order, items };
@@ -95,7 +99,7 @@ function build(session: Stripe.Checkout.Session, lines: readonly Stripe.LineItem
 
 /**
  * Saves a paid Checkout Session as an order, its items and its first status event,
- * in one atomic batch. Stripe may deliver the same event twice: the unique session id
+ * in one transaction. Stripe may deliver the same event twice: the unique session id
  * turns the second delivery into "duplicate" instead of a second order.
  * A session whose data is incomplete will never succeed on retry: it is parked in
  * failed_checkouts ("needs_review") so the payment is not lost and Stripe stops retrying.
@@ -117,24 +121,15 @@ export async function recordPaidSession(
     return "needs_review";
   }
 
-  // Units sold per product (all colours), taken off tracked stock in the same batch:
-  // a duplicate webhook fails on the unique session id and decrements nothing.
-  const sold = new Map<string, number>();
-  for (const item of built.items) sold.set(item.productSlug, (sold.get(item.productSlug) ?? 0) + item.quantity);
-  const stockUpdates = [...sold].map(([slug, quantity]) =>
-    db
-      .update(productSettings)
-      .set({ stock: sql`greatest(${productSettings.stock} - ${quantity}, 0)` })
-      .where(and(eq(productSettings.slug, slug), isNotNull(productSettings.stock))),
-  );
-
   try {
-    await db.batch([
-      db.insert(orders).values(built.order),
-      db.insert(orderItems).values([...built.items]),
-      db.insert(orderEvents).values({ orderId: built.order.id, status: "paid" }),
-      ...stockUpdates,
-    ]);
+    await db.transaction(async (tx) => {
+      const [saved] = await tx.insert(orders).values(built.order).returning({ number: orders.number });
+      if (!saved) throw new Error("Order not returned by the database");
+      await tx.insert(orderItems).values([...built.items]);
+      await tx.insert(orderEvents).values({ orderId: built.order.id, status: "paid" });
+      // In the same transaction: a second delivery fails above and takes nothing.
+      await takeStock(tx, built.order.id, saved.number);
+    });
     return "recorded";
   } catch (error: unknown) {
     if (isUniqueViolation(error)) return "duplicate";

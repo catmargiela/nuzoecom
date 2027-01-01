@@ -1,18 +1,20 @@
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/catalog/categories";
-import { routes } from "@/lib/routes";
+import { NEW_ARRIVALS } from "@/lib/catalog/categories";
+import { getCatalog } from "@/lib/catalog/live";
+import { collectionHref, routes } from "@/lib/routes";
 
-const FILTERS = [
-  { label: "Tout", href: routes.shop },
-  ...CATEGORIES.map((category) => ({ label: category.name, href: routes.category(category.slug) })),
-  { label: "Nouveautés", href: routes.collection("nouveautes") },
-];
-
-export function CatalogFilter({ activeHref }: { activeHref: string }) {
+export async function CatalogFilter({ activeHref }: { activeHref: string }) {
+  const { collections } = await getCatalog();
+  const filters = [
+    { label: "Tout", href: routes.shop },
+    ...collections
+      .filter((collection) => collection.isCategory || collection.slug === NEW_ARRIVALS)
+      .map((collection) => ({ label: collection.name, href: collectionHref(collection) })),
+  ];
   return (
     <nav aria-label="Filtrer par univers">
       <ul className="flex flex-wrap justify-center gap-2.5">
-        {FILTERS.map((filter) => {
+        {filters.map((filter) => {
           const active = filter.href === activeHref;
           return (
             <li key={filter.href}>

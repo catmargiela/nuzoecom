@@ -1,0 +1,74 @@
+{
+  "colors": {
+    "rose": { "name": "Rose poudré", "hex": "#B37770" },
+    "sable": { "name": "Sable", "hex": "#D5B39A" },
+    "ivoire": { "name": "Ivoire", "hex": "#FCF4F0" },
+    "leopard": { "name": "Léopard", "hex": "#7A5A3C" },
+    "peluche": { "name": "Rose peluche", "hex": "#E8A0AC" },
+    "beige": { "name": "Beige", "hex": "#E9DCC3" },
+    "blanc": { "name": "Blanc", "hex": "#FFFFFF" },
+    "gris": { "name": "Gris", "hex": "#A8A9A6" },
+    "noir": { "name": "Noir", "hex": "#2A2A2A" }
+  },
+  "collections": [
+    { "handle": "rangements", "title": "Rangements", "description": "Organisateurs et tiroirs pensés pour donner à chaque produit sa juste place.", "image": "essentiel-rose-1.webp" },
+    { "handle": "miroirs", "title": "Miroirs", "description": "Des miroirs lumineux pour sublimer chaque détail de votre routine.", "image": "cat-miroirs-halo.webp" },
+    { "handle": "accessoires", "title": "Accessoires", "description": "Les petites pièces qui parachèvent une coiffeuse harmonieuse.", "image": "cat-accessoires.webp" },
+    { "handle": "nouveautes", "title": "Nouveautés", "description": "Les dernières créations NUZO, fraîchement arrivées.", "image": "cat-nouveautes.webp" },
+    { "handle": "essentiels", "title": "Nos essentiels", "description": "Les pièces incontournables pour composer un espace beauté ordonné et raffiné.", "image": "hero.webp" }
+  ],
+  "products": [
+    {
+      "handle": "essentiel-360", "title": "L’Essentiel 360°", "priceCents": 2490, "productType": "Rangements",
+      "collections": ["rangements", "nouveautes", "essentiels"],
+      "tagline": "L’organisateur rotatif qui donne une place à chaque essentiel.",
+      "description": "Pinceaux, parfums, rouges à lèvres et soins trouvent enfin leur place. Ses compartiments de hauteurs différentes et sa base pivotante gardent tout à portée de main, sans jamais sacrifier l’élégance de votre coiffeuse.",
+      "highlights": ["Rotation à 360° pour tout attraper d’un geste", "Compartiments de hauteurs variées", "Finition cannelée signature"],
+      "colors": ["rose", "sable", "ivoire"],
+      "images": [
+        { "file": "essentiel-rose-1.webp", "color": "rose" }, { "file": "essentiel-rose-2.webp", "color": "rose" },
+        { "file": "essentiel-sable-1.webp", "color": "sable" }, { "file": "essentiel-sable-2.webp", "color": "sable" },
+        { "file": "essentiel-ivoire-1.webp", "color": "ivoire" }, { "file": "essentiel-ivoire-2.webp", "color": "ivoire" }
+      ]
+    },
+    {
+      "handle": "le-studio", "title": "Le Studio", "priceCents": 2990, "productType": "Rangements",
+      "collections": ["rangements", "essentiels"],
+      "tagline": "La trousse matelassée qui range sèche-cheveux et soins.",
+      "description": "Sèche-cheveux, embouts, brosses et soins y ont chacun leur compartiment. Douce et matelassée, elle s’ouvre en grand sur la coiffeuse et se glisse dans la valise le temps d’un voyage.",
+      "highlights": ["Compartiments intérieurs pour sèche-cheveux et embouts", "Tissu matelassé doux et léger", "Format 35 × 15 × 10 cm, idéal en voyage"],
+      "colors": ["ivoire", "rose", "leopard", "peluche"],
+      "images": [
+        { "file": "studio-ivoire-1.webp", "color": "ivoire" }, { "file": "studio-ivoire-2.webp", "color": "ivoire" },
+        { "file": "studio-rose-1.webp", "color": "rose" }, { "file": "studio-leopard-1.webp", "color": "leopard" },
+        { "file": "studio-peluche-1.webp", "color": "peluche" }, { "file": "studio-peluche-2.webp", "color": "peluche" },
+        { "file": "studio-trio.webp", "color": "" }
+      ]
+    },
+    {
+      "handle": "le-halo", "title": "Le Halo", "priceCents": 3990, "productType": "Miroirs",
+      "collections": ["miroirs", "essentiels"],
+      "tagline": "Le miroir lumineux qui sublime chaque détail.",
+      "description": "Son cadre lumineux s’allume d’une simple pression et passe d’une lumière froide à une lumière neutre ou chaude, à l’intensité réglable. Un petit miroir grossissant ×10 révèle chaque détail, et son socle-plateau garde bijoux et rouges à lèvres à portée de main.",
+      "highlights": ["3 tons de lumière LED et intensité réglable", "Commande tactile", "Miroir grossissant ×10 inclus", "Socle de rangement intégré"],
+      "colors": ["rose", "ivoire"],
+      "images": [
+        { "file": "halo-rose-1.webp", "color": "rose" }, { "file": "halo-ivoire-1.webp", "color": "ivoire" },
+        { "file": "halo-rose-2.webp", "color": "" }, { "file": "halo-rose-3.webp", "color": "" }
+      ]
+    },
+    {
+      "handle": "le-muse", "title": "Le Muse", "priceCents": 1490, "productType": "Accessoires",
+      "collections": ["accessoires", "essentiels"],
+      "tagline": "Le pot à pinceaux cannelé qui range et nettoie.",
+      "description": "Vos pinceaux s’y tiennent bien droits, prêts à servir. Retournez-le : son socle amovible devient un bol de nettoyage, avec une surface texturée qui libère le maquillage des poils. Six trous d’évacuation au fond laissent l’eau s’écouler pour un séchage rapide.",
+      "highlights": ["2-en-1 : rangement et nettoyage des pinceaux", "Socle amovible à surface texturée", "6 trous d’évacuation, séchage rapide", "Ø 9 cm, hauteur 11,4 cm"],
+      "colors": ["rose", "beige", "blanc", "gris", "noir"],
+      "images": [
+        { "file": "muse-rose-2.webp", "color": "rose" }, { "file": "muse-rose-1.webp", "color": "rose" }, { "file": "muse-beige-1.webp", "color": "beige" },
+        { "file": "muse-blanc-1.webp", "color": "blanc" }, { "file": "muse-gris-1.webp", "color": "gris" }, { "file": "muse-noir-1.webp", "color": "noir" },
+        { "file": "muse-details.webp", "color": "" }, { "file": "muse-coloris.webp", "color": "" }
+      ]
+    }
+  ]
+}

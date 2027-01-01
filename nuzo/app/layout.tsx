@@ -3,8 +3,6 @@ import { Cormorant_Garamond, EB_Garamond } from "next/font/google";
 import { CartDrawerProvider } from "@/components/cart/cart-drawer-provider";
 import { LiveCatalog } from "@/components/catalog/live-catalog";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
-import { AdminAlertSlot } from "@/components/admin/admin-alert-slot";
-import { OpenOnHome } from "@/components/brand/open-on-home";
 import { SiteIntro } from "@/components/brand/site-intro";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -42,7 +40,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${display.variable} ${text.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-cream font-serif text-ink">
         <SiteIntro />
-        <OpenOnHome />
         <a
           href="#contenu"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-[3px] focus:bg-ivory focus:px-4 focus:py-2"
@@ -57,7 +54,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <Footer />
-            <AdminAlertSlot />
           </CartDrawerProvider>
         </LiveCatalog>
       </body>

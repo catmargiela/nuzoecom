@@ -1,9 +1,17 @@
-import NextAuth from "next-auth";
+import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { registerCustomer } from "@/lib/account/register-customer";
-import { checkPasswordSignIn } from "@/lib/auth/credentials";
+import { checkPasswordSignIn, checkStaffSignIn } from "@/lib/auth/credentials";
+import { STAFF_PROVIDER } from "@/lib/auth/staff-handoff";
 import { routes } from "@/lib/routes";
+
+declare module "next-auth" {
+  interface Session {
+    /** `staff`: signed in with a back office password. Only shows a link: it opens nothing there. */
+    user?: DefaultSession["user"] & { staff?: boolean };
+  }
+}
 
 /** Security: a sign-in lasts 5 hours at most, active or not; then the customer signs in again. */
 const SESSION_HOURS = 5;
@@ -26,6 +34,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: { email: {}, password: {} },
       authorize: (credentials) => checkPasswordSignIn(credentials.email, credentials.password),
     }),
+    // Staff, once the back office has accepted their password: only this server can make the ticket.
+    Credentials({
+      id: STAFF_PROVIDER,
+      credentials: { email: {}, ticket: {} },
+      authorize: (credentials) => checkStaffSignIn(credentials.email, credentials.ticket),
+    }),
   ],
   // maxAge alone slides with every visit: the jwt callback below caps it from the sign-in.
   session: { strategy: "jwt", maxAge: SESSION_SECONDS },
@@ -33,14 +47,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     // Orders are matched to accounts by e-mail: only accept addresses Google has verified.
     // Password accounts were confirmed by e-mail before authorize lets them in.
-    signIn: ({ account, profile }) => account?.provider === "credentials" || profile?.email_verified === true,
+    signIn: ({ account, profile }) => account?.type === "credentials" || profile?.email_verified === true,
     // Returning null ends the session (Auth.js clears the cookie).
     jwt: ({ token, account }) => {
       const nowSeconds = Math.floor(Date.now() / 1000);
-      if (account) return { ...token, signedInAt: nowSeconds };
+      if (account) return { ...token, signedInAt: nowSeconds, staff: account.provider === STAFF_PROVIDER };
       const started = signedInAt(token.signedInAt);
       return started !== null && nowSeconds - started < SESSION_SECONDS ? token : null;
     },
+    session: ({ session, token }) => ({ ...session, user: { ...session.user, staff: token.staff === true } }),
   },
   events: {
     signIn: ({ user }) => registerCustomer(user.email),

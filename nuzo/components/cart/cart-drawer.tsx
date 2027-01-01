@@ -10,6 +10,7 @@ import { BagIcon, CloseIcon } from "../ui/icons";
 import { Sheet } from "../ui/sheet";
 import { CartLineItem } from "./cart-line-item";
 import { CartSummaryPanel } from "./cart-summary-panel";
+import { UnavailableNotice } from "./unavailable-notice";
 import { useCartDrawer } from "./cart-drawer-context";
 
 export function CartDrawer() {
@@ -30,6 +31,7 @@ export function CartDrawer() {
             <CloseIcon />
           </IconButton>
         </header>
+        <UnavailableNotice lines={cart.unavailable} className="mx-6 mt-4" />
 
         {cart.items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">

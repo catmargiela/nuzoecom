@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/dist
+**/.env
+**/.env.*
+**/__debug_bin*
+.git
+.skelton
+.vscode
+backend/bin
+backend/var
+nuzo
+deploy
