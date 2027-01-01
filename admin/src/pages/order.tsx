@@ -1,3 +1,4 @@
+import { Printer } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { CopyButton } from "../components/copy-button";
@@ -7,7 +8,7 @@ import { OrderRefunds } from "../components/order-refunds";
 import { useSession } from "../components/session";
 import { Badge, Button, Card, ErrorBanner, Loading, Page, RefreshError, Thumbnail } from "../components/ui";
 import { api } from "../lib/api";
-import { customerPath, formatCents, formatDate, ORDER_STATUS } from "../lib/format";
+import { customerPath, formatCents, formatDate, hasSlip, ORDER_STATUS } from "../lib/format";
 import { useLoad } from "../lib/hooks";
 import type { Order, OrderStatus } from "../lib/types";
 
@@ -71,6 +72,7 @@ function OrderView({ order, loading, reload, replace }: { readonly order: Order;
   const [main, ...others] = order.nextStatuses;
   return (
     <Page narrow title={`Commande #${order.number}`} back="/orders" badge={<Badge tone={status.tone}>{status.label}</Badge>} subtitle={formatDate(order.createdAt)} actions={<>
+      {hasSlip(order.status) && <a className="button button-secondary" href={`/orders/print?ids=${order.id}`} target="_blank" rel="noreferrer"><Printer size={16} aria-hidden /> Bon de préparation<span className="visually-hidden"> (nouvel onglet)</span></a>}
       {order.refundableCents > 0 && order.paymentIntentId && <Button disabled={loading} onClick={() => setDialog("refund")}>Rembourser</Button>}
       {others.map((to) => <Button key={to} disabled={loading} onClick={() => setDialog(to)}>{statusText(order.status, to).button}</Button>)}
       {main && <Button variant="primary" disabled={loading} onClick={() => setDialog(main)}>{statusText(order.status, main).button}</Button>}

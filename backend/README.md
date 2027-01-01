@@ -23,7 +23,7 @@ TEST_DATABASE_URL=$DATABASE_URL go test -race ./...  # skipped without the varia
 | `TRUST_PROXY` | `false` | `true` behind a proxy that sets `X-Forwarded-For` |
 | `HTTP_TIMEOUT` | `60s` | longest time to read a request and to answer it |
 | `ADMIN_DIR` | | built interface (`../admin/dist`), served at `/`; empty: API alone |
-| `SITE_URL` | | storefront's address, for links in e-mails |
+| `SITE_URL` | | storefront's address, for links in e-mails; when the first `ADMIN_URL` is on the same host or a subdomain of it, a session opened here is also the staff member's session on the shop (`internal/staff/shop.go`) |
 | `STRIPE_SECRET_KEY` | | without it, refunds are refused |
 | `RESEND_API_KEY`, `EMAIL_FROM` | | without them, e-mails wait in the outbox |
 | `ADMIN_URL` | `http://localhost:8080,http://localhost:5180` | addresses of the back office; passkeys belong to the first one's host name (use `localhost`, not `127.0.0.1`) |
@@ -50,6 +50,8 @@ The migrations here own the database schema from now on: `bun run db:migrate` (D
 | `GET /api/admin/overview` | sales of the last 30 days, what is waiting |
 | `GET /api/admin/orders`, `/orders/{id}` | list (`q`, `status` comma-separated), detail |
 | `GET /api/admin/orders/export.csv` | same filters, 5000 rows at most |
+| `POST /api/admin/orders/prepare` | `ids` (100 at most): starts the preparation of those still waiting, answers how many `changed` |
+| `GET /api/admin/orders/selection?ids=` | several orders in full, for the packing slips |
 | `POST /api/admin/orders/{id}/status` | `from`, `to`, `note` (sent to the customer), `carrier`, `trackingNumber`; `confirmRefunded` to accept a partial refund |
 | `PUT /api/admin/orders/{id}/note` | private note |
 | `POST /api/admin/orders/{id}/refunds` | full or partial, through Stripe; keep the same `id` (UUID) when retrying |
@@ -60,6 +62,7 @@ The migrations here own the database schema from now on: `bun run db:migrate` (D
 | `GET` `PUT /api/admin/settings` | contact e-mail, shipping fee, free-shipping threshold, delivery time, announcement bar; `PUT` needs `version` |
 | `GET /api/admin/analytics` | report over `days` (7, 30 or 90): sales, new and returning customers, top products |
 | `GET /api/admin/customers`, `/customers/detail?email=` | accounts and guests (`q`, `segment`); everything known about one |
+| `GET /api/admin/customers/export.csv` | same filters, 5000 rows at most |
 | `PUT /api/admin/customers/note` | `email`, `note`: private note |
 | `GET /api/admin/messages`, `/messages/{id}` | messages sent from the customer area (`q`, `status`) |
 | `POST /api/admin/messages/{id}/reply`, `PUT /messages/{id}/closed` | one answer, also sent by e-mail; close or reopen |

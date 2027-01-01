@@ -12,8 +12,7 @@ import { sendAccountExistsEmail, sendConfirmEmail, sendResetPasswordEmail } from
 import { clientIp, findCredential, parseEmail, storePassword } from "./credentials";
 import { passwordProblem, spendPasswordCheck, verifyPassword } from "./password";
 import { safeRedirectPath, withReturn } from "./safe-redirect";
-import { STAFF_PROVIDER, staffHandoffUrl } from "./staff-handoff";
-import { createStaffTicket } from "./staff-ticket";
+import { staffHandoffUrl } from "./staff-handoff";
 import { consumeAuthToken, createAuthToken, peekAuthToken } from "./tokens";
 
 export interface AuthFormState {
@@ -122,26 +121,14 @@ async function signInOrFail(email: string, password: string, redirectTo: string)
   return fail(MESSAGES.signIn);
 }
 
-/** Staff are signed in to the shop too, or coming back from the back office they would be strangers here. */
-async function openStaffSession(email: string): Promise<void> {
-  const ticket = createStaffTicket(email);
-  if (!ticket) return;
-  await signIn(STAFF_PROVIDER, { email, ticket, redirect: false }).catch((cause: unknown) => {
-    // The back office stays reachable whatever happens here.
-    console.error("[auth] Staff not signed in to the shop:", cause instanceof Error ? cause.name : "unknown error");
-  });
-}
-
 export async function signInWithPasswordAction(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const email = parseEmail(formData.get("email"));
   if (!email) return fail(MESSAGES.email);
   const password = text(formData, "password");
   // Asked for every sign-in, so that the answer time does not tell staff addresses apart.
   const backOffice = await staffHandoffUrl(email, password);
-  if (backOffice) {
-    await openStaffSession(email);
-    redirect(backOffice);
-  }
+  // The passkey, over there, opens the session of both (staff-session.ts).
+  if (backOffice) redirect(backOffice);
   return signInOrFail(email, password, safeRedirectPath(formData.get("redirectTo"), routes.account));
 }
 

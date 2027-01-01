@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { Suspense } from "react";
 import { AccountSync } from "@/components/account/account-sync";
 import { ForgetExpiredAccount } from "@/components/account/forget-expired-account";
+import { RecheckSession } from "@/components/account/recheck-session";
 import { getProfile } from "@/lib/account/profile";
 import { getDb } from "@/lib/db/client";
 import { getSession } from "@/lib/auth/session";
@@ -27,6 +28,7 @@ async function SignedAccountMenu() {
       <>
         <AccountMenu viewer={null} />
         <ForgetExpiredAccount />
+        <RecheckSession />
       </>
     );
   }
@@ -37,6 +39,7 @@ async function SignedAccountMenu() {
   return (
     <>
       <AccountMenu viewer={{ firstName, backOfficeUrl: user.staff ? (process.env.ADMIN_URL ?? null) : null }} />
+      {user.staff ? <RecheckSession /> : null}
       <AccountSync key={accountKey} accountKey={accountKey} />
     </>
   );

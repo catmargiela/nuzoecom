@@ -2,8 +2,8 @@
 
 import { sql } from "drizzle-orm";
 import { updateTag } from "next/cache";
-import { auth } from "@/auth";
 import { getProfile } from "../account/profile";
+import { currentSession } from "../auth/current-session";
 import { normaliseEmail } from "../auth/session-email";
 import { isSlug } from "../catalog/keys";
 import { getDb } from "../db/client";
@@ -25,7 +25,7 @@ const fail = (error: string): ReviewFormState => ({ error, sent: false });
  * double click can publish twice.
  */
 export async function submitReviewAction(_previous: ReviewFormState, formData: FormData): Promise<ReviewFormState> {
-  const session = await auth();
+  const session = await currentSession();
   const email = normaliseEmail(session?.user?.email);
   if (!email) return fail("Votre session a expiré. Reconnectez-vous pour donner votre avis.");
   const db = getDb();

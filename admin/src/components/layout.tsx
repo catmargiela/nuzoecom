@@ -6,6 +6,7 @@ import { useAction, useLoad, type Load } from "../lib/hooks";
 import type { Overview } from "../lib/types";
 import { ArchMark } from "./arch-mark";
 import { Nav, NavSheet } from "./nav";
+import { SearchEverywhere } from "./search-everywhere";
 import { useSession } from "./session";
 import { ErrorBanner } from "./ui";
 
@@ -38,6 +39,7 @@ export function Layout() {
       <header className="topbar">
         <button type="button" className="icon-button menu-button" aria-label="Ouvrir le menu" aria-haspopup="dialog" onClick={() => setOpen(true)}><Menu size={22} /></button>
         <Link to="/" className="brand" aria-label="NUZO, accueil de l’administration"><ArchMark height={36} /><span className="brand-name">NUZO</span></Link>
+        <SearchEverywhere />
         <span className="topbar-user" title={user.email}><span className="topbar-name">{user.name}</span><span className="avatar" aria-hidden>{initials(user.name)}</span></span>
         <button type="button" className="icon-button" aria-label="Se déconnecter" title="Se déconnecter" disabled={leaving.pending} onClick={() => void leaving.run(signOut)}><LogOut size={18} /></button>
       </header>

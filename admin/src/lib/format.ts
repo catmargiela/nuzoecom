@@ -45,6 +45,9 @@ export const ORDER_STATUS: Readonly<Record<OrderStatus, { readonly label: string
   cancelled: { label: "Annulée", tone: "critical" },
 };
 
+/** A slip goes with a parcel to send, or to print again: never with an order that came back or was called off. */
+export const hasSlip = (status: OrderStatus): boolean => status === "paid" || status === "processing" || status === "shipped";
+
 export const MESSAGE_STATUS: Readonly<Record<MessageStatus, { readonly label: string; readonly tone: Tone }>> = {
   open: { label: "À répondre", tone: "attention" },
   answered: { label: "Répondu", tone: "success" },

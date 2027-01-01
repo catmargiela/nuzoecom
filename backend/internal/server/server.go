@@ -37,7 +37,7 @@ func OrderStore(cfg config.Config, pool *pgxpool.Pool, services Services) orders
 }
 
 func New(cfg config.Config, pool *pgxpool.Pool, services Services) http.Handler {
-	accounts := staff.Handler{Store: staff.Store{Pool: pool}, Passkeys: services.Passkeys, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy}
+	accounts := staff.Handler{Store: staff.Store{Pool: pool}, Passkeys: services.Passkeys, CookieSecure: cfg.CookieSecure, TrustProxy: cfg.TrustProxy, Shop: staff.NewShop(cfg.AdminURLs, cfg.SiteURL)}
 	products := catalog.Handler{Store: catalog.Store{DB: pool}}
 	sales := orders.Handler{Store: OrderStore(cfg, pool, services)}
 	files := media.Store{Dir: cfg.MediaDir}

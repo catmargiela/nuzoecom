@@ -21,6 +21,7 @@ import { MessagePage } from "./pages/message";
 import { MessagesPage } from "./pages/messages";
 import { OrderPage } from "./pages/order";
 import { OrdersPage } from "./pages/orders";
+import { PackingSlipsPage } from "./pages/packing-slips";
 import { ProductPage } from "./pages/product";
 import { ProductsPage } from "./pages/products";
 import { ReviewsPage } from "./pages/reviews";
@@ -37,6 +38,8 @@ function Crash() {
 }
 
 const router = createBrowserRouter([
+  // Printed: without the menu around it.
+  { path: "orders/print", element: <PackingSlipsPage />, errorElement: <Crash /> },
   {
     element: <Layout />,
     errorElement: <Crash />,

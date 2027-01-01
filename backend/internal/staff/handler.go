@@ -23,6 +23,7 @@ type Handler struct {
 	Passkeys     *webauthn.WebAuthn
 	CookieSecure bool
 	TrustProxy   bool
+	Shop         Shop
 }
 
 type contextKey struct{}
@@ -177,11 +178,15 @@ func (h Handler) Logout(w http.ResponseWriter, r *http.Request) error {
 		}
 	}
 	http.SetCookie(w, h.cookie(sessionCookie, "", -1))
+	h.setShopCookie(w, "", -1)
 	w.WriteHeader(http.StatusNoContent)
 	return nil
 }
 
 func (h Handler) Me(w http.ResponseWriter, r *http.Request) error {
+	if err := h.shareWithShop(w, r); err != nil {
+		return err
+	}
 	web.WriteJSON(w, http.StatusOK, Current(r.Context()))
 	return nil
 }

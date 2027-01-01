@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { Badge, Card, EmptyState, ErrorBanner, Loading, Page, Pagination, SearchBox, Tabs } from "../components/ui";
 import { customerPath, formatCents, formatDate, plural } from "../lib/format";
@@ -16,8 +17,9 @@ export function CustomersPage() {
   const navigate = useNavigate();
   const list = useList<CustomerRow>("/customers", { q: "q", segment: "segment" });
   const segment = list.get("segment");
+  const exportQuery = new URLSearchParams({ q: list.get("q"), segment });
   return (
-    <Page title="Clients" subtitle={list.data && plural(list.data.total, "client")}>
+    <Page title="Clients" subtitle={list.data && plural(list.data.total, "client")} actions={<a className="button button-secondary" href={`/api/admin/customers/export.csv?${exportQuery}`} download><Download size={16} aria-hidden /> Exporter</a>}>
       <Card flush>
         <div className="toolbar">
           <Tabs tabs={TABS} value={TABS.find((tab) => tab.value === segment)?.value ?? ""} onChange={(value) => list.set("segment", value)} />

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	"nuzo/backend/internal/csvfile"
 	"nuzo/backend/internal/staff"
 	"nuzo/backend/internal/web"
 )
@@ -17,6 +18,8 @@ func (h Handler) AdminRoutes(mux *http.ServeMux) {
 		"GET /api/admin/analytics":                             h.analytics,
 		"GET /api/admin/orders":                                h.list,
 		"GET /api/admin/orders/export.csv":                     h.export,
+		"GET /api/admin/orders/selection":                      h.selection,
+		"POST /api/admin/orders/prepare":                       h.prepare,
 		"GET /api/admin/orders/{id}":                           h.get,
 		"POST /api/admin/orders/{id}/status":                   h.changeStatus,
 		"PUT /api/admin/orders/{id}/note":                      h.saveNote,
@@ -90,12 +93,7 @@ func (h Handler) export(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="commandes.csv"`)
-	if len(rows) == maxExportRows {
-		w.Header().Set("X-Export-Truncated", "true")
-	}
-	return writeCSV(w, rows)
+	return csvfile.Send(w, "commandes.csv", exportHeader, rows)
 }
 
 // respondWithOrder answers a change with the order as it now is.

@@ -13,6 +13,7 @@ type Handler struct{ Store Store }
 // the body, never in the path: paths are written to the logs.
 func (h Handler) AdminRoutes(mux *http.ServeMux) {
 	mux.Handle("GET /api/admin/customers", web.Handler(h.list))
+	mux.Handle("GET /api/admin/customers/export.csv", web.Handler(h.export))
 	mux.Handle("GET /api/admin/customers/detail", web.Handler(h.get))
 	mux.Handle("PUT /api/admin/customers/note", web.Handler(h.saveNote))
 }

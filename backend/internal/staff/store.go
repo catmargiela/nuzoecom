@@ -89,8 +89,8 @@ func createSession(ctx context.Context, tx pgx.Tx, staffID string) (string, erro
 	if _, err := tx.Exec(ctx, `DELETE FROM staff_sessions WHERE expires_at <= now()`); err != nil {
 		return "", err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO staff_sessions (token_hash, staff_id, expires_at) VALUES ($1, $2, $3)`,
-		hashToken(token), staffID, time.Now().Add(SessionLifetime))
+	_, err = tx.Exec(ctx, `INSERT INTO staff_sessions (token_hash, shop_token_hash, staff_id, expires_at) VALUES ($1, $2, $3, $4)`,
+		hashToken(token), hashToken(shopToken(token)), staffID, time.Now().Add(SessionLifetime))
 	return token, err
 }
 
