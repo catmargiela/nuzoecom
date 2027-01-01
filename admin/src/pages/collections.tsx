@@ -16,13 +16,13 @@ export function CollectionsPage() {
         <ErrorBanner error={list.error} retry={list.reload} />
         {!list.data ? !list.error && <Loading /> : list.data.items.length === 0 ? <EmptyState title="Aucune collection" /> : (
           <div className="table-wrap" aria-busy={list.loading}><table className="table-links">
-            <thead><tr><th colSpan={2}>Titre</th><th>Visibilité</th><th>Produits</th></tr></thead>
+            <thead><tr><th colSpan={2}>Titre</th><th>Visibilité</th><th className="wide-only">Produits</th></tr></thead>
             <tbody>{list.data.items.map((collection) => (
               <tr key={collection.id} onClick={() => void navigate(`/collections/${collection.id}`)}>
                 <td className="cell-image"><Thumbnail url={collection.imageUrl} /></td>
-                <td><Link to={`/collections/${collection.id}`} onClick={(event) => event.stopPropagation()}><strong>{collection.title}</strong></Link></td>
+                <td><Link to={`/collections/${collection.id}`} onClick={(event) => event.stopPropagation()}><strong>{collection.title}</strong></Link><div className="small muted phone-only">{plural(collection.productCount, "produit")}</div></td>
                 <td><Badge tone={collection.published ? "success" : "neutral"}>{collection.published ? "Visible" : "Masquée"}</Badge></td>
-                <td>{plural(collection.productCount, "produit")}</td>
+                <td className="wide-only">{plural(collection.productCount, "produit")}</td>
               </tr>
             ))}</tbody>
           </table></div>

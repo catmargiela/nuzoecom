@@ -19,9 +19,9 @@ export function FailedCheckoutsPage() {
       {list.data && list.data.total > 0 && <Banner tone="warning">Retrouvez chaque paiement dans Stripe avec son identifiant, puis contactez le client ou remboursez-le.</Banner>}
       <Card flush>
         {!list.data ? !list.error && <Loading /> : list.data.items.length === 0 ? <EmptyState title="Aucun paiement à vérifier" /> : (
-          <div className="table-wrap"><table>
+          <div className="table-wrap"><table className="table-stack">
             <thead><tr><th>Date</th><th>Problème</th><th>Identifiant Stripe</th></tr></thead>
-            <tbody>{list.data.items.map((item) => <tr key={item.stripeSessionId}><td>{formatDate(item.createdAt)}</td><td>{REASONS[item.reason] ?? item.reason}</td><td><code>{item.stripeSessionId}</code></td></tr>)}</tbody>
+            <tbody>{list.data.items.map((item) => <tr key={item.stripeSessionId}><td>{formatDate(item.createdAt)}</td><td>{REASONS[item.reason] ?? item.reason}</td><td className="anywhere"><code>{item.stripeSessionId}</code></td></tr>)}</tbody>
           </table></div>
         )}
       </Card>

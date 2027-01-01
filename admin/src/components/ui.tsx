@@ -196,11 +196,18 @@ export function Modal({ title, onClose, footer, onSubmit, busy = false, children
   );
 }
 
+/** More tabs than this would fill a phone's screen: a list to choose from takes their place there. */
+const MAX_PHONE_TABS = 5;
+
 export function Tabs<T extends string>({ tabs, value, onChange }: { readonly tabs: readonly { readonly value: T; readonly label: string }[]; readonly value: T; readonly onChange: (value: T) => void }) {
+  const many = tabs.length > MAX_PHONE_TABS;
   return (
-    <div className="tabs" role="group" aria-label="Filtrer">
-      {tabs.map((tab) => <button key={tab.value} type="button" aria-pressed={tab.value === value} onClick={() => onChange(tab.value)}>{tab.label}</button>)}
-    </div>
+    <>
+      <div className={many ? "tabs wide-only" : "tabs"} role="group" aria-label="Filtrer">
+        {tabs.map((tab) => <button key={tab.value} type="button" aria-pressed={tab.value === value} onClick={() => onChange(tab.value)}>{tab.label}</button>)}
+      </div>
+      {many && <div className="phone-only tabs-select"><Select label="Filtrer" hideLabel options={tabs} value={value} onChange={onChange} /></div>}
+    </>
   );
 }
 
