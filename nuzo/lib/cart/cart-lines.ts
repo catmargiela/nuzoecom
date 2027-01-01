@@ -23,7 +23,7 @@ export interface CartSummary {
   readonly unavailable: readonly CartLine[];
 }
 
-export const MAX_QUANTITY = 10;
+const MAX_QUANTITY = 10;
 /** Most a line may hold, given the stock when it is low. */
 export const maxQuantityOf = (choice: Choice): number => Math.min(MAX_QUANTITY, choice.left ?? MAX_QUANTITY);
 /** Stripe accepts 100 lines per payment. */

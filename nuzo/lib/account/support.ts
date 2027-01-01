@@ -4,7 +4,6 @@ import type { Database } from "../db/client";
 import { supportRequests } from "../db/schema";
 
 export const SUPPORT_SUBJECTS = ["Une commande", "Un retour ou un remboursement", "Un produit", "Autre chose"] as const;
-export type SupportSubject = (typeof SUPPORT_SUBJECTS)[number];
 
 export type SupportRequest = typeof supportRequests.$inferSelect;
 

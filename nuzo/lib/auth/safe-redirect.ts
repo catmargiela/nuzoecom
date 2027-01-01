@@ -1,7 +1,7 @@
 import { routes } from "../routes";
 
 /** Query parameter and hidden field holding the page to come back to; the name is Auth.js's. */
-export const RETURN_PARAM = "callbackUrl";
+const RETURN_PARAM = "callbackUrl";
 
 const PLACEHOLDER_ORIGIN = "http://placeholder.invalid";
 /** Control characters and backslashes: browsers strip or rewrite them, which can turn "/\t/x" into "//x". */

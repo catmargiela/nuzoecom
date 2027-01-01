@@ -85,7 +85,7 @@ export async function getLiveProducts(): Promise<readonly Product[]> {
   return (await getCatalog()).products;
 }
 
-export async function getLiveProduct(slug: string): Promise<Product | undefined> {
+async function getLiveProduct(slug: string): Promise<Product | undefined> {
   return (await getLiveProducts()).find((product) => product.slug === slug);
 }
 

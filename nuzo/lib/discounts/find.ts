@@ -13,7 +13,7 @@ const MAX_CODE_LENGTH = 40;
 const refuse = (error: string): FoundDiscount => ({ ok: false, error });
 
 /** Codes are typed by hand: capitals and spaces do not matter. Null when it cannot be one. */
-export function normaliseCode(value: unknown): string | null {
+function normaliseCode(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const code = value.replace(/\s+/g, "").toUpperCase();
   return code.length > 0 && code.length <= MAX_CODE_LENGTH ? code : null;

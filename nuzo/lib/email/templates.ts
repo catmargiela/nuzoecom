@@ -1,7 +1,6 @@
 import { SHIPPING_COUNTRIES } from "../checkout/address";
-import type { EmailKind, OrderStatus } from "../db/schema";
+import type { EmailKind } from "../db/schema";
 import { formatPrice } from "../format";
-import { STATUS_NOTIFICATIONS } from "../orders/status";
 import { routes } from "../routes";
 import type { ShopSettings } from "../settings/types";
 import { SITE } from "../site";
@@ -40,14 +39,6 @@ export interface EmailDraft {
   readonly subject: string;
   readonly body: string;
 }
-
-export interface TrackingInfo {
-  readonly carrier: string | null;
-  readonly tracking: string | null;
-}
-
-/** Statuses the customer is told about by e-mail ("paid" has its own confirmation). */
-export const EMAILED_STATUSES: ReadonlySet<OrderStatus> = new Set(["shipped", "delivered", "returned", "refunded", "cancelled"]);
 
 function siteLink(path: string): string | null {
   const base = process.env.SITE_URL;
@@ -121,20 +112,4 @@ export function orderConfirmationEmail(order: EmailOrder, items: readonly EmailI
     ...signature(settings),
   ].join("\n");
   return { kind: "order_confirmation", orderId: order.id, toAddress: order.email, subject: `${SITE.name} · Commande n° ${order.number} confirmée`, body };
-}
-
-export function orderStatusEmail(order: EmailOrder, status: OrderStatus, tracking: TrackingInfo, settings: ShopSettings): EmailDraft {
-  const trackingLines =
-    status === "shipped" && tracking.tracking
-      ? ["", `Numéro de suivi : ${tracking.tracking}${tracking.carrier ? ` (${tracking.carrier})` : ""}`]
-      : [];
-  const body = [
-    `Bonjour ${order.customerName},`,
-    "",
-    `Commande n° ${order.number} : ${STATUS_NOTIFICATIONS[status]}`,
-    ...trackingLines,
-    ...customerOrderLink(order),
-    ...signature(settings),
-  ].join("\n");
-  return { kind: "order_status", orderId: order.id, toAddress: order.email, subject: `${SITE.name} · Commande n° ${order.number}`, body };
 }

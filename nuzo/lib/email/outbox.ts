@@ -8,8 +8,6 @@ import { getMailer, type Mailer } from "./transport";
 
 type EmailRow = typeof emails.$inferSelect;
 
-export type SendOutcome = "sent" | "failed" | "not_configured" | "not_found";
-
 const MAX_ATTEMPTS = 3;
 const BATCH = 10;
 /** Older pending e-mails are left for a manual resend from the back office. */
@@ -28,9 +26,8 @@ function errorCode(error: unknown): string {
   return error instanceof Error ? error.name.slice(0, 40) : "unknown";
 }
 
-const stuck = and(eq(emails.status, "sending"), lt(emails.claimedAt, STUCK_AFTER));
-/** Automatic sending gives up on a row interrupted MAX_ATTEMPTS times; a manual resend still can. */
-const stuckRetryable = and(stuck, lt(emails.attempts, MAX_ATTEMPTS));
+/** Given up after MAX_ATTEMPTS interruptions; the back office (Go) can still resend it by hand. */
+const stuckRetryable = and(eq(emails.status, "sending"), lt(emails.claimedAt, STUCK_AFTER), lt(emails.attempts, MAX_ATTEMPTS));
 
 /** Takes rows for sending in one statement; concurrent senders never get the same row. */
 async function claim(db: Database, where: SQL | undefined, limit: number): Promise<EmailRow[]> {
@@ -75,16 +72,6 @@ export async function deliverPendingEmails(db: Database): Promise<void> {
     const [row] = await claim(db, and(gt(emails.createdAt, AUTO_SEND_WINDOW), or(eq(emails.status, "pending"), stuckRetryable)), 1);
     if (!row || (await deliver(db, mailer, row)) === "failed") return;
   }
-}
-
-/** Back-office "send again": any e-mail not already sent, whatever its age. */
-export async function resendEmail(db: Database, id: string): Promise<SendOutcome> {
-  const mailer = getMailer();
-  if (!mailer) return "not_configured";
-  const waiting = or(inArray(emails.status, ["pending", "failed"]), stuck);
-  const [row] = await claim(db, and(eq(emails.id, id), waiting), 1);
-  if (!row) return "not_found";
-  return deliver(db, mailer, row);
 }
 
 /**

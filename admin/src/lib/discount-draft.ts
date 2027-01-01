@@ -25,7 +25,7 @@ export const DISCOUNT_STATUS: Readonly<Record<DiscountStatus, { readonly label: 
 const two = (value: number): string => String(value).padStart(2, "0");
 
 /** ISO instant → what a datetime-local input shows, in the browser's own time zone. */
-export function toLocalInput(iso: string): string {
+function toLocalInput(iso: string): string {
   const date = new Date(iso);
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}T${two(date.getHours())}:${two(date.getMinutes())}`;
 }
