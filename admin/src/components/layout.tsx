@@ -37,7 +37,7 @@ export function Layout() {
       <a className="skip-link" href="#main">Aller au contenu</a>
       <header className="topbar">
         <button type="button" className="icon-button menu-button" aria-label="Ouvrir le menu" aria-haspopup="dialog" onClick={() => setOpen(true)}><Menu size={22} /></button>
-        <Link to="/" className="brand" aria-label="NUZO, accueil de l’administration"><ArchMark height={28} />NUZO</Link>
+        <Link to="/" className="brand" aria-label="NUZO, accueil de l’administration"><ArchMark height={36} /><span className="brand-name">NUZO</span></Link>
         <span className="topbar-user" title={user.email}><span className="topbar-name">{user.name}</span><span className="avatar" aria-hidden>{initials(user.name)}</span></span>
         <button type="button" className="icon-button" aria-label="Se déconnecter" title="Se déconnecter" disabled={leaving.pending} onClick={() => void leaving.run(signOut)}><LogOut size={18} /></button>
       </header>

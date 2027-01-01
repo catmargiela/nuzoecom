@@ -9,7 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/cormorant-garamond": "^6.0.2",
+    "@fontsource-variable/eb-garamond": "^6.0.2",
     "@simplewebauthn/browser": "14.2.0",
     "lucide-react": "1.97.0",
     "react": "19.3.1",

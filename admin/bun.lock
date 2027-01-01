@@ -5,7 +5,8 @@
     "": {
       "name": "nuzo-admin",
       "dependencies": {
-        "@fontsource-variable/inter": "^6.0.2",
+        "@fontsource-variable/cormorant-garamond": "^6.0.2",
+        "@fontsource-variable/eb-garamond": "^6.0.2",
         "@simplewebauthn/browser": "14.2.0",
         "lucide-react": "1.97.0",
         "react": "19.3.1",
@@ -80,7 +81,9 @@
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.7.3", "", { "dependencies": { "@eslint/core": "^1.2.1", "levn": "^0.4.1" } }, "sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q=="],
 
-    "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.2", "", {}, "sha512-uAlj+iKhhJb1UCISBoaEvsUrZXHK/ku2MP63EB9jTkODXic6Huob0PSAkXhWLuGEN7Ug5lpjDtGF/T56ku3tNA=="],
+    "@fontsource-variable/cormorant-garamond": ["@fontsource-variable/cormorant-garamond@6.0.2", "", {}, "sha512-tSnr65jjoqNBD+QL7pfouw439yol1bFlR/VZeXwjOnpvXadcMbUFXpfa6VfZKyrfxSbf1uc1fCwnuFsZ+kUbqw=="],
+
+    "@fontsource-variable/eb-garamond": ["@fontsource-variable/eb-garamond@6.0.2", "", {}, "sha512-uUvd8sj8zhO2TimzlLRN1AacoS2MBf0n/A4TJ9t6zpay4XZUa3Q3Zar96ugekM6wAch0YJ2JYhwSvhp9GbUllw=="],
 
     "@humanfs/core": ["@humanfs/core@0.19.2", "", { "dependencies": { "@humanfs/types": "^0.15.0" } }, "sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA=="],
 

@@ -93,7 +93,7 @@ export function NavSheet({ overview, onClose }: { readonly overview: Overview | 
   return (
     <dialog ref={ref} className="nav-sheet" aria-label="Menu" onClose={closed} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="nav-sheet-body">
-        <div className="row between nav-sheet-header"><strong>NUZO</strong><CloseButton label="Fermer le menu" onClick={onClose} /></div>
+        <div className="row between nav-sheet-header"><span className="brand-name">NUZO</span><CloseButton label="Fermer le menu" onClick={onClose} /></div>
         <Nav overview={overview} onNavigate={onClose} />
       </div>
     </dialog>
