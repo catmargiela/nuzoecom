@@ -55,6 +55,19 @@ export async function api<T>(path: string, { method = "GET", body, signal }: Req
   return JSON.parse(text || "null");
 }
 
+/** Saves an export. Through here rather than a plain link, an ended session asks to sign in again. */
+export async function download(path: string, fileName: string): Promise<void> {
+  const response = await fetch(`/api/admin${path}`).catch(() => { throw new ApiError(0, "unreachable", UNREACHABLE); });
+  if (!response.ok) throw await errorFrom(response);
+  const address = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = address;
+  link.download = fileName;
+  link.click();
+  // Once the browser has taken the file.
+  setTimeout(() => URL.revokeObjectURL(address), 60_000);
+}
+
 async function errorFrom(response: Response): Promise<ApiError> {
   const body: ErrorBody = await response.json().catch(() => ({}));
   const { code = "unknown", message = UNREACHABLE, fields = {} } = body.error ?? {};

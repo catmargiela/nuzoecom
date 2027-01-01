@@ -1,5 +1,6 @@
-import { Download, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
 import { useRef, useState } from "react";
+import { ExportButton } from "../components/export-button";
 import { OrdersTable } from "../components/orders-table";
 import { useSession } from "../components/session";
 import { Button, Card, EmptyState, ErrorBanner, Loading, Page, Pagination, SearchBox, Tabs } from "../components/ui";
@@ -27,6 +28,7 @@ export function OrdersPage() {
   const { notify } = useSession();
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const preparing = useAction();
+  const exporting = useAction();
   // Only what is on screen: a filter must never leave hidden orders selected.
   const selected = (list.data?.items ?? []).filter((order) => picked.has(order.id));
   const waiting = selected.filter((order) => order.status === "paid");
@@ -47,8 +49,8 @@ export function OrdersPage() {
   };
   const exportQuery = new URLSearchParams({ q: list.get("q"), status });
   return (
-    <Page title="Commandes" subtitle={list.data && plural(list.data.total, "commande")} actions={<a className="button button-secondary" href={`/api/admin/orders/export.csv?${exportQuery}`} download><Download size={16} aria-hidden /> Exporter</a>}>
-      <ErrorBanner error={preparing.error} />
+    <Page title="Commandes" subtitle={list.data && plural(list.data.total, "commande")} actions={<ExportButton path={`/orders/export.csv?${exportQuery}`} fileName="commandes.csv" action={exporting} />}>
+      <ErrorBanner error={preparing.error ?? exporting.error} />
       <Card flush>
         <div className="toolbar">
           <Tabs tabs={TABS} value={TABS.find((tab) => tab.value === status)?.value ?? ""} onChange={(value) => list.set("status", value)} />

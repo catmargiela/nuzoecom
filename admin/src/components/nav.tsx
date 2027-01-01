@@ -35,7 +35,7 @@ const SECTIONS: readonly NavSection[] = [
   { to: "/discounts", label: "Réductions", icon: Percent },
   { to: "/analytics", label: "Statistiques", icon: ChartColumn },
   { to: "/emails", label: "E-mails", icon: Mail, waiting: (o) => o.failedEmails },
-  { to: "/settings", label: "Réglages", icon: Settings },
+  { to: "/settings", label: "Réglages", icon: Settings, children: [{ to: "/staff", label: "Équipe" }] },
 ];
 
 /** The back office lives on admin.<shop's domain>; from anywhere else (SSH tunnel), the shop's address is not known. */

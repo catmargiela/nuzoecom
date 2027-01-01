@@ -1,6 +1,6 @@
 import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/browser";
 
-/** Mirrors the JSON of the Go API (backend/internal: catalog/model.go, orders/model.go, orders/overview.go, orders/analytics.go, customers/model.go, support/store.go, reviews/reviews.go, mail/outbox.go, discounts/model.go, settings/settings.go). */
+/** Mirrors the JSON of the Go API (backend/internal: staff/team.go, catalog/model.go, orders/model.go, orders/overview.go, orders/analytics.go, customers/model.go, support/store.go, reviews/reviews.go, mail/outbox.go, discounts/model.go, settings/settings.go). */
 export interface List<T> {
   readonly items: readonly T[];
   readonly total: number;
@@ -15,6 +15,13 @@ export interface StaffUser {
   readonly id: string;
   readonly email: string;
   readonly name: string;
+}
+
+export interface TeamMember extends StaffUser {
+  readonly disabled: boolean;
+  readonly hasPasskey: boolean;
+  readonly lastSignIn: string | null;
+  readonly createdAt: string;
 }
 
 export type OrderStatus =

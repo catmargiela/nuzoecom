@@ -30,9 +30,14 @@ func hashWith(password string, salt []byte) []byte {
 	return argon2.IDKey([]byte(password), salt, argonTime, argonMemory, argonThreads, keyLength)
 }
 
+func allowedLength(password string) bool {
+	length := utf8.RuneCountInString(password)
+	return length >= passwordMin && length <= passwordMax
+}
+
 // HashPassword returns "argon2id$<salt>$<key>"; the cost settings are fixed above.
 func HashPassword(password string) (string, error) {
-	if length := utf8.RuneCountInString(password); length < passwordMin || length > passwordMax {
+	if !allowedLength(password) {
 		return "", errors.New("password must have between 12 and 200 characters")
 	}
 	salt := make([]byte, saltLength)
@@ -42,8 +47,19 @@ func HashPassword(password string) (string, error) {
 	return "argon2id$" + encoding.EncodeToString(salt) + "$" + encoding.EncodeToString(hashWith(password, salt)), nil
 }
 
-// hashing caps the checks running at once: each one takes 64 MiB.
+// hashing caps the computations running at once: each one takes 64 MiB.
 var hashing = make(chan struct{}, 2)
+
+// hashQueued waits like verifyQueued.
+func hashQueued(ctx context.Context, password string) (string, error) {
+	select {
+	case hashing <- struct{}{}:
+		defer func() { <-hashing }()
+		return HashPassword(password)
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
+}
 
 // verifyQueued waits for a free slot, or gives up with the request.
 func verifyQueued(ctx context.Context, password, stored string) (bool, error) {
