@@ -17,7 +17,7 @@ interface AdminNoteFormProps {
 export function AdminNoteForm({ orderId, note }: AdminNoteFormProps) {
   const [state, action, pending] = useActionState(saveAdminNoteAction, INITIAL);
   const hydrated = useHydrated();
-  if (!hydrated) return <div className="h-32 animate-pulse rounded-lg bg-[#f1f1f1]" />;
+  if (!hydrated) return <div className="h-32 animate-pulse rounded-[10px] bg-blush" />;
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();

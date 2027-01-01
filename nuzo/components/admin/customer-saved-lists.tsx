@@ -13,7 +13,7 @@ interface CartListProps {
 /** The customer's current cart, as saved from their browser. */
 export function SavedCartList({ lines }: CartListProps) {
   return (
-    <ul className="divide-y divide-[#ebebeb]">
+    <ul className="divide-y divide-line">
       {lines.map((line) => {
         const product = getProduct(line.slug);
         const color = isColorId(line.colorId) ? COLORS[line.colorId].name : line.colorId;
@@ -42,7 +42,7 @@ export function ViewedList({ slugs }: SlugListProps) {
       {slugs.map((slug) => {
         const product = getProduct(slug);
         return (
-          <li key={slug} className="rounded-lg bg-[#ebebeb] px-2.5 py-1">
+          <li key={slug} className="rounded-full bg-shell px-3 py-1">
             {product ? <Link href={routes.product(product.slug)}>{product.name}</Link> : slug}
           </li>
         );
@@ -67,7 +67,7 @@ interface ReviewListProps {
 /** Reviews the customer wrote, hidden ones included. */
 export function CustomerReviewList({ reviews }: ReviewListProps) {
   return (
-    <ul className="divide-y divide-[#ebebeb]">
+    <ul className="divide-y divide-line">
       {reviews.map((review) => (
         <li key={review.id} className="py-3 first:pt-0 last:pb-0">
           <p className="text-xs text-ink-soft">

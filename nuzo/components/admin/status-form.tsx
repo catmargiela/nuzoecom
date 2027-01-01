@@ -26,7 +26,7 @@ export function StatusForm({ orderId, current, carrier, tracking }: StatusFormPr
   const hydrated = useHydrated();
 
   if (options.length === 0) return <p className="text-ink-soft">Aucune étape suivante pour ce statut.</p>;
-  if (!hydrated) return <div className="h-48 animate-pulse rounded-lg bg-[#f1f1f1]" />;
+  if (!hydrated) return <div className="h-48 animate-pulse rounded-[10px] bg-blush" />;
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();

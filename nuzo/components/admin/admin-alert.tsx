@@ -73,7 +73,7 @@ export function AdminAlert() {
       <Link
         data-site-chrome
         href={routes.adminNotifications}
-        className="inline-flex items-center gap-2 rounded-full bg-mauve px-4 py-2 text-ivory shadow-lg transition-colors hover:bg-mauve-deep"
+        className="inline-flex items-center gap-2 rounded-full bg-mauve px-5 py-2 text-ivory shadow-lg transition-colors hover:bg-mauve-deep"
       >
         <BellIcon className="text-xl" />
         <span>

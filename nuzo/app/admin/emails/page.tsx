@@ -45,7 +45,7 @@ async function Emails() {
   return (
     <AdminPage title="E-mails" subtitle={`Tous les e-mails envoyés par le site, depuis ${SITE.email}.`}>
       {configured ? null : (
-        <p role="note" className="rounded-xl bg-[#ffef9d] px-4 py-3 text-[#4f4700]">
+        <p role="note" className="rounded-[14px] bg-[#f5e4c4] px-5 py-3 text-[#6b4a14]">
           L’envoi n’est pas encore configuré : les e-mails attendent ici. Ajoutez GMAIL_USER et GMAIL_APP_PASSWORD, puis cliquez sur
           « Renvoyer ».
         </p>
@@ -54,20 +54,20 @@ async function Emails() {
         {rows.length === 0 ? (
           <AdminEmpty title="Aucun e-mail pour le moment">Ils apparaîtront ici dès la première commande.</AdminEmpty>
         ) : (
-          <ul className="divide-y divide-[#ebebeb]">
+          <ul className="divide-y divide-line">
             {rows.map((email) => (
-              <li key={email.id} className="space-y-2 px-4 py-3">
+              <li key={email.id} className="space-y-2 px-5 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <AdminBadge tone={STATUS_TONES[email.status]}>{STATUS_TEXT[email.status]}</AdminBadge>
                   <span className="text-xs text-ink-soft">{KIND_TEXT[email.kind]} · {formatDateTime(email.sentAt ?? email.createdAt)}</span>
-                  {email.lastError && email.status !== "sent" ? <span className="text-xs text-[#8e1f0b]">{email.lastError}</span> : null}
+                  {email.lastError && email.status !== "sent" ? <span className="text-xs text-[#8a2c26]">{email.lastError}</span> : null}
                 </div>
                 <details>
                   <summary className="cursor-pointer">
                     <span className="font-semibold">{email.subject}</span>
                     <span className="block text-ink-soft">À : {email.toAddress}</span>
                   </summary>
-                  <pre className="mt-3 rounded-lg bg-[#f1f1f1] p-4 font-serif whitespace-pre-wrap">{email.body}</pre>
+                  <pre className="mt-3 rounded-[10px] bg-blush p-4 font-serif whitespace-pre-wrap">{email.body}</pre>
                 </details>
                 <div className="flex flex-wrap items-center gap-4 empty:hidden">
                   {email.orderId ? <Link href={routes.adminOrder(email.orderId)} className={ADMIN_LINK}>Voir la commande</Link> : null}

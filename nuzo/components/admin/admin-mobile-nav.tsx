@@ -19,15 +19,15 @@ export function AdminMobileNav({ counters }: AdminMobileNavProps) {
         type="button"
         aria-label="Ouvrir le menu du back-office"
         onClick={() => setOpen(true)}
-        className="inline-flex size-11 items-center justify-center rounded-lg text-2xl hover:bg-white/10 focus-visible:outline-white focus-visible:-outline-offset-2"
+        className="inline-flex size-11 items-center justify-center rounded-full text-2xl hover:bg-blush"
       >
         <MenuIcon />
       </button>
       <Sheet open={open} onClose={close} side="left" label="Menu du back-office">
-        <div className="flex h-full flex-col bg-[#ebebeb]">
+        <div className="flex h-full flex-col bg-blush">
           <div className="flex items-center justify-between py-2 pr-2 pl-5">
-            <p className="font-semibold">NUZO</p>
-            <button type="button" aria-label="Fermer le menu" onClick={close} className="inline-flex size-11 items-center justify-center rounded-lg text-xl hover:bg-black/5">
+            <p className="font-display text-2xl tracking-[0.3em] text-ink-soft">NUZO</p>
+            <button type="button" aria-label="Fermer le menu" onClick={close} className="inline-flex size-11 items-center justify-center rounded-full text-xl hover:bg-ivory">
               <CloseIcon />
             </button>
           </div>

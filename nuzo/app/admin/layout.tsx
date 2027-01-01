@@ -49,7 +49,7 @@ async function AdminGate({ children }: AdminGateProps) {
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <AdminTheme>
-      <Suspense fallback={<div className="h-14 bg-[#1a1a1a]" />}>
+      <Suspense fallback={<div className="h-16 border-b border-line bg-ivory" />}>
         <AdminGate>{children}</AdminGate>
       </Suspense>
     </AdminTheme>

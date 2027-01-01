@@ -45,19 +45,19 @@ export function SalesChart({ days }: SalesChartProps) {
       </p>
       <div className="mt-3 flex gap-2" aria-hidden="true">
         <div className="relative h-40 min-w-0 flex-1" onPointerLeave={() => setActive(null)}>
-          <span className="absolute inset-x-0 top-0 h-px bg-[#ebebeb]" />
-          <span className="absolute inset-x-0 top-1/2 h-px bg-[#ebebeb]" />
-          <span className="absolute inset-x-0 bottom-0 h-px bg-[#b5b5b5]" />
+          <span className="absolute inset-x-0 top-0 h-px bg-line" />
+          <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
+          <span className="absolute inset-x-0 bottom-0 h-px bg-rose" />
           <div className="relative flex h-full">
             {days.map((day, index) => (
               <div
                 key={day.day}
                 onPointerEnter={() => setActive(index)}
                 onPointerDown={() => setActive(index)}
-                className={`flex h-full flex-1 items-end justify-center px-px ${active === index ? "bg-black/5" : ""}`}
+                className={`flex h-full flex-1 items-end justify-center px-px ${active === index ? "bg-blush" : ""}`}
               >
                 {day.cents > 0 ? (
-                  <span className="block w-full max-w-5 rounded-t bg-[#005bd3]" style={{ height: `max(3px, ${(day.cents / top) * 100}%)` }} />
+                  <span className="block w-full max-w-5 rounded-t bg-mauve" style={{ height: `max(3px, ${(day.cents / top) * 100}%)` }} />
                 ) : null}
               </div>
             ))}
@@ -76,7 +76,7 @@ export function SalesChart({ days }: SalesChartProps) {
       </div>
       {sold.length > 0 ? (
         <details className="mt-3">
-          <summary className="w-fit cursor-pointer text-[#005bd3]">Voir les chiffres</summary>
+          <summary className="w-fit cursor-pointer text-mauve-deep underline underline-offset-4">Voir les chiffres</summary>
           <table className="mt-2 w-full max-w-md text-left tabular-nums [&_td]:py-1 [&_th]:py-1 [&_th]:font-semibold">
             <caption className="sr-only">Ventes par jour sur 30 jours, jours sans vente exclus</caption>
             <thead>

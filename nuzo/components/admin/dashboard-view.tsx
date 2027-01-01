@@ -17,13 +17,13 @@ interface MetricProps {
 function Metric({ label, value, href }: MetricProps) {
   const body = (
     <>
-      <span className="block text-xs font-semibold text-ink-soft">{label}</span>
-      <span className="mt-1 block text-lg font-bold tabular-nums">{value}</span>
+      <span className="block text-xs text-ink-soft">{label}</span>
+      <span className="mt-1 block font-display text-[1.75rem] leading-none tabular-nums">{value}</span>
     </>
   );
-  const className = "block rounded-lg px-3 py-2";
+  const className = "block rounded-[14px] px-3 py-3";
   return href ? (
-    <Link href={href} className={`${className} transition-colors hover:bg-[#f1f1f1]`}>{body}</Link>
+    <Link href={href} className={`${className} transition-colors hover:bg-blush`}>{body}</Link>
   ) : (
     <div className={className}>{body}</div>
   );
@@ -39,10 +39,10 @@ interface TaskProps {
 function Task({ count, one, many, href }: TaskProps) {
   return (
     <li>
-      <Link href={href} className="flex min-h-12 items-center gap-3 px-4 py-2 transition-colors hover:bg-[#f7f7f7]">
-        <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-[#ffef9d] px-1.5 font-bold text-[#4f4700] tabular-nums">{count}</span>
+      <Link href={href} className="flex min-h-12 items-center gap-3 px-5 py-2 transition-colors hover:bg-blush/60">
+        <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-mauve px-2 text-ivory tabular-nums">{count}</span>
         <span className="font-medium">{count > 1 ? many : one}</span>
-        <ChevronRightIcon strokeWidth={2} className="ml-auto text-base text-ink-soft" />
+        <ChevronRightIcon className="ml-auto text-base text-ink-soft" />
       </Link>
     </li>
   );
@@ -76,9 +76,9 @@ export function DashboardView({ stats, toPrepare }: DashboardViewProps) {
       </AdminCard>
       <AdminCard title="À faire" flush>
         {tasks.length === 0 ? (
-          <p className="px-4 pb-4 text-ink-soft">Tout est à jour, rien ne vous attend.</p>
+          <p className="px-5 pb-4 text-ink-soft">Tout est à jour, rien ne vous attend.</p>
         ) : (
-          <ul className="divide-y divide-[#ebebeb] border-t border-line">
+          <ul className="divide-y divide-line border-t border-line">
             {tasks.map((task) => <Task key={task.href} {...task} />)}
           </ul>
         )}
@@ -97,7 +97,7 @@ export function DashboardView({ stats, toPrepare }: DashboardViewProps) {
         ) : (
           <>
             <OrdersTable orders={toPrepare.slice(-10).reverse()} />
-            <p className="border-t border-line px-4 py-3 text-xs text-ink-soft">
+            <p className="border-t border-line px-5 py-3 text-xs text-ink-soft">
               Les plus anciennes d’abord : elles attendent depuis le plus longtemps.
             </p>
           </>

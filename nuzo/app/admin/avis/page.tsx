@@ -24,7 +24,7 @@ async function Reviews() {
     >
       <AdminCard flush>
         {reviews.length === 0 ? <AdminEmpty title="Aucun avis pour le moment" /> : null}
-        <ul className="divide-y divide-[#ebebeb]">
+        <ul className="divide-y divide-line">
           {reviews.map((review) => {
             const productName = getProduct(review.productSlug)?.name ?? review.productSlug;
             return (

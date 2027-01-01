@@ -28,9 +28,9 @@ async function FailedCheckouts() {
         {rows.length === 0 ? (
           <AdminEmpty title="Aucun paiement à vérifier">Tous les paiements ont bien donné une commande.</AdminEmpty>
         ) : (
-          <ul className="divide-y divide-[#ebebeb]">
+          <ul className="divide-y divide-line">
             {rows.map((row) => (
-              <li key={row.stripeSessionId} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-4 py-3">
+              <li key={row.stripeSessionId} className="flex flex-wrap justify-between gap-x-3 gap-y-1 px-5 py-3">
                 <span className="min-w-0">
                   <span className="font-semibold">{REASONS[row.reason] ?? row.reason}</span>
                   <span className="block text-xs break-all text-ink-soft">{row.stripeSessionId}</span>

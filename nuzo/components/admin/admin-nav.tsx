@@ -48,7 +48,7 @@ const SECTIONS: readonly AdminSection[] = [
 ];
 
 const ITEM =
-  "flex min-h-8 items-center gap-2.5 rounded-lg px-2 py-1.5 font-medium transition-colors hover:bg-[#f1f1f1] aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:shadow-[0_1px_1px_rgba(0,0,0,0.06)] max-lg:min-h-11";
+  "flex min-h-9 items-center gap-2.5 rounded-[10px] px-3 py-1.5 transition-colors hover:bg-ivory/70 aria-[current=page]:bg-ivory aria-[current=page]:font-medium aria-[current=page]:text-mauve-deep aria-[current=page]:shadow-[0_10px_24px_-18px_rgba(90,50,54,0.6)] max-lg:min-h-11";
 
 function isCurrent(pathname: string, href: string): boolean {
   return pathname === href || (href !== routes.admin && pathname.startsWith(`${href}/`));
@@ -61,7 +61,7 @@ interface CountProps {
 function Count({ waiting }: CountProps) {
   if (waiting <= 0) return null;
   return (
-    <span className="ml-auto rounded-md bg-[#d4d4d4] px-1.5 text-xs font-semibold">
+    <span className="ml-auto min-w-5 rounded-full bg-mauve px-1.5 text-center text-xs text-ivory">
       {waiting}
       <span className="sr-only"> en attente</span>
     </span>
@@ -84,7 +84,7 @@ export function AdminNav({ counters, onNavigate }: AdminNavProps) {
         {SECTIONS.map((section) => (
           <li key={section.href}>
             <Link href={section.href} onClick={onNavigate} aria-current={currentPage(section.href)} className={ITEM}>
-              <section.icon strokeWidth={1.7} className="shrink-0 text-lg" />
+              <section.icon className="shrink-0 text-xl text-mauve" />
               {section.label}
               <Count waiting={waitingFor(section)} />
             </Link>
@@ -92,7 +92,7 @@ export function AdminNav({ counters, onNavigate }: AdminNavProps) {
               <ul className="mt-0.5 space-y-0.5">
                 {section.children.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} onClick={onNavigate} aria-current={currentPage(link.href)} className={`${ITEM} pl-[2.35rem] text-ink-soft aria-[current=page]:text-ink`}>
+                    <Link href={link.href} onClick={onNavigate} aria-current={currentPage(link.href)} className={`${ITEM} pl-[2.65rem] text-ink-soft`}>
                       {link.label}
                       <Count waiting={waitingFor(link)} />
                     </Link>
@@ -104,9 +104,9 @@ export function AdminNav({ counters, onNavigate }: AdminNavProps) {
         ))}
       </ul>
       <div>
-        <p className="px-2 pb-1 text-xs font-semibold text-ink-soft">Canal de vente</p>
+        <p className="px-3 pb-1 font-display text-lg text-ink-soft italic">Canal de vente</p>
         <Link href={routes.home} onClick={onNavigate} className={ITEM}>
-          <StoreIcon strokeWidth={1.7} className="shrink-0 text-lg" />
+          <StoreIcon className="shrink-0 text-xl text-mauve" />
           Boutique en ligne
         </Link>
       </div>

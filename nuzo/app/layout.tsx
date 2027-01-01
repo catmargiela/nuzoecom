@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, EB_Garamond, Inter } from "next/font/google";
+import { Cormorant_Garamond, EB_Garamond } from "next/font/google";
 import { CartDrawerProvider } from "@/components/cart/cart-drawer-provider";
 import { LiveCatalog } from "@/components/catalog/live-catalog";
 import { AnnouncementBar } from "@/components/layout/announcement-bar";
@@ -25,14 +25,6 @@ const text = EB_Garamond({
   display: "swap",
 });
 
-/** Back office only (see app/admin/admin.css): not preloaded on the shop's pages. */
-const admin = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-  preload: false,
-});
-
 export const metadata: Metadata = {
   title: {
     default: `${SITE.name} · Rangement beauté élégant`,
@@ -47,7 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${display.variable} ${text.variable} ${admin.variable} antialiased`}>
+    <html lang="fr" className={`${display.variable} ${text.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-cream font-serif text-ink">
         <SiteIntro />
         <OpenOnHome />

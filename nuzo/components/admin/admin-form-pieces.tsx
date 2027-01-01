@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export const ADMIN_INPUT = 
   // 16px on phones: below that, iOS zooms into the field.
-  "min-h-9 w-full rounded-lg border border-[#8a8a8a] bg-white px-3 py-1.5 text-base text-ink placeholder:text-[#616161] hover:border-[#616161] focus:border-[#005bd3] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#005bd3] sm:text-sm";
+  "min-h-10 w-full rounded-[4px] border border-rose bg-white px-3 py-1.5 text-base text-ink placeholder:text-ink-soft hover:border-mauve focus:border-mauve focus:outline-none focus-visible:ring-1 focus-visible:ring-mauve sm:text-sm";
 
 interface AdminFieldProps {
   label: string;
@@ -27,7 +27,7 @@ interface FormFeedbackProps {
 
 export function FormFeedback({ error, done, doneText }: FormFeedbackProps) {
   return (
-    <p role="status" className={`rounded-lg px-3 py-2 font-medium empty:hidden ${error ? "bg-[#fedad9] text-[#8e1f0b]" : "bg-[#cdfee1] text-[#014b40]"}`}>
+    <p role="status" className={`rounded-[4px] px-3 py-2 empty:hidden ${error ? "bg-[#f3cdc9] text-[#8a2c26]" : "bg-[#e0e8d8] text-[#42532f]"}`}>
       {error ?? (done ? doneText : "")}
     </p>
   );

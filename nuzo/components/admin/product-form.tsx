@@ -36,7 +36,7 @@ function useLeaveWarning(active: boolean): void {
   }, [active]);
 }
 
-const CHECKBOX = "size-5 accent-[#303030]";
+const CHECKBOX = "size-5 accent-mauve";
 
 export function ProductForm({ initial }: ProductFormProps) {
   const [state, action, pending] = useActionState(saveProductAction, INITIAL);
@@ -46,7 +46,7 @@ export function ProductForm({ initial }: ProductFormProps) {
   const dirty = edit.state === state ? edit.dirty : state.error !== null;
   const markDirty = (value: boolean): void => setEdit({ state, dirty: value });
   useLeaveWarning(dirty);
-  if (!hydrated) return <div className="h-[40rem] animate-pulse rounded-xl bg-white" />;
+  if (!hydrated) return <div className="h-[40rem] animate-pulse rounded-[20px] bg-ivory" />;
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -108,7 +108,7 @@ export function ProductForm({ initial }: ProductFormProps) {
           </AdminCard>
         </div>
       </div>
-      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-end gap-2 rounded-xl bg-white p-3 shadow-[0_4px_16px_rgba(0,0,0,0.16),0_0_0_1px_rgba(0,0,0,0.05)]">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-end gap-2 rounded-[14px] bg-ivory p-3 shadow-[0_14px_40px_-18px_rgba(90,50,54,0.55)] ring-1 ring-line">
         <div className="mr-auto">
           {dirty && !state.error ? (
             <p className="font-medium">Modifications non enregistrées</p>

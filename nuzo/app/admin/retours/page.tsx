@@ -27,9 +27,9 @@ async function Returns() {
         {returns.length === 0 ? (
           <AdminEmpty title="Aucun retour en cours">Les demandes de retour apparaîtront ici.</AdminEmpty>
         ) : (
-          <ul className="divide-y divide-[#ebebeb]">
+          <ul className="divide-y divide-line">
             {returns.map((item) => (
-              <li key={item.id} className="relative px-4 py-3 transition-colors hover:bg-[#f7f7f7]">
+              <li key={item.id} className="relative px-5 py-3 transition-colors hover:bg-blush/60">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <Link href={routes.adminOrder(item.id)} className="font-semibold after:absolute after:inset-0">
                     Commande #{item.number}

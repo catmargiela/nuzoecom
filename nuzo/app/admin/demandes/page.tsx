@@ -44,7 +44,7 @@ async function SupportRequests({ searchParams }: Pick<PageProps<"/admin/demandes
               </div>
               <p className="whitespace-pre-line">{request.message}</p>
               {request.reply ? (
-                <div className="rounded-lg bg-[#f1f1f1] px-3 py-2">
+                <div className="rounded-[10px] bg-blush px-3 py-2">
                   <p className="text-xs font-semibold text-ink-soft">Votre réponse</p>
                   <p className="whitespace-pre-line">{request.reply}</p>
                 </div>

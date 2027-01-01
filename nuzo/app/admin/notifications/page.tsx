@@ -24,13 +24,13 @@ async function Notifications() {
         {notifications.length === 0 ? (
           <AdminEmpty title="Aucune notification pour le moment">Les nouvelles commandes apparaîtront ici.</AdminEmpty>
         ) : (
-          <ul className="divide-y divide-[#ebebeb]">
+          <ul className="divide-y divide-line">
             {notifications.map((notification) => (
               <li key={notification.id}>
-                <Link href={notification.href} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-[#f7f7f7]">
+                <Link href={notification.href} className="flex items-start gap-3 px-5 py-3 transition-colors hover:bg-blush/60">
                   <span
                     aria-hidden="true"
-                    className={`mt-1.5 size-2 shrink-0 rounded-full ${notification.unread ? "bg-[#005bd3]" : "bg-transparent"}`}
+                    className={`mt-1.5 size-2 shrink-0 rounded-full ${notification.unread ? "bg-mauve" : "bg-transparent"}`}
                   />
                   <span className="flex-1">
                     <span className={notification.unread ? "font-semibold" : ""}>

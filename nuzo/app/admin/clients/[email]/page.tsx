@@ -53,7 +53,7 @@ function FavouritesList({ file }: FileProps) {
       {file.favourites.map((item) => {
         const product = getProduct(item.productSlug);
         return (
-          <li key={item.productSlug} className="rounded-lg bg-[#ebebeb] px-2.5 py-1">
+          <li key={item.productSlug} className="rounded-full bg-shell px-3 py-1">
             {product ? <Link href={routes.product(product.slug)} className={ADMIN_LINK}>{product.name}</Link> : item.productSlug}
           </li>
         );
@@ -64,7 +64,7 @@ function FavouritesList({ file }: FileProps) {
 
 function AddressesList({ file }: FileProps) {
   return (
-    <ul className="divide-y divide-[#ebebeb]">
+    <ul className="divide-y divide-line">
       {file.addresses.map((address) => (
         <li key={address.id} className="py-3 first:pt-0 last:pb-0">
           {address.isDefault ? <p className="mb-1"><AdminBadge>Par défaut</AdminBadge></p> : null}
@@ -80,12 +80,12 @@ function AddressesList({ file }: FileProps) {
 
 function RequestsList({ file }: FileProps) {
   return (
-    <ul className="divide-y divide-[#ebebeb]">
+    <ul className="divide-y divide-line">
       {file.requests.map((request) => (
         <li key={request.id} className="py-3 first:pt-0 last:pb-0">
           <p className="text-xs text-ink-soft">{request.subject} · {formatDate(request.createdAt)} · {request.status}</p>
           <p className="mt-1 whitespace-pre-line">{request.message}</p>
-          {request.reply ? <p className="mt-2 whitespace-pre-line rounded-lg bg-[#f1f1f1] px-3 py-2">{request.reply}</p> : null}
+          {request.reply ? <p className="mt-2 whitespace-pre-line rounded-[10px] bg-blush px-3 py-2">{request.reply}</p> : null}
         </li>
       ))}
     </ul>
@@ -118,7 +118,7 @@ async function CustomerContent({ params }: Pick<PageProps<"/admin/clients/[email
       back={{ href: routes.adminCustomers, label: "Clients" }}
     >
       <AdminCard>
-        <dl className="grid grid-cols-2 gap-4 [&_dd]:text-lg [&_dd]:font-bold [&_dt]:text-xs [&_dt]:font-semibold [&_dt]:text-ink-soft">
+        <dl className="grid grid-cols-2 gap-4 [&_dd]:font-display [&_dd]:text-[1.75rem] [&_dd]:leading-tight [&_dt]:text-xs [&_dt]:text-ink-soft">
           <div><dt>Dépensé</dt><dd>{formatPrice(spent)}</dd></div>
           <div><dt>Commandes</dt><dd>{file.orders.length}</dd></div>
         </dl>

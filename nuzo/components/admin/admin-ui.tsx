@@ -7,16 +7,16 @@ import { ChevronLeftIcon } from "../ui/icons";
 type AdminButtonVariant = "primary" | "secondary" | "critical";
 
 const BUTTON_VARIANTS: Readonly<Record<AdminButtonVariant, string>> = {
-  primary: "bg-[#303030] text-white hover:bg-[#1a1a1a]",
-  critical: "bg-[#c70a24] text-white hover:bg-[#a30a24]",
-  secondary: "border border-[#cfcfcf] bg-white text-ink hover:bg-[#f7f7f7]",
+  primary: "bg-mauve text-ivory hover:bg-mauve-deep",
+  critical: "bg-[#a63a32] text-ivory hover:bg-[#8a2c26]",
+  secondary: "border border-line bg-ivory text-ink hover:bg-blush",
 };
 
 export function adminButton(variant: AdminButtonVariant = "primary"): string {
-  return `inline-flex min-h-9 cursor-pointer items-center justify-center rounded-lg px-3 py-1.5 font-semibold shadow-[0_1px_0_rgba(0,0,0,0.08)] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]}`;
+  return `inline-flex min-h-10 cursor-pointer items-center justify-center rounded-[4px] px-4 py-1.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${BUTTON_VARIANTS[variant]}`;
 }
 
-export const ADMIN_LINK = "text-[#005bd3] underline-offset-2 hover:underline";
+export const ADMIN_LINK = "text-mauve-deep underline underline-offset-4 hover:text-ink";
 
 interface AdminPageProps {
   title: string;
@@ -36,19 +36,19 @@ export function AdminPage({ title, badge, subtitle, back, actions, narrow = fals
   return (
     <div className={`mx-auto space-y-4 ${narrow ? "max-w-5xl" : "max-w-6xl"}`}>
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-1.5">
+        <div className="flex min-w-0 items-start gap-2">
           {back ? (
             <Link
               href={back.href}
               aria-label={`Retour : ${back.label}`}
-              className="-ml-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-lg hover:bg-black/5"
+              className="-ml-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-lg text-mauve hover:bg-shell"
             >
               <ChevronLeftIcon strokeWidth={2} />
             </Link>
           ) : null}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl leading-8 font-bold break-words [overflow-wrap:anywhere]">{title}</h1>
+              <h1 className="font-display text-[2rem] leading-9 italic break-words [overflow-wrap:anywhere]">{title}</h1>
               {badge}
             </div>
             {subtitle ? <p className="max-w-2xl text-ink-soft">{subtitle}</p> : null}
@@ -71,14 +71,14 @@ interface AdminCardProps {
 
 export function AdminCard({ title, action, flush = false, children }: AdminCardProps) {
   return (
-    <section className="overflow-hidden rounded-xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.12),0_0_0_1px_rgba(0,0,0,0.05)]">
+    <section className="overflow-hidden rounded-[20px] bg-ivory shadow-[0_24px_60px_-44px_rgba(90,50,54,0.55)] ring-1 ring-line/60">
       {title ? (
-        <div className={`flex items-center justify-between gap-3 px-4 pt-4 ${flush ? "pb-3" : ""}`}>
-          <h2 className="font-semibold">{title}</h2>
+        <div className={`flex items-center justify-between gap-3 px-5 pt-4 ${flush ? "pb-3" : ""}`}>
+          <h2 className="font-display text-2xl leading-tight italic">{title}</h2>
           {action}
         </div>
       ) : null}
-      <div className={flush ? "overflow-x-auto" : `px-4 pb-4 ${title ? "pt-3" : "pt-4"}`}>{children}</div>
+      <div className={flush ? "overflow-x-auto" : `px-5 pb-5 ${title ? "pt-3" : "pt-4"}`}>{children}</div>
     </section>
   );
 }
@@ -86,12 +86,12 @@ export function AdminCard({ title, action, flush = false, children }: AdminCardP
 export type BadgeTone = "neutral" | "success" | "attention" | "warning" | "info" | "critical";
 
 const BADGE_TONES: Readonly<Record<BadgeTone, string>> = {
-  neutral: "bg-[#e3e3e3] text-[#4a4a4a]",
-  success: "bg-[#cdfee1] text-[#014b40]",
-  attention: "bg-[#ffef9d] text-[#4f4700]",
-  warning: "bg-[#ffd6a4] text-[#5e4200]",
-  info: "bg-[#d5ebff] text-[#003a5a]",
-  critical: "bg-[#fedad9] text-[#8e1f0b]",
+  neutral: "bg-shell text-ink-soft",
+  success: "bg-[#e0e8d8] text-[#42532f]",
+  attention: "bg-[#f5e4c4] text-[#6b4a14]",
+  warning: "bg-[#f4d2ba] text-[#7a3b1a]",
+  info: "bg-[#dde2ea] text-[#3f4f66]",
+  critical: "bg-[#f3cdc9] text-[#8a2c26]",
 };
 
 interface AdminBadgeProps {
@@ -101,13 +101,13 @@ interface AdminBadgeProps {
 
 export function AdminBadge({ tone = "neutral", children }: AdminBadgeProps) {
   return (
-    <span className={`inline-block rounded-lg px-2 py-0.5 text-xs font-medium whitespace-nowrap ${BADGE_TONES[tone]}`}>
+    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${BADGE_TONES[tone]}`}>
       {children}
     </span>
   );
 }
 
-/** Colours say what to do: yellow waits for the shop, blue is on its way, green is done. */
+/** Colours say what to do: gold waits for the shop, blue is on its way, sage is done. */
 const ORDER_TONES: Readonly<Record<OrderStatus, BadgeTone>> = {
   paid: "attention",
   processing: "attention",
@@ -135,7 +135,7 @@ interface AdminEmptyProps {
 export function AdminEmpty({ title, children }: AdminEmptyProps) {
   return (
     <div className="px-6 py-14 text-center">
-      <p className="text-base font-semibold">{title}</p>
+      <p className="font-display text-2xl italic">{title}</p>
       {children ? <p className="mt-1 text-ink-soft">{children}</p> : null}
     </div>
   );
@@ -161,7 +161,7 @@ export function AdminTabs({ label, tabs }: AdminTabsProps) {
           key={tab.href}
           href={tab.href}
           aria-current={tab.current ? "page" : undefined}
-          className="rounded-lg px-3 py-1.5 font-medium whitespace-nowrap text-ink-soft hover:bg-[#f1f1f1] aria-[current=page]:bg-[#ebebeb] aria-[current=page]:text-ink"
+          className="rounded-full px-4 py-1.5 whitespace-nowrap text-ink-soft transition-colors hover:bg-blush aria-[current=page]:bg-shell aria-[current=page]:text-ink"
         >
           {tab.label}
         </Link>
@@ -170,12 +170,12 @@ export function AdminTabs({ label, tabs }: AdminTabsProps) {
   );
 }
 
-/** Table styles shared by the lists: grey header row, hover on the whole line. */
+/** Table styles shared by the lists: blush header row, hover on the whole line. */
 export const ADMIN_TABLE = {
   table: "w-full text-left",
-  head: "border-b border-line bg-[#f7f7f7] text-xs text-ink-soft [&_th]:px-2 [&_th]:py-2 [&_th]:font-semibold sm:[&_th]:px-4 [&_th:first-child]:pl-4 [&_th:last-child]:pr-4",
-  body: "divide-y divide-[#ebebeb] [&_td]:px-2 [&_td]:py-2.5 sm:[&_td]:px-4 [&_td:first-child]:pl-4 [&_td:last-child]:pr-4",
-  row: "transition-colors hover:bg-[#f7f7f7]",
+  head: "border-b border-line bg-blush/60 text-xs text-ink-soft [&_th]:px-2 [&_th]:py-2 [&_th]:font-semibold sm:[&_th]:px-4 [&_th:first-child]:pl-5 [&_th:last-child]:pr-5",
+  body: "divide-y divide-line [&_td]:px-2 [&_td]:py-2.5 sm:[&_td]:px-4 [&_td:first-child]:pl-5 [&_td:last-child]:pr-5",
+  row: "transition-colors hover:bg-blush/60",
   /** The link covers its whole cell. Not the row: Safari may ignore position:relative on a <tr>. */
   linkCell: "relative",
   rowLink: "font-semibold text-ink underline-offset-2 hover:underline after:absolute after:inset-0",
@@ -188,8 +188,8 @@ interface AdminSkeletonProps {
 export function AdminSkeleton({ title }: AdminSkeletonProps) {
   return (
     <div className="mx-auto max-w-6xl space-y-4">
-      {title ? <p className="text-xl leading-8 font-bold">{title}</p> : <div className="h-8 w-48 animate-pulse rounded-lg bg-[#e3e3e3]" />}
-      <div className="h-72 animate-pulse rounded-xl bg-white" />
+      {title ? <p className="font-display text-[2rem] leading-9 italic">{title}</p> : <div className="h-8 w-48 animate-pulse rounded-full bg-shell" />}
+      <div className="h-72 animate-pulse rounded-[20px] bg-ivory" />
     </div>
   );
 }

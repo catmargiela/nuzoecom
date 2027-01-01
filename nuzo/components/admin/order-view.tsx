@@ -18,9 +18,9 @@ interface OrderViewProps {
 function ItemsCard({ order }: OrderViewProps) {
   return (
     <AdminCard title="Articles" flush>
-      <ul className="divide-y divide-[#ebebeb] border-t border-line">
+      <ul className="divide-y divide-line border-t border-line">
         {order.items.map((item) => (
-          <li key={item.id} className="flex items-start justify-between gap-4 px-4 py-3">
+          <li key={item.id} className="flex items-start justify-between gap-4 px-5 py-3">
             <span>
               <span className="font-semibold">{item.name}</span>
               <span className="block text-ink-soft">{colorName(item.colorId)}</span>
@@ -32,7 +32,7 @@ function ItemsCard({ order }: OrderViewProps) {
           </li>
         ))}
       </ul>
-      <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 border-t border-line px-4 py-3 tabular-nums">
+      <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 border-t border-line px-5 py-3 tabular-nums">
         <dt>Livraison</dt>
         <dd className="text-right">{formatPrice(order.shippingCents)}</dd>
         <dt className="font-semibold">Total</dt>
@@ -47,7 +47,7 @@ function HistoryCard({ order }: OrderViewProps) {
     <AdminCard title="Historique">
       <ol className="ml-1 space-y-3 border-l-2 border-line pl-4">
         {order.events.map((event) => (
-          <li key={event.id} className="relative before:absolute before:top-1.5 before:-left-[1.31rem] before:size-2 before:rounded-full before:bg-[#8a8a8a]">
+          <li key={event.id} className="relative before:absolute before:top-1.5 before:-left-[1.31rem] before:size-2 before:rounded-full before:bg-rose">
             <span className="flex flex-wrap justify-between gap-x-4">
               <span className="font-medium">{STATUS_LABELS[event.status]}</span>
               <span className="text-ink-soft">{formatDate(event.createdAt)}</span>

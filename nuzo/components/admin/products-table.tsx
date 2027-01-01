@@ -27,10 +27,10 @@ export function ProductsTable({ products }: ProductsTableProps) {
           <tr key={product.slug} className={ADMIN_TABLE.row}>
             <td className={ADMIN_TABLE.linkCell}>
               <div className="flex items-center gap-3">
-                <Image src={product.image} alt="" width={40} height={40} className="size-10 shrink-0 rounded-lg border border-line object-cover" />
+                <Image src={product.image} alt="" width={40} height={40} className="size-10 shrink-0 rounded-[10px] border border-line object-cover" />
                 <span>
                   <Link href={routes.adminProduct(product.slug)} className={ADMIN_TABLE.rowLink}>{product.name}</Link>
-                  <span className={`block text-xs sm:hidden ${product.stock === 0 ? "text-[#8e1f0b]" : "text-ink-soft"}`}>{stockText(product.stock)}</span>
+                  <span className={`block text-xs sm:hidden ${product.stock === 0 ? "text-[#8a2c26]" : "text-ink-soft"}`}>{stockText(product.stock)}</span>
                 </span>
               </div>
             </td>
@@ -40,7 +40,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                 {product.isNew ? <AdminBadge tone="info">Nouveauté</AdminBadge> : null}
               </span>
             </td>
-            <td className={`max-sm:hidden ${product.stock === 0 ? "text-[#8e1f0b]" : ""}`}>{stockText(product.stock)}</td>
+            <td className={`max-sm:hidden ${product.stock === 0 ? "text-[#8a2c26]" : ""}`}>{stockText(product.stock)}</td>
             <td className="max-sm:hidden"><PriceTag product={product} /></td>
           </tr>
         ))}
