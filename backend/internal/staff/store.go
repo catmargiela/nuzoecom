@@ -19,13 +19,19 @@ type User struct {
 	ID    string `json:"id"`
 	Email string `json:"email"`
 	Name  string `json:"name"`
+	Access
 }
+
+// userColumns of staff_users "u" are read into fields.
+const userColumns = `u.id, u.email, u.name, u.owner, u.permissions`
+
+func (u *User) fields() []any { return []any{&u.ID, &u.Email, &u.Name, &u.Owner, &u.Permissions} }
 
 type Store struct{ Pool *pgxpool.Pool }
 
 func normaliseEmail(email string) string { return strings.ToLower(strings.TrimSpace(email)) }
 
-// SaveUser creates an account, or resets it: new name and password, sessions ended, passkey
+// SaveUser, for the command line, creates an owner or resets an account and makes it one: new name and password, sessions ended, passkey
 // and failed attempts forgotten. The next sign-in then creates a new passkey.
 func (s Store) SaveUser(ctx context.Context, email, name, password string) error {
 	email = normaliseEmail(email)
@@ -39,8 +45,8 @@ func (s Store) SaveUser(ctx context.Context, email, name, password string) error
 	return pgx.BeginFunc(ctx, s.Pool, func(tx pgx.Tx) error {
 		var id string
 		err := tx.QueryRow(ctx, `
-			INSERT INTO staff_users (email, name, password_hash) VALUES ($1, $2, $3)
-			ON CONFLICT (email) DO UPDATE SET name = excluded.name, password_hash = excluded.password_hash, disabled = false
+			INSERT INTO staff_users (email, name, password_hash, owner) VALUES ($1, $2, $3, true)
+			ON CONFLICT (email) DO UPDATE SET name = excluded.name, password_hash = excluded.password_hash, disabled = false, owner = true, permissions = '{}'
 			RETURNING id`, email, strings.TrimSpace(name), hash).Scan(&id)
 		if err != nil {
 			return err
@@ -53,8 +59,8 @@ func (s Store) SaveUser(ctx context.Context, email, name, password string) error
 func (s Store) credential(ctx context.Context, email string) (*User, string, error) {
 	var user User
 	var hash string
-	err := s.Pool.QueryRow(ctx, `SELECT id, email, name, password_hash FROM staff_users WHERE email = $1 AND NOT disabled`, email).
-		Scan(&user.ID, &user.Email, &user.Name, &hash)
+	err := s.Pool.QueryRow(ctx, `SELECT `+userColumns+`, u.password_hash FROM staff_users u WHERE u.email = $1 AND NOT u.disabled`, email).
+		Scan(append(user.fields(), &hash)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, "", nil
 	}
@@ -92,9 +98,9 @@ func createSession(ctx context.Context, tx pgx.Tx, staffID string) (string, erro
 func (s Store) sessionUser(ctx context.Context, token string) (*User, error) {
 	var user User
 	err := s.Pool.QueryRow(ctx, `
-		SELECT u.id, u.email, u.name FROM staff_sessions s JOIN staff_users u ON u.id = s.staff_id
+		SELECT `+userColumns+` FROM staff_sessions s JOIN staff_users u ON u.id = s.staff_id
 		WHERE s.token_hash = $1 AND s.expires_at > now() AND NOT u.disabled`, hashToken(token)).
-		Scan(&user.ID, &user.Email, &user.Name)
+		Scan(user.fields()...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}

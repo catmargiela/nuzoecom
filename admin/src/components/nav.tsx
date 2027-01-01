@@ -1,7 +1,9 @@
-import { ChartColumn, Home, Mail, Package, Percent, Settings, ShoppingBag, Store, Users, type LucideIcon } from "lucide-react";
+import { ChartColumn, Home, Mail, Package, Percent, Settings, ShoppingBag, Store, UserRound, Users, type LucideIcon } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { Link, useLocation } from "react-router";
+import type { Area } from "../lib/permissions";
 import type { Overview } from "../lib/types";
+import { useCan } from "./access";
 import { CloseButton } from "./ui";
 
 interface NavLinkItem {
@@ -13,7 +15,9 @@ interface NavLinkItem {
 
 interface NavSection extends NavLinkItem {
   readonly icon: LucideIcon;
-  readonly children?: readonly NavLinkItem[];
+  /** Who sees it, with what is under it; everyone when missing. */
+  readonly area?: Area;
+  readonly children?: readonly (NavLinkItem & { readonly area?: Area })[];
 }
 
 const RETURNS = "/orders?status=return_requested";
@@ -21,21 +25,21 @@ const RETURNS = "/orders?status=return_requested";
 const SECTIONS: readonly NavSection[] = [
   { to: "/", label: "Accueil", icon: Home },
   {
-    to: "/orders", label: "Commandes", icon: ShoppingBag, waiting: (o) => o.toPrepare + o.toShip,
+    to: "/orders", label: "Commandes", icon: ShoppingBag, area: "orders", waiting: (o) => o.toPrepare + o.toShip,
     children: [
       { to: RETURNS, label: "Retours", waiting: (o) => o.returns },
       { to: "/failed-checkouts", label: "Paiements à vérifier", waiting: (o) => o.failedCheckouts },
     ],
   },
   {
-    to: "/products", label: "Produits", icon: Package,
+    to: "/products", label: "Produits", icon: Package, area: "products",
     children: [{ to: "/collections", label: "Collections" }, { to: "/inventory", label: "Stock", waiting: (o) => o.lowStock }, { to: "/reviews", label: "Avis" }],
   },
-  { to: "/customers", label: "Clients", icon: Users, children: [{ to: "/messages", label: "Messages", waiting: (o) => o.openMessages }] },
-  { to: "/discounts", label: "Réductions", icon: Percent },
-  { to: "/analytics", label: "Statistiques", icon: ChartColumn },
-  { to: "/emails", label: "E-mails", icon: Mail, waiting: (o) => o.failedEmails },
-  { to: "/settings", label: "Réglages", icon: Settings, children: [{ to: "/staff", label: "Équipe" }] },
+  { to: "/customers", label: "Clients", icon: Users, area: "customers", children: [{ to: "/messages", label: "Messages", waiting: (o) => o.openMessages }] },
+  { to: "/discounts", label: "Réductions", icon: Percent, area: "discounts" },
+  { to: "/analytics", label: "Statistiques", icon: ChartColumn, area: "analytics" },
+  { to: "/emails", label: "E-mails", icon: Mail, area: "orders", waiting: (o) => o.failedEmails },
+  { to: "/settings", label: "Réglages", icon: Settings, area: "settings", children: [{ to: "/staff", label: "Équipe", area: "owner" }] },
 ];
 
 /** The back office lives on admin.<shop's domain>; from anywhere else (SSH tunnel), the shop's address is not known. */
@@ -59,6 +63,8 @@ interface NavProps {
 
 export function Nav({ overview, onNavigate }: NavProps) {
   const { pathname, search } = useLocation();
+  const allowed = useCan();
+  const shown = ({ area }: { readonly area?: Area }) => !area || allowed(area);
   const link = (item: NavLinkItem, Icon?: LucideIcon) => (
     <Link to={item.to} onClick={onNavigate} aria-current={isCurrent(item.to, pathname, search) ? "page" : undefined} className={Icon ? "nav-link" : "nav-link nav-nested"}>
       {Icon && <Icon size={18} strokeWidth={1.7} aria-hidden />}{item.label}
@@ -68,12 +74,14 @@ export function Nav({ overview, onNavigate }: NavProps) {
   return (
     <nav className="nav" aria-label="Navigation">
       <ul className="plain-list">
-        {SECTIONS.map((section) => (
+        {SECTIONS.filter(shown).map((section) => (
           <li key={section.to}>
             {link(section, section.icon)}
-            {section.children && <ul className="plain-list">{section.children.map((child) => <li key={child.to}>{link(child)}</li>)}</ul>}
+            {section.children && <ul className="plain-list">{section.children.filter(shown).map((child) => <li key={child.to}>{link(child)}</li>)}</ul>}
           </li>
         ))}
+        {/* On larger screens, it opens from the top bar. */}
+        {onNavigate && <li>{link({ to: "/account", label: "Mon compte" }, UserRound)}</li>}
       </ul>
       {SHOP_URL && <div>
         <p className="nav-title">Canal de vente</p>

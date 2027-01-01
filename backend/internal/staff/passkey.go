@@ -203,9 +203,9 @@ func (s Store) createLogin(ctx context.Context, staffID, hash string, ceremony *
 func takeLogin(ctx context.Context, tx pgx.Tx, token string) (*login, error) {
 	var l login
 	err := tx.QueryRow(ctx, `
-		SELECT u.id, u.email, u.name FROM staff_users u
+		SELECT `+userColumns+` FROM staff_users u
 		WHERE u.id = (SELECT staff_id FROM staff_logins WHERE token_hash = $1) AND NOT u.disabled FOR UPDATE`, hashToken(token)).
-		Scan(&l.user.ID, &l.user.Email, &l.user.Name)
+		Scan(l.user.fields()...)
 	if err == nil {
 		err = tx.QueryRow(ctx, `DELETE FROM staff_logins WHERE token_hash = $1 AND expires_at > now() RETURNING ceremony, registering`, hashToken(token)).
 			Scan(&l.ceremony, &l.registering)
@@ -222,9 +222,9 @@ func (s Store) exchangeLogin(ctx context.Context, token string) (*User, string, 
 	var user User
 	var hash string
 	err := s.Pool.QueryRow(ctx, `
-		SELECT u.id, u.email, u.name, u.password_hash FROM staff_logins l JOIN staff_users u ON u.id = l.staff_id
+		SELECT `+userColumns+`, u.password_hash FROM staff_logins l JOIN staff_users u ON u.id = l.staff_id
 		WHERE l.token_hash = $1 AND l.expires_at > now() AND NOT u.disabled`, hashToken(token)).
-		Scan(&user.ID, &user.Email, &user.Name, &hash)
+		Scan(append(user.fields(), &hash)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, "", nil
 	}

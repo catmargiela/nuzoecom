@@ -1,6 +1,11 @@
 package orders
 
-import "context"
+import (
+	"context"
+
+	"nuzo/backend/internal/mail"
+	"nuzo/backend/internal/staff"
+)
 
 // Overview feeds the home page of the back office.
 type Overview struct {
@@ -66,7 +71,8 @@ func (s Store) period(ctx context.Context, span int) (period, error) {
 	return out, err
 }
 
-func (s Store) Overview(ctx context.Context) (Overview, error) {
+// Overview holds only what the account has access to; the rest is zero.
+func (s Store) Overview(ctx context.Context, user staff.User) (Overview, error) {
 	last, err := s.period(ctx, 30)
 	out := Overview{Days: last.days, PreviousCents: last.previousCents, PreviousOrders: last.previousOrders}
 	if err != nil {
@@ -77,11 +83,31 @@ func (s Store) Overview(ctx context.Context) (Overview, error) {
 		       count(*) FILTER (WHERE status = 'return_requested'), count(*) FILTER (WHERE status IN ('returned', 'cancelled')),
 		       (SELECT count(*) FROM refunds WHERE status = 'requested'),
 		       (SELECT count(*) FROM failed_checkouts),
-		       (SELECT count(*) FROM emails WHERE status = 'failed'),
+		       (SELECT count(*) FROM emails WHERE status = 'failed' AND ($2 OR kind <> $3)),
 		       (SELECT count(*) FROM support_requests WHERE status = 'open'),
 		       (SELECT count(*) FROM product_variants v JOIN products p ON p.id = v.product_id
 		        WHERE p.status = 'active' AND v.track_inventory AND v.stock <= $1)
-		FROM orders`, lowStock).
+		FROM orders`, lowStock, user.Can(staff.Customers), mail.SupportReply).
 		Scan(&out.ToPrepare, &out.ToShip, &out.Returns, &out.ToRefund, &out.UnsureRefunds, &out.FailedCheckouts, &out.FailedEmails, &out.OpenMessages, &out.LowStock)
-	return out, err
+	return out.visibleTo(user), err
+}
+
+// visibleTo leaves out what the account has no access to.
+func (o Overview) visibleTo(user staff.User) Overview {
+	if !user.Can(staff.Analytics) {
+		o.Days, o.PreviousCents, o.PreviousOrders = []Day{}, 0, 0
+	}
+	if !user.Can(staff.Orders) {
+		o.ToPrepare, o.ToShip, o.Returns, o.ToRefund, o.FailedCheckouts, o.FailedEmails = 0, 0, 0, 0, 0, 0
+	}
+	if !user.Can(staff.Refunds) {
+		o.UnsureRefunds = 0
+	}
+	if !user.Can(staff.Customers) {
+		o.OpenMessages = 0
+	}
+	if !user.Can(staff.Products) {
+		o.LowStock = 0
+	}
+	return o
 }

@@ -1,15 +1,16 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
+import { useCan } from "../components/access";
 import { Change } from "../components/change";
 import { useOverview } from "../components/layout";
-import { Metrics } from "../components/metrics";
+import { Metrics, type Metric } from "../components/metrics";
 import { OrdersTable } from "../components/orders-table";
 import { SalesChart } from "../components/sales-chart";
 import { Card, EmptyState, ErrorBanner, Loading, Page, RefreshError } from "../components/ui";
 import { formatCents } from "../lib/format";
 import { useLoad } from "../lib/hooks";
 import { oldestWindow } from "../lib/oldest-window";
-import type { CustomerRow, List, OrderRow, Overview } from "../lib/types";
+import type { List, OrderRow, Overview } from "../lib/types";
 
 interface Task {
   readonly count: number;
@@ -34,22 +35,29 @@ const tasksOf = (o: Overview): readonly Task[] => [
   { count: o.failedEmails, label: say(o.failedEmails, "e-mail non envoyé", "e-mails non envoyés"), to: "/emails" },
 ].filter((task) => task.count > 0);
 
-function KeyFigures({ overview }: { readonly overview: Overview }) {
-  const shipped = useLoad<List<OrderRow>>("/orders?status=shipped&limit=1");
-  const customers = useLoad<List<CustomerRow>>("/customers?limit=1");
-  const { days } = overview;
+function Total({ path }: { readonly path: string }) {
+  return useLoad<List<unknown>>(path).data?.total ?? "—";
+}
+
+const salesFigures = ({ days, previousCents, previousOrders }: Overview): readonly Metric[] => {
   const sales = days.reduce((sum, day) => sum + day.salesCents, 0);
   const orders = days.reduce((sum, day) => sum + day.orders, 0);
-  return (
-    <Metrics items={[
-      { label: "Ventes du jour", value: formatCents(days.at(-1)?.salesCents ?? 0) },
-      { label: "Ventes sur 30 jours", value: formatCents(sales), note: <Change now={sales} before={overview.previousCents} days={30} />, to: "/analytics" },
-      { label: "Commandes sur 30 jours", value: String(orders), note: <Change now={orders} before={overview.previousOrders} days={30} />, to: "/orders" },
-      { label: "Panier moyen", value: orders > 0 ? formatCents(Math.round(sales / orders)) : "—" },
-      { label: "En cours de livraison", value: String(shipped.data?.total ?? "—"), to: "/orders?status=shipped" },
-      { label: "Clients", value: String(customers.data?.total ?? "—"), to: "/customers" },
-    ]} />
-  );
+  return [
+    { label: "Ventes du jour", value: formatCents(days.at(-1)?.salesCents ?? 0) },
+    { label: "Ventes sur 30 jours", value: formatCents(sales), note: <Change now={sales} before={previousCents} days={30} />, to: "/analytics" },
+    { label: "Commandes sur 30 jours", value: String(orders), note: <Change now={orders} before={previousOrders} days={30} />, to: "/analytics" },
+    { label: "Panier moyen", value: orders > 0 ? formatCents(Math.round(sales / orders)) : "—" },
+  ];
+};
+
+function KeyFigures({ overview }: { readonly overview: Overview }) {
+  const allowed = useCan();
+  const items: readonly Metric[] = [
+    ...(allowed("analytics") ? salesFigures(overview) : []),
+    ...(allowed("orders") ? [{ label: "En cours de livraison", value: <Total path="/orders?status=shipped&limit=1" />, to: "/orders?status=shipped" }] : []),
+    ...(allowed("customers") ? [{ label: "Clients", value: <Total path="/customers?limit=1" />, to: "/customers" }] : []),
+  ];
+  return items.length > 0 ? <Metrics items={items} /> : null;
 }
 
 /** The oldest orders still to prepare. */
@@ -69,6 +77,7 @@ function NextOrders({ waiting }: { readonly waiting: number }) {
 
 export function HomePage() {
   const { data, error, reload } = useOverview();
+  const allowed = useCan();
   if (error && !data) return <Page title="Accueil"><ErrorBanner error={error} retry={reload} /></Page>;
   if (!data) return <Page title="Accueil"><Loading /></Page>;
   const tasks = tasksOf(data);
@@ -81,11 +90,11 @@ export function HomePage() {
           <ul className="task-list">{tasks.map((task) => <li key={task.label}><Link to={task.to}><strong className="task-count">{task.count}</strong> <span>{task.label}</span> <ChevronRight size={16} aria-hidden /></Link></li>)}</ul>
         )}
       </Card>
-      <Card title="Ventes des 30 derniers jours" actions={<Link to="/analytics">Voir les statistiques</Link>}>
+      {allowed("analytics") && <Card title="Ventes des 30 derniers jours" actions={<Link to="/analytics">Voir les statistiques</Link>}>
         <SalesChart days={data.days} />
         <p className="chart-note small muted">Ventes nettes TTC, remboursements déduits.</p>
-      </Card>
-      <NextOrders waiting={data.toPrepare + data.toShip} />
+      </Card>}
+      {allowed("orders") && <NextOrders waiting={data.toPrepare + data.toShip} />}
     </Page>
   );
 }

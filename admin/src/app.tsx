@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createBrowserRouter, Link, RouterProvider, useRouteError } from "react-router";
+import { Only } from "./components/access";
 import { Layout } from "./components/layout";
 import { SessionContext, type Session } from "./components/session";
 import { Button, EmptyState, ErrorBanner, Loading, Page } from "./components/ui";
 import { api, SIGNED_IN_AGAIN, toApiError, whenSignedOut, type ApiError } from "./lib/api";
 import type { StaffUser } from "./lib/types";
+import { AccountPage } from "./pages/account";
 import { AnalyticsPage } from "./pages/analytics";
 import { CollectionPage } from "./pages/collection";
 import { CollectionsPage } from "./pages/collections";
@@ -46,25 +48,61 @@ const router = createBrowserRouter([
     errorElement: <Crash />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "orders", element: <OrdersPage /> },
-      { path: "orders/:id", element: <OrderPage /> },
-      { path: "failed-checkouts", element: <FailedCheckoutsPage /> },
-      { path: "products", element: <ProductsPage /> },
-      { path: "products/:id", element: <ProductPage /> },
-      { path: "collections", element: <CollectionsPage /> },
-      { path: "collections/:id", element: <CollectionPage /> },
-      { path: "inventory", element: <InventoryPage /> },
-      { path: "customers", element: <CustomersPage /> },
-      { path: "customers/detail", element: <CustomerPage /> },
-      { path: "messages", element: <MessagesPage /> },
-      { path: "messages/:id", element: <MessagePage /> },
-      { path: "reviews", element: <ReviewsPage /> },
-      { path: "discounts", element: <DiscountsPage /> },
-      { path: "discounts/:id", element: <DiscountPage /> },
-      { path: "settings", element: <SettingsPage /> },
-      { path: "staff", element: <StaffPage /> },
-      { path: "analytics", element: <AnalyticsPage /> },
-      { path: "emails", element: <EmailsPage /> },
+      { path: "account", element: <AccountPage /> },
+      {
+        element: <Only area="orders" />,
+        children: [
+          { path: "orders", element: <OrdersPage /> },
+          { path: "orders/:id", element: <OrderPage /> },
+          { path: "failed-checkouts", element: <FailedCheckoutsPage /> },
+          { path: "emails", element: <EmailsPage /> },
+        ],
+      },
+      {
+        element: <Only area="products" />,
+        children: [
+          { path: "products", element: <ProductsPage /> },
+          { path: "products/:id", element: <ProductPage /> },
+          { path: "collections", element: <CollectionsPage /> },
+          { path: "collections/:id", element: <CollectionPage /> },
+          { path: "inventory", element: <InventoryPage /> },
+          { path: "reviews", element: <ReviewsPage /> },
+        ],
+      },
+      {
+        element: <Only area="customers" />,
+        children: [
+          { path: "customers", element: <CustomersPage /> },
+          { path: "customers/detail", element: <CustomerPage /> },
+          { path: "messages", element: <MessagesPage /> },
+          { path: "messages/:id", element: <MessagePage /> },
+        ],
+      },
+      {
+        element: <Only area="discounts" />,
+        children: [
+          { path: "discounts", element: <DiscountsPage /> },
+          { path: "discounts/:id", element: <DiscountPage /> },
+        ],
+      },
+      {
+        element: <Only area="analytics" />,
+        children: [
+          { path: "analytics", element: <AnalyticsPage /> },
+        ],
+      },
+      {
+        element: <Only area="settings" />,
+        children: [
+          { path: "settings", element: <SettingsPage /> },
+        ],
+      },
+      {
+        element: <Only area="owner" />,
+        children: [
+          { path: "staff", element: <StaffPage /> },
+        ],
+      },
       { path: "*", element: <NotFound /> },
     ],
   },

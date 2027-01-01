@@ -1,6 +1,8 @@
 import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/browser";
 
 /** Mirrors the JSON of the Go API (backend/internal: staff/team.go, catalog/model.go, orders/model.go, orders/overview.go, orders/analytics.go, customers/model.go, support/store.go, reviews/reviews.go, mail/outbox.go, discounts/model.go, settings/settings.go). */
+import type { Permission } from "./permissions";
+
 export interface List<T> {
   readonly items: readonly T[];
   readonly total: number;
@@ -15,6 +17,9 @@ export interface StaffUser {
   readonly id: string;
   readonly email: string;
   readonly name: string;
+  readonly owner: boolean;
+  /** Empty for an owner, who has them all. */
+  readonly permissions: readonly Permission[];
 }
 
 export interface TeamMember extends StaffUser {
@@ -361,6 +366,7 @@ export interface Review {
   readonly id: number;
   readonly productId: string | null;
   readonly productTitle: string;
+  /** Empty without access to the customers. */
   readonly accountEmail: string;
   readonly authorName: string;
   readonly rating: number;

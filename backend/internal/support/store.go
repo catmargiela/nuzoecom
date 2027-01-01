@@ -109,7 +109,7 @@ func (s Store) Reply(ctx context.Context, id, reply string) error {
 		if err != nil {
 			return err
 		}
-		return mail.Queue(ctx, tx, "support_reply", nil, s.email(message, reply, shopAddress))
+		return mail.Queue(ctx, tx, mail.SupportReply, nil, s.email(message, reply, shopAddress))
 	})
 	if err == nil {
 		s.Outbox.Wake()

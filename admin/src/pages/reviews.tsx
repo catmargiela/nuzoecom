@@ -34,7 +34,7 @@ function ReviewItem({ review, onChange }: { readonly review: Review; readonly on
       </div>
       <ErrorBanner error={action.error} />
       <p className="prose">{review.body}</p>
-      <p className="small muted">{review.authorName} · <Link to={customerPath(review.accountEmail)}>{review.accountEmail}</Link> · {formatDate(review.createdAt)}</p>
+      <p className="small muted">{review.authorName} · {review.accountEmail && <><Link to={customerPath(review.accountEmail)}>{review.accountEmail}</Link> · </>}{formatDate(review.createdAt)}</p>
     </li>
   );
 }

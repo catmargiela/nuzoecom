@@ -68,3 +68,6 @@ docker compose up -d
 ## Going back
 
 Set `NUZO_TAG` in `.env` to a previous tag (`docker images nuzo-web`), then `docker compose up -d`. Migrations are not undone.
+
+Before going back to a version older than migration 0011, disable in the back office every account
+that is not an owner: that version knows no permissions and would give them everything.

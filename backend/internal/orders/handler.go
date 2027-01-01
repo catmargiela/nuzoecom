@@ -50,7 +50,7 @@ func filterFrom(r *http.Request) (Filter, error) {
 }
 
 func (h Handler) overview(w http.ResponseWriter, r *http.Request) error {
-	overview, err := h.Store.Overview(r.Context())
+	overview, err := h.Store.Overview(r.Context(), staff.Current(r.Context()))
 	if err != nil {
 		return err
 	}
@@ -215,7 +215,7 @@ func (h Handler) failedCheckouts(w http.ResponseWriter, r *http.Request) error {
 }
 
 func (h Handler) emails(w http.ResponseWriter, r *http.Request) error {
-	list, err := h.Store.Outbox.List(r.Context(), web.PageFrom(r))
+	list, err := h.Store.Outbox.List(r.Context(), web.PageFrom(r), staff.Current(r.Context()).Can(staff.Customers))
 	if err != nil {
 		return err
 	}
@@ -228,7 +228,7 @@ func (h Handler) resend(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	if err := h.Store.Outbox.Resend(r.Context(), id); err != nil {
+	if err := h.Store.Outbox.Resend(r.Context(), id, staff.Current(r.Context()).Can(staff.Customers)); err != nil {
 		return err
 	}
 	w.WriteHeader(http.StatusNoContent)

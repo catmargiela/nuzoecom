@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { formatDate, formatFullDay, MESSAGE_STATUS } from "../lib/format";
 import type { Customer, CustomerProduct } from "../lib/types";
+import { AreaLink } from "./access";
 import { OrdersTable } from "./orders-table";
 import { Stars } from "./stars";
 import { Badge, Card, EmptyState, Thumbnail } from "./ui";
@@ -45,7 +46,7 @@ export function CustomerReviews({ customer }: CustomerProps) {
 
 function ProductLine({ product, detail }: { readonly product: CustomerProduct; readonly detail?: string }) {
   const title = product.title || product.slug;
-  return <li><Thumbnail url={product.imageUrl} /><div className="grow">{product.id ? <Link to={`/products/${product.id}`}>{title}</Link> : title}{detail && <div className="small muted">{detail}</div>}</div></li>;
+  return <li><Thumbnail url={product.imageUrl} /><div className="grow">{product.id ? <AreaLink area="products" to={`/products/${product.id}`}>{title}</AreaLink> : title}{detail && <div className="small muted">{detail}</div>}</div></li>;
 }
 
 export function CustomerCart({ customer }: CustomerProps) {

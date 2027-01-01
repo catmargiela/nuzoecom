@@ -4,7 +4,7 @@ import { Card } from "./ui";
 
 export interface Metric {
   readonly label: string;
-  readonly value: string;
+  readonly value: ReactNode;
   readonly note?: ReactNode;
   readonly to?: string;
 }

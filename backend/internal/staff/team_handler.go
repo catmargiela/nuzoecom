@@ -13,6 +13,7 @@ func (h Handler) AdminRoutes(mux *http.ServeMux) {
 	mux.Handle("PUT /api/admin/session/password", web.Handler(h.changePassword))
 	mux.Handle("GET /api/admin/staff", web.Handler(h.team))
 	mux.Handle("POST /api/admin/staff", web.Handler(h.invite))
+	mux.Handle("PUT /api/admin/staff/{id}/access", web.Handler(h.setAccess))
 	mux.Handle("POST /api/admin/staff/{id}/reset", web.Handler(h.reset))
 	mux.Handle("PUT /api/admin/staff/{id}/disabled", web.Handler(h.setDisabled))
 }
@@ -41,8 +42,9 @@ type firstPassword struct {
 
 func (h Handler) invite(w http.ResponseWriter, r *http.Request) error {
 	input, err := web.ReadJSON[struct {
-		Email    string `json:"email"`
-		Name     string `json:"name"`
+		Email string `json:"email"`
+		Name  string `json:"name"`
+		Access
 		Password string `json:"password"`
 	}](w, r)
 	if err != nil {
@@ -52,7 +54,7 @@ func (h Handler) invite(w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	password, err := h.Store.Invite(r.Context(), actor, input.Email, input.Name, input.Password)
+	password, err := h.Store.Invite(r.Context(), actor, input.Email, input.Name, input.Access, input.Password)
 	if err != nil {
 		return err
 	}
@@ -82,6 +84,30 @@ func (h Handler) reset(w http.ResponseWriter, r *http.Request) error {
 	}
 	slog.Info("staff account reset", "staff", id, "by", actor.ID)
 	web.WriteJSON(w, http.StatusOK, firstPassword{password})
+	return nil
+}
+
+func (h Handler) setAccess(w http.ResponseWriter, r *http.Request) error {
+	id, err := web.PathID(r)
+	if err != nil {
+		return err
+	}
+	input, err := web.ReadJSON[struct {
+		Access
+		Password string `json:"password"`
+	}](w, r)
+	if err != nil {
+		return err
+	}
+	actor, err := h.actor(r)
+	if err != nil {
+		return err
+	}
+	if err := h.Store.SetAccess(r.Context(), actor, id, input.Access, input.Password); err != nil {
+		return err
+	}
+	slog.Info("staff permissions changed", "staff", id, "owner", input.Owner, "permissions", input.Permissions, "by", actor.ID)
+	w.WriteHeader(http.StatusNoContent)
 	return nil
 }
 
