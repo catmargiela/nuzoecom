@@ -19,7 +19,7 @@ interface SaveBarProps {
 
 /** Appears over the top bar while something is unsaved, and stops the page from being left by mistake. */
 export function SaveBar({ dirty, pending, waiting = false, holdWhilePending = false, label = "Modifications non enregistrées", saveLabel = "Enregistrer", pendingLabel = "Enregistrement…", onSave, onDiscard }: SaveBarProps) {
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && (!pending || holdWhilePending) && currentLocation.pathname !== nextLocation.pathname);
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && (!pending || holdWhilePending) && currentLocation.pathname + currentLocation.search !== nextLocation.pathname + nextLocation.search);
   // Saved while the question was on screen: nothing left to lose.
   useEffect(() => {
     if (!dirty && blocker.state === "blocked") blocker.proceed();

@@ -2,13 +2,12 @@ import NextAuth, { type DefaultSession } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import { registerCustomer } from "@/lib/account/register-customer";
-import { checkPasswordSignIn, checkStaffSignIn } from "@/lib/auth/credentials";
-import { STAFF_PROVIDER } from "@/lib/auth/staff-handoff";
+import { checkPasswordSignIn } from "@/lib/auth/credentials";
 import { routes } from "@/lib/routes";
 
 declare module "next-auth" {
   interface Session {
-    /** `staff`: signed in with a back office password. Only shows a link: it opens nothing there. */
+    /** `staff`: this browser is signed in to the back office (lib/auth/current-session.ts). Only shows a link. */
     user?: DefaultSession["user"] & { staff?: boolean };
   }
 }
@@ -34,12 +33,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: { email: {}, password: {} },
       authorize: (credentials) => checkPasswordSignIn(credentials.email, credentials.password),
     }),
-    // Staff, once the back office has accepted their password: only this server can make the ticket.
-    Credentials({
-      id: STAFF_PROVIDER,
-      credentials: { email: {}, ticket: {} },
-      authorize: (credentials) => checkStaffSignIn(credentials.email, credentials.ticket),
-    }),
   ],
   // maxAge alone slides with every visit: the jwt callback below caps it from the sign-in.
   session: { strategy: "jwt", maxAge: SESSION_SECONDS },
@@ -51,11 +44,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // Returning null ends the session (Auth.js clears the cookie).
     jwt: ({ token, account }) => {
       const nowSeconds = Math.floor(Date.now() / 1000);
-      if (account) return { ...token, signedInAt: nowSeconds, staff: account.provider === STAFF_PROVIDER };
+      if (account) return { ...token, signedInAt: nowSeconds };
       const started = signedInAt(token.signedInAt);
       return started !== null && nowSeconds - started < SESSION_SECONDS ? token : null;
     },
-    session: ({ session, token }) => ({ ...session, user: { ...session.user, staff: token.staff === true } }),
   },
   events: {
     signIn: ({ user }) => registerCustomer(user.email),

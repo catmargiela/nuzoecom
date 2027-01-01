@@ -1,5 +1,5 @@
 import "server-only";
-import { auth } from "@/auth";
+import { currentSession } from "./current-session";
 
 /**
  * E-mail of the signed-in account, normalised the same way everywhere it is
@@ -7,7 +7,7 @@ import { auth } from "@/auth";
  * route handlers; pages go through requireAccount (lib/account/session.ts).
  */
 export async function sessionEmail(): Promise<string | null> {
-  return normaliseEmail((await auth())?.user?.email);
+  return normaliseEmail((await currentSession())?.user?.email);
 }
 
 export function normaliseEmail(email: string | null | undefined): string | null {

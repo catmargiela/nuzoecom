@@ -1,7 +1,7 @@
 import "server-only";
 import { io } from "next/cache";
 import type { Session } from "next-auth";
-import { auth } from "@/auth";
+import { currentSession } from "./current-session";
 
 /**
  * The visitor's session, read at request time. Auth.js draws random values
@@ -11,5 +11,5 @@ import { auth } from "@/auth";
  */
 export async function getSession(): Promise<Session | null> {
   await io();
-  return auth();
+  return currentSession();
 }

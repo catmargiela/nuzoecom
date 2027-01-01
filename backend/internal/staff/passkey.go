@@ -101,6 +101,7 @@ func (h Handler) FinishLogin(w http.ResponseWriter, r *http.Request) error {
 	}
 	http.SetCookie(w, h.cookie(loginCookie, "", -1))
 	http.SetCookie(w, h.cookie(sessionCookie, token, int(SessionLifetime/time.Second)))
+	h.setShopCookie(w, shopToken(token), int(SessionLifetime/time.Second))
 	web.WriteJSON(w, http.StatusOK, user)
 	return nil
 }

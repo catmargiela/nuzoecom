@@ -1,9 +1,6 @@
 import "server-only";
 import { clientIp } from "./credentials";
 
-/** Auth.js provider that opens the shop's session of a staff account (auth.ts). */
-export const STAFF_PROVIDER = "staff";
-
 const TIMEOUT_MS = 5_000;
 /** The Go backend's cookie for a sign-in still waiting for its passkey (internal/staff/handler.go). */
 const LOGIN_COOKIE = /^(?:__Host-)?nuzo_admin_login=([\w-]{20,100})(?:;|$)/;
