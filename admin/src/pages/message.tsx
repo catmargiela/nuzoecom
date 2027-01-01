@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router";
+import { AreaLink } from "../components/access";
 import { SaveBar } from "../components/save-bar";
 import { useSession } from "../components/session";
 import { Badge, Button, Card, ErrorBanner, Loading, Page, RefreshError, TextArea } from "../components/ui";
@@ -65,7 +66,7 @@ function MessageView({ message, onChange, reload }: MessageProps) {
         </div>
         <Card title="Client">
           <p className="prose"><Link to={customerPath(message.accountEmail)}>{message.name || message.accountEmail}</Link>{message.name && <><br />{message.accountEmail}</>}</p>
-          {message.orderNumber !== null && <><h3>Commande concernée</h3><p>{message.orderId ? <Link to={`/orders/${message.orderId}`}>#{message.orderNumber}</Link> : `#${message.orderNumber}`}</p></>}
+          {message.orderNumber !== null && <><h3>Commande concernée</h3><p>{message.orderId ? <AreaLink area="orders" to={`/orders/${message.orderId}`}>#{message.orderNumber}</AreaLink> : `#${message.orderNumber}`}</p></>}
         </Card>
       </div>
     </Page>

@@ -3,6 +3,7 @@ import { scaleTop } from "./chart-scale";
 import { blankDiscount, randomCode, toDiscountDraft, toDiscountInput } from "./discount-draft";
 import { centsToInput, parseCents, parseCount } from "./format";
 import { oldestWindow } from "./oldest-window";
+import { can, PERMISSIONS, togglePermission } from "./permissions";
 import { BLANK_PRODUCT, combinations, renameValue, toPayload, withOptions, type ProductDraft } from "./product-draft";
 import { toSettingsInput } from "./settings-draft";
 
@@ -91,4 +92,17 @@ describe("settings", () => {
   const typed = { contactEmail: "a@example.test", shipping: "4,90", freeFrom: "", minDays: "7", maxDays: "15", announcements: ["Bonjour"] };
   it("reads amounts and days", () => expect(toSettingsInput(typed, 3)).toMatchObject({ ok: true, input: { shippingCents: 490, freeShippingFromCents: null, deliveryMaxDays: 15, version: 3 } }));
   it("refuses an empty fee instead of taking it for free", () => expect(toSettingsInput({ ...typed, shipping: "" }, 3).ok).toBe(false));
+});
+
+describe("permissions", () => {
+  it("refunding never goes without orders", () => {
+    expect(togglePermission(["products"], "refunds", true)).toEqual(["products", "orders", "refunds"]);
+    expect(togglePermission(["orders", "refunds", "products"], "orders", false)).toEqual(["products"]);
+  });
+  it("the team is for owners, whatever the permissions", () => {
+    const all = PERMISSIONS.map(({ id }) => id);
+    expect(can({ owner: false, permissions: all }, "owner")).toBe(false);
+    expect(can({ owner: false, permissions: ["orders"] }, "products")).toBe(false);
+    expect(can({ owner: true, permissions: [] }, "products")).toBe(true);
+  });
 });

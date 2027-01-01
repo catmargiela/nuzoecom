@@ -48,7 +48,7 @@ type first struct{ InitialPassword string }
 
 func (c *client) invite() string {
 	c.t.Helper()
-	return call[first](c, "POST", teamPath, object{"email": " Lea@Example.test ", "name": "Léa", "password": testPassword}, 200).InitialPassword
+	return call[first](c, "POST", teamPath, object{"email": " Lea@Example.test ", "name": "Léa", "owner": true, "password": testPassword}, 200).InitialPassword
 }
 
 func TestTeamMemberComesAndGoes(t *testing.T) {
@@ -62,7 +62,7 @@ func TestTeamMemberComesAndGoes(t *testing.T) {
 	if member := c.member(newcomer); member.HasPasskey || member.Disabled || member.Name != "Léa" {
 		t.Errorf("new member: %+v", member)
 	}
-	if got := call[failure](c, "POST", teamPath, object{"email": newcomer, "name": "Autre", "password": testPassword}, 422); got.Error.Fields["email"] == "" {
+	if got := call[failure](c, "POST", teamPath, object{"email": newcomer, "name": "Autre", "owner": true, "password": testPassword}, 422); got.Error.Fields["email"] == "" {
 		t.Error("the same address twice")
 	}
 	lea := c.as(newcomer, password, 200)
@@ -89,7 +89,7 @@ func TestTeamNeedsThePassword(t *testing.T) {
 	c.login()
 	c.invite()
 	lea, me := c.member(newcomer).ID, c.member(testEmail).ID
-	for _, body := range []object{{"email": "x", "name": "X", "password": testPassword}, {"email": "x@example.test", "name": " ", "password": testPassword}} {
+	for _, body := range []object{{"email": "x", "name": "X", "owner": true, "password": testPassword}, {"email": "x@example.test", "name": " ", "owner": true, "password": testPassword}} {
 		call[failure](c, "POST", teamPath, body, 422)
 	}
 	call[failure](c, "PUT", teamPath+"/"+me+"/disabled", object{"disabled": true, "password": testPassword}, 409)

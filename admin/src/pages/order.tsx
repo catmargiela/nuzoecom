@@ -1,6 +1,7 @@
 import { Printer } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
+import { AreaLink, useCan } from "../components/access";
 import { CopyButton } from "../components/copy-button";
 import { RefundDialog, StatusDialog, statusText } from "../components/order-actions";
 import { NoteCard } from "../components/note-card";
@@ -51,7 +52,7 @@ function Customer({ order }: { readonly order: Order }) {
   const address = [order.customerName, order.shippingLine1, order.shippingLine2, `${order.shippingPostalCode} ${order.shippingCity}`, order.shippingCountry].filter(Boolean).join("\n");
   return (
     <Card title="Client">
-      <p className="prose"><Link to={customerPath(order.accountEmail ?? order.email.toLowerCase())}>{order.customerName}</Link><br /><a href={`mailto:${order.email}`}>{order.email}</a>{order.phone && <><br /><a href={`tel:${order.phone}`}>{order.phone}</a></>}</p>
+      <p className="prose"><AreaLink area="customers" to={customerPath(order.accountEmail ?? order.email.toLowerCase())}>{order.customerName}</AreaLink><br /><a href={`mailto:${order.email}`}>{order.email}</a>{order.phone && <><br /><a href={`tel:${order.phone}`}>{order.phone}</a></>}</p>
       <div className="row between card-subhead"><h3>Adresse de livraison</h3><CopyButton text={address} what="l’adresse de livraison" /></div>
       <address>{order.customerName}<br />{order.shippingLine1}<br />{order.shippingLine2 && <>{order.shippingLine2}<br /></>}{order.shippingPostalCode} {order.shippingCity}<br />{order.shippingCountry}</address>
       {order.trackingNumber && <><h3>Suivi</h3><p>{order.trackingNumber}{order.carrier && ` (${order.carrier})`}</p></>}
@@ -62,6 +63,7 @@ function Customer({ order }: { readonly order: Order }) {
 
 function OrderView({ order, loading, reload, replace }: { readonly order: Order; readonly loading: boolean; readonly reload: () => void; readonly replace: (order: Order) => void }) {
   const { notify } = useSession();
+  const allowed = useCan();
   const [dialog, setDialog] = useState<OrderStatus | "refund">();
   const done = (message: string) => { setDialog(undefined); notify(message); reload(); };
   const saveNote = async (note: string) => {
@@ -73,7 +75,7 @@ function OrderView({ order, loading, reload, replace }: { readonly order: Order;
   return (
     <Page narrow title={`Commande #${order.number}`} back="/orders" badge={<Badge tone={status.tone}>{status.label}</Badge>} subtitle={formatDate(order.createdAt)} actions={<>
       {hasSlip(order.status) && <a className="button button-secondary" href={`/orders/print?ids=${order.id}`} target="_blank" rel="noreferrer"><Printer size={16} aria-hidden /> Bon de préparation<span className="visually-hidden"> (nouvel onglet)</span></a>}
-      {order.refundableCents > 0 && order.paymentIntentId && <Button disabled={loading} onClick={() => setDialog("refund")}>Rembourser</Button>}
+      {allowed("refunds") && order.refundableCents > 0 && order.paymentIntentId && <Button disabled={loading} onClick={() => setDialog("refund")}>Rembourser</Button>}
       {others.map((to) => <Button key={to} disabled={loading} onClick={() => setDialog(to)}>{statusText(order.status, to).button}</Button>)}
       {main && <Button variant="primary" disabled={loading} onClick={() => setDialog(main)}>{statusText(order.status, main).button}</Button>}
     </>}>

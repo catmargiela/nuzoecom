@@ -56,7 +56,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, services Services) http.Handler 
 	admin.Handle("/", web.Handler(notFound))
 
 	root := http.NewServeMux()
-	root.Handle("/api/admin/", accounts.Require(admin))
+	root.Handle("/api/admin/", accounts.Require(staff.Restrict(admin)))
 	root.Handle("POST /api/admin/session", web.Handler(accounts.Login))
 	root.Handle("POST /api/admin/session/passkey", web.Handler(accounts.FinishLogin))
 	root.Handle("POST /api/admin/session/resume", web.Handler(accounts.Resume))

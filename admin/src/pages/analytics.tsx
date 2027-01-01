@@ -1,4 +1,5 @@
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
+import { AreaLink } from "../components/access";
 import { Change } from "../components/change";
 import { Metrics } from "../components/metrics";
 import { SalesChart } from "../components/sales-chart";
@@ -21,7 +22,7 @@ function TopProducts({ products }: { readonly products: Analytics["products"] })
           <thead><tr><th className="cell-image"><span className="visually-hidden">Image</span></th><th>Produit</th><th className="right wide-only">Vendus</th><th className="right">Ventes</th></tr></thead>
           <tbody>{products.map((product) => (
             <tr key={product.productId ?? product.name}><td className="cell-image"><Thumbnail url={product.imageUrl} /></td>
-              <td>{product.productId ? <Link to={`/products/${product.productId}`}>{product.name}</Link> : product.name}<div className="small muted phone-only">{plural(product.quantity, "vendu")}</div></td>
+              <td>{product.productId ? <AreaLink area="products" to={`/products/${product.productId}`}>{product.name}</AreaLink> : product.name}<div className="small muted phone-only">{plural(product.quantity, "vendu")}</div></td>
               <td className="right wide-only">{product.quantity}</td><td className="right nowrap">{formatCents(product.salesCents)}</td></tr>
           ))}</tbody>
         </table></div>

@@ -48,15 +48,15 @@ func initialPassword() string {
 
 func (s Store) Team(ctx context.Context) ([]Member, error) {
 	rows, err := s.Pool.Query(ctx, `
-		SELECT u.id, u.email, u.name, u.disabled, count(p.id) > 0, max(p.last_used_at), u.created_at
+		SELECT `+userColumns+`, u.disabled, count(p.id) > 0, max(p.last_used_at), u.created_at
 		FROM staff_users u LEFT JOIN staff_passkeys p ON p.staff_id = u.id
-		GROUP BY u.id ORDER BY u.disabled, lower(u.name), u.email`)
+		GROUP BY u.id ORDER BY u.disabled, NOT u.owner, lower(u.name), u.email`)
 	if err != nil {
 		return nil, err
 	}
 	return pgx.CollectRows(rows, func(row pgx.CollectableRow) (Member, error) {
 		var m Member
-		err := row.Scan(&m.ID, &m.Email, &m.Name, &m.Disabled, &m.HasPasskey, &m.LastSignIn, &m.CreatedAt)
+		err := row.Scan(append(m.fields(), &m.Disabled, &m.HasPasskey, &m.LastSignIn, &m.CreatedAt)...)
 		return m, err
 	})
 }
@@ -112,8 +112,23 @@ func (s Store) asActor(ctx context.Context, actor Actor, confirmed string, chang
 	})
 }
 
+// asOwner is asActor for what only an owner may do. Nobody changes their own access, so the
+// owner making a change remains one: the shop always has at least one.
+func (s Store) asOwner(ctx context.Context, actor Actor, confirmed string, change func(tx pgx.Tx) error) error {
+	return s.asActor(ctx, actor, confirmed, func(tx pgx.Tx) error {
+		var owner bool
+		if err := tx.QueryRow(ctx, `SELECT owner FROM staff_users WHERE id = $1`, actor.ID).Scan(&owner); err != nil {
+			return err
+		}
+		if !owner {
+			return forbidden
+		}
+		return change(tx)
+	})
+}
+
 // Invite creates an account and returns its first password.
-func (s Store) Invite(ctx context.Context, actor Actor, email, name, password string) (string, error) {
+func (s Store) Invite(ctx context.Context, actor Actor, email, name string, access Access, password string) (string, error) {
 	email, name = normaliseEmail(email), strings.TrimSpace(name)
 	fields := map[string]string{}
 	if len(email) > 254 || !emailPattern.MatchString(email) {
@@ -121,6 +136,10 @@ func (s Store) Invite(ctx context.Context, actor Actor, email, name, password st
 	}
 	if name == "" || utf8.RuneCountInString(name) > maxName {
 		fields["name"] = "Indiquez un nom de 80 caractères au plus."
+	}
+	access, problem := access.checked()
+	if problem != "" {
+		fields["permissions"] = problem
 	}
 	if len(fields) > 0 {
 		return "", web.Invalid(fields)
@@ -134,8 +153,9 @@ func (s Store) Invite(ctx context.Context, actor Actor, email, name, password st
 	if err != nil {
 		return "", err
 	}
-	return first, s.asActor(ctx, actor, confirmed, func(tx pgx.Tx) error {
-		tag, err := tx.Exec(ctx, `INSERT INTO staff_users (email, name, password_hash) VALUES ($1, $2, $3) ON CONFLICT (email) DO NOTHING`, email, name, hash)
+	return first, s.asOwner(ctx, actor, confirmed, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `INSERT INTO staff_users (email, name, password_hash, owner, permissions) VALUES ($1, $2, $3, $4, $5) ON CONFLICT (email) DO NOTHING`,
+			email, name, hash, access.Owner, access.Permissions)
 		if err == nil && tag.RowsAffected() == 0 {
 			return web.Invalid(map[string]string{"email": "Cette adresse a déjà un compte."})
 		}
@@ -158,7 +178,7 @@ func (s Store) Reset(ctx context.Context, actor Actor, id, password string) (str
 	if err != nil {
 		return "", err
 	}
-	return first, s.asActor(ctx, actor, confirmed, func(tx pgx.Tx) error {
+	return first, s.asOwner(ctx, actor, confirmed, func(tx pgx.Tx) error {
 		var email string
 		err := tx.QueryRow(ctx, `UPDATE staff_users SET password_hash = $2 WHERE id = $1 AND NOT disabled RETURNING email`, id, hash).Scan(&email)
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -180,7 +200,7 @@ func (s Store) SetDisabled(ctx context.Context, actor Actor, id string, disabled
 	if err != nil {
 		return err
 	}
-	return s.asActor(ctx, actor, confirmed, func(tx pgx.Tx) error {
+	return s.asOwner(ctx, actor, confirmed, func(tx pgx.Tx) error {
 		tag, err := tx.Exec(ctx, `UPDATE staff_users SET disabled = $2 WHERE id = $1`, id, disabled)
 		if err != nil {
 			return err
@@ -189,6 +209,28 @@ func (s Store) SetDisabled(ctx context.Context, actor Actor, id string, disabled
 			return noMember
 		}
 		return endSignIns(ctx, tx, id, "")
+	})
+}
+
+// SetAccess changes what an account may do, from its next request on.
+func (s Store) SetAccess(ctx context.Context, actor Actor, id string, access Access, password string) error {
+	if id == actor.ID {
+		return ownAccount
+	}
+	access, problem := access.checked()
+	if problem != "" {
+		return web.Invalid(map[string]string{"permissions": problem})
+	}
+	confirmed, err := s.confirm(ctx, actor, password)
+	if err != nil {
+		return err
+	}
+	return s.asOwner(ctx, actor, confirmed, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `UPDATE staff_users SET owner = $2, permissions = $3 WHERE id = $1`, id, access.Owner, access.Permissions)
+		if err == nil && tag.RowsAffected() == 0 {
+			return noMember
+		}
+		return err
 	})
 }
 

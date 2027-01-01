@@ -175,12 +175,20 @@ func (o *Outbox) deliver(ctx context.Context, email Email) (bool, error) {
 	return true, err
 }
 
-// Resend sends one e-mail now, whatever its age, unless it already left.
-func (o *Outbox) Resend(ctx context.Context, id string) error {
+// SupportReply e-mails quote what a customer wrote: they are only for those who may read messages.
+const SupportReply = "support_reply"
+
+// Resend sends one e-mail now, whatever its age, unless it already left. Answers to customers
+// count as missing without replies.
+func (o *Outbox) Resend(ctx context.Context, id string, replies bool) error {
 	if o.Sender == nil {
 		return &web.Error{Status: 503, Code: "not_configured", Message: "L’envoi d’e-mails n’est pas configuré."}
 	}
-	email, err := o.claim(ctx, `id = $1 AND (status IN ('pending', 'failed') OR `+stuck+`)`, id)
+	readable := `true`
+	if !replies {
+		readable = `kind <> '` + SupportReply + `'`
+	}
+	email, err := o.claim(ctx, `id = $1 AND `+readable+` AND (status IN ('pending', 'failed') OR `+stuck+`)`, id)
 	if err != nil {
 		return err
 	}
@@ -197,12 +205,13 @@ func (o *Outbox) Resend(ctx context.Context, id string) error {
 	return nil
 }
 
-func (o *Outbox) List(ctx context.Context, page web.Page) (web.List[Email], error) {
+// List leaves out the answers to customers, unless replies.
+func (o *Outbox) List(ctx context.Context, page web.Page, replies bool) (web.List[Email], error) {
 	list := web.List[Email]{}
-	if err := o.Pool.QueryRow(ctx, `SELECT count(*) FROM emails`).Scan(&list.Total); err != nil {
+	if err := o.Pool.QueryRow(ctx, `SELECT count(*) FROM emails WHERE $1 OR kind <> $2`, replies, SupportReply).Scan(&list.Total); err != nil {
 		return list, err
 	}
-	rows, err := o.Pool.Query(ctx, `SELECT `+columns+` FROM emails ORDER BY created_at DESC, id LIMIT $1 OFFSET $2`, page.Limit, page.Offset)
+	rows, err := o.Pool.Query(ctx, `SELECT `+columns+` FROM emails WHERE $3 OR kind <> $4 ORDER BY created_at DESC, id LIMIT $1 OFFSET $2`, page.Limit, page.Offset, replies, SupportReply)
 	if err != nil {
 		return list, err
 	}

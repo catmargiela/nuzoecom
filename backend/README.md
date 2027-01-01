@@ -40,9 +40,10 @@ The migrations here own the database schema from now on: `bun run db:migrate` (D
 | --- | --- |
 | `POST` `GET` `DELETE /api/admin/session` | sign in, current account, sign out |
 | `PUT /api/admin/session/password` | `password` (the current one), `next`; ends the other sessions |
-| `GET` `POST /api/admin/staff` | the team; create an account (`email`, `name`): its first password is answered once |
+| `GET` `POST /api/admin/staff` | the team; create an account (`email`, `name`, `owner`, `permissions`): its first password is answered once |
+| `PUT /api/admin/staff/{id}/access` | `owner`, `permissions`; applies from the next request on |
 | `POST /api/admin/staff/{id}/reset` | new first password, passkey forgotten, sessions ended |
-| `PUT /api/admin/staff/{id}/disabled` | `disabled`; like the two above, needs the `password` of whoever asks, and another account than theirs |
+| `PUT /api/admin/staff/{id}/disabled` | `disabled`; like the three above, needs the `password` of whoever asks, and another account than theirs |
 | `GET` `POST /api/admin/products` | list (`q`, `status`, `type`, `collection`, `sort`, `page`, `limit`), create |
 | `GET` `PUT` `DELETE /api/admin/products/{id}` | `PUT` replaces the product; send its `version`, 409 if it is stale |
 | `POST /api/admin/products/{id}/duplicate` | copy as a draft |
@@ -76,5 +77,11 @@ The migrations here own the database schema from now on: `bun run db:migrate` (D
 | `POST /api/admin/files` | image upload (multipart `file`), returns its URL |
 | `GET /api/store/products`, `/products/{handle}`, `/collections` | public, active products only |
 | `GET /media/{name}`, `GET /healthz` | images, health |
+
+An owner can do everything and is the only one to manage the team. Other accounts have `permissions`
+among `orders`, `refunds` (with `orders`), `products`, `customers`, `discounts`, `analytics` and
+`settings`; `internal/staff/permissions.go` says which routes each one opens. A route missing there
+is for owners only. Answers sent to customers (in `/emails`) and customers'
+addresses (in `/reviews`) also need `customers`. Elsewhere the answer is 403 `forbidden`. Accounts made with `nuzo admin` are owners.
 
 Errors: `{"error": {"code", "message", "fields"}}`. Amounts are in cents.

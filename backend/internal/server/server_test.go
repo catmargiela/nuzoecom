@@ -493,8 +493,8 @@ func TestMigrateKeepsExistingStorefront(t *testing.T) {
 	must(t, err)
 	applied, err := db.Migrate(ctx, c.pool)
 	must(t, err)
-	if len(applied) != 9 {
-		t.Errorf("applied %v, want only the nine backend migrations", applied)
+	if len(applied) != 10 {
+		t.Errorf("applied %v, want only the ten backend migrations", applied)
 	}
 	if applied, err = db.Migrate(ctx, c.pool); err != nil || len(applied) != 0 {
 		t.Errorf("second run applied %v (%v)", applied, err)

@@ -3,6 +3,7 @@ import { api } from "../lib/api";
 import { formatCents, formatDate, type Tone } from "../lib/format";
 import { useAction } from "../lib/hooks";
 import type { Refund } from "../lib/types";
+import { useCan } from "./access";
 import { Badge, Banner, Button, Card, Checkbox, ErrorBanner } from "./ui";
 
 const STATUS: Readonly<Record<Refund["status"], { readonly label: string; readonly tone: Tone }>> = {
@@ -16,6 +17,7 @@ const failure = (refund: Refund): string => (refund.errorCode === "abandoned" ? 
 
 function RefundLine({ orderId, refund, onChange }: { readonly orderId: string; readonly refund: Refund; readonly onChange: () => void }) {
   const action = useAction();
+  const allowed = useCan()("refunds");
   const [checkedOnStripe, setCheckedOnStripe] = useState(false);
   const act = async (name: "check" | "send" | "abandon") => {
     const body = name === "abandon" ? { body: { checkedOnStripe } } : {};
@@ -26,10 +28,10 @@ function RefundLine({ orderId, refund, onChange }: { readonly orderId: string; r
       <div className="row between wrap">
         <div className="anywhere"><strong>{formatCents(refund.amountCents)}</strong> <Badge tone={STATUS[refund.status].tone}>{refund.status === "failed" ? failure(refund) : STATUS[refund.status].label}</Badge>
           <div className="small muted">{formatDate(refund.createdAt)} · {refund.staffEmail}{refund.note && ` · ${refund.note}`}</div></div>
-        {refund.status === "processing" && <Button pending={action.pending} onClick={() => void act("check")}>Actualiser</Button>}
+        {allowed && refund.status === "processing" && <Button pending={action.pending} onClick={() => void act("check")}>Actualiser</Button>}
       </div>
       <ErrorBanner error={action.error} />
-      {refund.status === "requested" && (
+      {allowed && refund.status === "requested" && (
         <Banner tone="warning" title="On ne sait pas si ce remboursement est parti">
           <p>Vérifiez d’abord. S’il reste sans réponse, renvoyez-le, ou abandonnez-le après 10 minutes.</p>
           <div className="row wrap">

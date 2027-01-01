@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api, ApiError } from "../lib/api";
 import { useAction } from "../lib/hooks";
 import type { TeamMember } from "../lib/types";
+import { AccessFields, type AccessDraft } from "./access-fields";
 import { CopyButton } from "./copy-button";
 import { Banner, Button, ErrorBanner, Modal, TextField } from "./ui";
 
@@ -35,13 +36,19 @@ function FirstPasswordDialog({ name, email, password, onClose }: { readonly name
         <dt>E-mail</dt><dd className="anywhere">{email}</dd>
         <dt>Mot de passe</dt><dd className="anywhere"><code>{password}</code> <CopyButton text={password} what="le mot de passe" /></dd>
       </dl>
-      <p className="muted small">À la première connexion, {name} crée sa passkey sur son appareil, puis peut changer ce mot de passe dans « Équipe ».</p>
+      <p className="muted small">À la première connexion, {name} crée sa passkey sur son appareil, puis peut changer ce mot de passe dans « Mon compte ».</p>
     </Modal>
   );
 }
 
+interface InviteForm extends AccessDraft {
+  readonly name: string;
+  readonly email: string;
+  readonly password: string;
+}
+
 export function InviteDialog({ onClose, onDone }: DialogProps) {
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState<InviteForm>({ name: "", email: "", password: "", owner: false, permissions: ["orders"] });
   const [first, setFirst] = useState<string>();
   const action = useAction();
   const { fields = {} } = action.error ?? {};
@@ -55,7 +62,7 @@ export function InviteDialog({ onClose, onDone }: DialogProps) {
       <ErrorBanner error={action.error} />
       <TextField label="Nom" required maxLength={80} value={form.name} error={fields.name} onChange={(value) => setForm({ ...form, name: value })} />
       <TextField label="E-mail" type="email" autoComplete="off" required value={form.email} error={fields.email} onChange={(email) => setForm({ ...form, email })} />
-      <Banner tone="info">Cette personne aura accès à toute l’administration : commandes, remboursements, clients, réglages et équipe.</Banner>
+      <AccessFields value={form} error={fields.permissions} onChange={({ owner, permissions }) => setForm({ ...form, owner, permissions })} />
       <OwnPassword value={form.password} error={fields.password} onChange={(password) => setForm({ ...form, password })} />
     </Modal>
   );
@@ -88,6 +95,25 @@ export function AccessDialog({ member, change, onClose, onDone }: DialogProps & 
       <ErrorBanner error={action.error} />
       <p>{text.text}</p>
       <OwnPassword value={password} error={action.error?.fields.password} onChange={setPassword} />
+    </Modal>
+  );
+}
+
+export function PermissionsDialog({ member, onClose, onDone }: DialogProps & { readonly member: TeamMember }) {
+  const [form, setForm] = useState({ owner: member.owner, permissions: member.permissions, password: "" });
+  const action = useAction();
+  const { fields = {} } = action.error ?? {};
+  const submit = async () => {
+    if (await action.run(() => api(`/staff/${member.id}/access`, { method: "PUT", body: form }))) onDone("Droits enregistrés");
+  };
+  return (
+    <Modal title={`Droits de ${member.name}`} busy={action.pending} onClose={onClose} onSubmit={() => void submit()} footer={<>
+      <Button disabled={action.pending} onClick={onClose}>Retour</Button><Button type="submit" variant="primary" pending={action.pending}>Enregistrer</Button>
+    </>}>
+      <ErrorBanner error={action.error} />
+      <AccessFields value={form} error={fields.permissions} onChange={({ owner, permissions }) => setForm({ ...form, owner, permissions })} />
+      <OwnPassword value={form.password} error={fields.password} onChange={(password) => setForm({ ...form, password })} />
+      <p className="muted small">Le changement s’applique tout de suite, sans déconnecter la personne.</p>
     </Modal>
   );
 }
