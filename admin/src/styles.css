@@ -98,6 +98,7 @@ td { padding: 10px 16px; border-top: 1px solid var(--border); vertical-align: mi
 .line-items li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; } .amount { min-width: 80px; text-align: right; }
 .line-items-flush li { padding: 12px 20px; border-top: 1px solid var(--border); border-bottom: 0; } .totals-flush { padding: 12px 20px; border-top: 1px solid var(--border); }
 .totals { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding-top: 12px; } .totals dd { text-align: right; font-variant-numeric: tabular-nums; }
+.access { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; } .access dt { color: var(--muted); } .access code { font-size: 16px; }
 .timeline { list-style: none; padding: 0; } .timeline li { position: relative; padding: 0 0 16px 22px; border-left: 2px solid var(--border); margin-left: 5px; } .timeline li:last-child { border-color: transparent; padding-bottom: 0; }
 .timeline li::before { content: ""; position: absolute; left: -6px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--rose); } .timeline li:first-child::before { background: var(--ink); }
 .history li { padding: 8px 0; border-top: 1px solid var(--border); } .email-body { margin: 0; padding: 12px; background: var(--blush); border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }

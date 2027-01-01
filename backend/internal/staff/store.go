@@ -45,13 +45,7 @@ func (s Store) SaveUser(ctx context.Context, email, name, password string) error
 		if err != nil {
 			return err
 		}
-		for _, table := range []string{"staff_sessions", "staff_logins", "staff_passkeys"} {
-			if _, err := tx.Exec(ctx, `DELETE FROM `+table+` WHERE staff_id = $1`, id); err != nil {
-				return err
-			}
-		}
-		_, err = tx.Exec(ctx, `DELETE FROM rate_limits WHERE key = $1 OR starts_with(key, $1 || ':')`, "staff:"+email)
-		return err
+		return forgetAccess(ctx, tx, id, email)
 	})
 }
 

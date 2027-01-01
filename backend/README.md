@@ -39,6 +39,10 @@ The migrations here own the database schema from now on: `bun run db:migrate` (D
 | Route | |
 | --- | --- |
 | `POST` `GET` `DELETE /api/admin/session` | sign in, current account, sign out |
+| `PUT /api/admin/session/password` | `password` (the current one), `next`; ends the other sessions |
+| `GET` `POST /api/admin/staff` | the team; create an account (`email`, `name`): its first password is answered once |
+| `POST /api/admin/staff/{id}/reset` | new first password, passkey forgotten, sessions ended |
+| `PUT /api/admin/staff/{id}/disabled` | `disabled`; like the two above, needs the `password` of whoever asks, and another account than theirs |
 | `GET` `POST /api/admin/products` | list (`q`, `status`, `type`, `collection`, `sort`, `page`, `limit`), create |
 | `GET` `PUT` `DELETE /api/admin/products/{id}` | `PUT` replaces the product; send its `version`, 409 if it is stale |
 | `POST /api/admin/products/{id}/duplicate` | copy as a draft |

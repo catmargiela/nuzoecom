@@ -26,6 +26,7 @@ import { ProductPage } from "./pages/product";
 import { ProductsPage } from "./pages/products";
 import { ReviewsPage } from "./pages/reviews";
 import { SettingsPage } from "./pages/settings";
+import { StaffPage } from "./pages/staff";
 
 function NotFound() {
   return <Page title="Page introuvable"><EmptyState title="Cette page n’existe pas"><Link to="/">Retour à l’accueil</Link></EmptyState></Page>;
@@ -61,6 +62,7 @@ const router = createBrowserRouter([
       { path: "discounts", element: <DiscountsPage /> },
       { path: "discounts/:id", element: <DiscountPage /> },
       { path: "settings", element: <SettingsPage /> },
+      { path: "staff", element: <StaffPage /> },
       { path: "analytics", element: <AnalyticsPage /> },
       { path: "emails", element: <EmailsPage /> },
       { path: "*", element: <NotFound /> },

@@ -44,7 +44,7 @@ func New(cfg config.Config, pool *pgxpool.Pool, services Services) http.Handler 
 
 	// Everything under /api/admin/ needs a session, unknown paths included; only signing in and out do not.
 	admin := http.NewServeMux()
-	admin.Handle("GET /api/admin/session", web.Handler(accounts.Me))
+	accounts.AdminRoutes(admin)
 	admin.Handle("POST /api/admin/files", web.Handler(files.Upload))
 	products.AdminRoutes(admin)
 	sales.AdminRoutes(admin)
