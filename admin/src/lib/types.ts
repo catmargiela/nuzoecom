@@ -205,6 +205,15 @@ export interface CollectionDetail extends Collection {
   readonly productIds: readonly string[];
 }
 
+/** What an import did, or would do. */
+export interface ImportReport {
+  readonly created: number;
+  readonly updated: number;
+  readonly unchanged: number;
+  readonly changes: readonly { readonly title: string; readonly details: readonly string[] }[];
+  readonly ignoredColumns: readonly string[];
+}
+
 export interface InventoryRow {
   readonly variantId: string;
   readonly productId: string;

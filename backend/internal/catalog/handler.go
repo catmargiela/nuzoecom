@@ -17,6 +17,8 @@ func (h Handler) AdminRoutes(mux *http.ServeMux) {
 		"GET /api/admin/products":                   h.listProducts,
 		"POST /api/admin/products":                  h.createProduct,
 		"POST /api/admin/products/bulk":             h.bulkProducts,
+		"GET /api/admin/products/export.csv":        h.exportProducts,
+		"POST /api/admin/products/import":           h.importProducts,
 		"GET /api/admin/products/{id}":              h.getProduct,
 		"PUT /api/admin/products/{id}":              h.updateProduct,
 		"DELETE /api/admin/products/{id}":           h.deleteProduct,
@@ -27,6 +29,8 @@ func (h Handler) AdminRoutes(mux *http.ServeMux) {
 		"PUT /api/admin/collections/{id}":           h.updateCollection,
 		"DELETE /api/admin/collections/{id}":        h.deleteCollection,
 		"GET /api/admin/inventory":                  h.listInventory,
+		"GET /api/admin/inventory/export.csv":       h.exportStock,
+		"POST /api/admin/inventory/import":          h.importStock,
 		"POST /api/admin/inventory/adjustments":     h.adjustStock,
 		"GET /api/admin/inventory/{id}/adjustments": h.listAdjustments,
 	}
@@ -49,14 +53,22 @@ func reply(w http.ResponseWriter, status int, value any, err error) error {
 	return nil
 }
 
-func (h Handler) listProducts(w http.ResponseWriter, r *http.Request) error {
+func productFilter(r *http.Request) (ProductFilter, error) {
 	query := r.URL.Query()
 	filter := ProductFilter{
 		Status: query.Get("status"), Search: query.Get("q"), CollectionID: query.Get("collection"),
 		ProductType: query.Get("type"), Sort: query.Get("sort"),
 	}
 	if filter.Status != "" && !slices.Contains(statuses, filter.Status) {
-		return web.BadRequest("Statut inconnu.")
+		return filter, web.BadRequest("Statut inconnu.")
+	}
+	return filter, nil
+}
+
+func (h Handler) listProducts(w http.ResponseWriter, r *http.Request) error {
+	filter, err := productFilter(r)
+	if err != nil {
+		return err
 	}
 	list, err := h.Store.ListProducts(r.Context(), filter, web.PageFrom(r))
 	return reply(w, http.StatusOK, list, err)
@@ -180,14 +192,23 @@ func (h Handler) deleteCollection(w http.ResponseWriter, r *http.Request) error 
 	return nil
 }
 
+// stockLimit reads ?maxStock=, -1 when absent.
+func stockLimit(r *http.Request) (int, error) {
+	raw := r.URL.Query().Get("maxStock")
+	if raw == "" {
+		return -1, nil
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil || value < 0 || value > maxStock {
+		return 0, web.BadRequest("maxStock invalide.")
+	}
+	return value, nil
+}
+
 func (h Handler) listInventory(w http.ResponseWriter, r *http.Request) error {
-	limit := -1
-	if raw := r.URL.Query().Get("maxStock"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 0 || value > maxStock {
-			return web.BadRequest("maxStock invalide.")
-		}
-		limit = value
+	limit, err := stockLimit(r)
+	if err != nil {
+		return err
 	}
 	list, err := h.Store.ListInventory(r.Context(), r.URL.Query().Get("q"), limit, web.PageFrom(r))
 	return reply(w, http.StatusOK, list, err)

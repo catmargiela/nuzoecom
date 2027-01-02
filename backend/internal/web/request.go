@@ -1,6 +1,8 @@
 package web
 
 import (
+	"errors"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -22,6 +24,27 @@ func PathID(r *http.Request) (string, error) {
 		return "", NotFound("Élément introuvable.")
 	}
 	return id, nil
+}
+
+// FormFile reads the "file" field of a multipart form, of at most max bytes. The other fields
+// are then in r.PostFormValue.
+func FormFile(w http.ResponseWriter, r *http.Request, max int64, missing, tooLarge string) ([]byte, error) {
+	refused := &Error{Status: http.StatusRequestEntityTooLarge, Code: "too_large", Message: tooLarge}
+	r.Body = http.MaxBytesReader(w, r.Body, max+64<<10)
+	file, header, err := r.FormFile("file")
+	if err != nil {
+		var limit *http.MaxBytesError
+		if errors.As(err, &limit) {
+			return nil, refused
+		}
+		return nil, BadRequest(missing)
+	}
+	defer r.MultipartForm.RemoveAll()
+	defer file.Close()
+	if header.Size > max {
+		return nil, refused
+	}
+	return io.ReadAll(file)
 }
 
 // Page is the window of a list, from ?page= and ?limit=.

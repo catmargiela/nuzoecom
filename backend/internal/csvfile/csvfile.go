@@ -1,4 +1,4 @@
-// Package csvfile writes exports that open directly in Excel in French.
+// Package csvfile writes exports that open directly in Excel in French, and reads them back.
 package csvfile
 
 import (
@@ -33,6 +33,19 @@ func Phone(phone string) string {
 	}
 	return Cell(phone)
 }
+
+var numericCode = regexp.MustCompile(`^\d+([eE.,/:-]\d+)*$`)
+
+// Code writes a SKU or a barcode: as a text formula when Excel would take it for a number or a date.
+func Code(code string) string {
+	if numericCode.MatchString(code) {
+		return `"=""` + code + `"""`
+	}
+	return Cell(code)
+}
+
+// Int is a plain number, even negative.
+func Int(value int) string { return fmt.Sprintf(`"%d"`, value) }
 
 func Euros(cents int) string { return Cell(fmt.Sprintf("%d,%02d", cents/100, cents%100)) }
 

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { scaleTop } from "./chart-scale";
 import { blankDiscount, randomCode, toDiscountDraft, toDiscountInput } from "./discount-draft";
 import { centsToInput, parseCents, parseCount } from "./format";
+import { ApiError } from "./api";
+import { importFailure, importSummary, lineProblems } from "./import-report";
 import { oldestWindow } from "./oldest-window";
 import { can, PERMISSIONS, togglePermission } from "./permissions";
 import { BLANK_PRODUCT, combinations, renameValue, toPayload, withOptions, type ProductDraft } from "./product-draft";
@@ -105,4 +107,12 @@ describe("permissions", () => {
     expect(can({ owner: false, permissions: ["orders"] }, "products")).toBe(false);
     expect(can({ owner: true, permissions: [] }, "products")).toBe(true);
   });
+});
+
+describe("imports", () => {
+  const report = { created: 2, updated: 1, unchanged: 4, changes: [], ignoredColumns: [] };
+  it("sums up", () => expect([importSummary(report), importSummary(report, true), importSummary({ ...report, created: 0, updated: 0 })]).toEqual([
+    "2 créés, 1 modifié, 4 inchangés", "Import terminé : 2 créés, 1 modifié", "Ce fichier ne change rien."]));
+  it("sorts the lines to correct", () => expect(lineProblems(new ApiError(422, "invalid", "", { "10": "b", "9": "a", handle: "c" })).map(({ line }) => line)).toEqual([9, 10]));
+  it("tells a refusal without a line", () => expect(importFailure(new ApiError(422, "invalid", "générique", { handle: "précis" }))?.message).toBe("précis"));
 });

@@ -57,13 +57,18 @@ func (s Store) AdjustStock(ctx context.Context, input AdjustmentInput, staffEmai
 		if after := stock + delta; (delta < 0 && after < 0) || after > maxStock {
 			return web.Invalid(map[string]string{"quantity": "Le stock obtenu est invalide."})
 		}
-		if _, err := tx.Exec(ctx, `UPDATE product_variants SET stock = $2, updated_at = now() WHERE id = $1`, in.VariantID, stock+delta); err != nil {
-			return err
-		}
-		adjustment, err = logAdjustment(ctx, tx, in.VariantID, delta, stock+delta, in.Reason, in.Note, staffEmail)
+		adjustment, err = changeStock(ctx, tx, in.VariantID, delta, stock+delta, in.Reason, in.Note, staffEmail)
 		return err
 	})
 	return adjustment, err
+}
+
+// changeStock expects the variant to be locked and after to follow from its stock.
+func changeStock(ctx context.Context, tx pgx.Tx, variantID string, delta, after int, reason, note, staffEmail string) (Adjustment, error) {
+	if _, err := tx.Exec(ctx, `UPDATE product_variants SET stock = $2, updated_at = now() WHERE id = $1`, variantID, after); err != nil {
+		return Adjustment{}, err
+	}
+	return logAdjustment(ctx, tx, variantID, delta, after, reason, note, staffEmail)
 }
 
 // logAdjustment also copies the names: the history stays readable once the variant is gone.
