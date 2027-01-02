@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { ExportButton } from "../components/export-button";
+import { ImportButton } from "../components/import-button";
 import { useSession } from "../components/session";
 import { Banner, Button, Card, EmptyState, ErrorBanner, Loading, Modal, Page, Pagination, SearchBox, Select, Tabs, TextField } from "../components/ui";
 import { api, isUnsure } from "../lib/api";
@@ -53,12 +55,24 @@ function AdjustDialog({ row, onClose, onDone }: { readonly row: InventoryRow; re
   );
 }
 
+function StockImport({ onDone }: { readonly onDone: () => void }) {
+  const [reason, setReason] = useState<(typeof REASONS)[number]["value"]>("count");
+  return (
+    <ImportButton title="Importer le stock" path="/inventory/import" fields={{ reason }} onDone={onDone} options={<Select label="Motif" options={REASONS} value={reason} onChange={setReason} />}>
+      <p>Exportez le stock, remplissez la colonne « Nouveau stock », puis choisissez le fichier. Les lignes laissées vides ne changent pas.</p>
+    </ImportButton>
+  );
+}
+
 export function InventoryPage() {
   const { notify } = useSession();
+  const exporting = useAction();
   const list = useList<InventoryRow>("/inventory", { q: "q", low: "maxStock" });
   const [open, setOpen] = useState<InventoryRow>();
+  const exportQuery = new URLSearchParams({ q: list.get("q"), maxStock: list.get("low") });
   return (
-    <Page title="Stock">
+    <Page title="Stock" actions={<><ExportButton path={`/inventory/export.csv?${exportQuery}`} fileName="stock.csv" action={exporting} /><StockImport onDone={list.reload} /></>}>
+      <ErrorBanner error={exporting.error} />
       <Card flush>
         <div className="toolbar">
           <Tabs tabs={TABS} value={list.get("low") ? "3" : ""} onChange={(value) => list.set("low", value)} />

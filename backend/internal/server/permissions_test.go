@@ -25,7 +25,7 @@ func TestEachPermissionOpensItsOwnPart(t *testing.T) {
 	// One address per part, with its answer once it is open.
 	parts := map[string]map[string]int{
 		"orders":    {"GET /api/admin/orders": 200, "GET /api/admin/orders/export.csv": 0, "GET /api/admin/failed-checkouts": 200, "GET /api/admin/emails": 200, "PUT /api/admin/orders/" + someID + "/note": 0},
-		"products":  {"GET /api/admin/products": 200, "GET /api/admin/collections": 200, "GET /api/admin/inventory": 200, "GET /api/admin/reviews": 200, "POST /api/admin/files": 0, "POST /api/admin/inventory/adjustments": 0},
+		"products":  {"GET /api/admin/products": 200, "GET /api/admin/collections": 200, "GET /api/admin/inventory": 200, "GET /api/admin/reviews": 200, "POST /api/admin/files": 0, "POST /api/admin/inventory/adjustments": 0, "POST /api/admin/inventory/import": 0, "GET /api/admin/inventory/export.csv": 0, "POST /api/admin/products/import": 0, "GET /api/admin/products/export.csv": 0},
 		"customers": {"GET /api/admin/customers": 200, "GET /api/admin/messages": 200, "GET /api/admin/customers/export.csv": 0, "PUT /api/admin/customers/note": 0},
 		"discounts": {"GET /api/admin/discounts": 200, "POST /api/admin/discounts": 0},
 		"analytics": {"GET /api/admin/analytics": 200},

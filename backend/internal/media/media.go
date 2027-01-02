@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -48,21 +47,7 @@ func (s Store) Save(content []byte) (string, error) {
 
 // Upload expects the image in the "file" field of a multipart form.
 func (s Store) Upload(w http.ResponseWriter, r *http.Request) error {
-	r.Body = http.MaxBytesReader(w, r.Body, maxUpload+64<<10)
-	file, header, err := r.FormFile("file")
-	if err != nil {
-		var tooLarge *http.MaxBytesError
-		if errors.As(err, &tooLarge) {
-			return tooLargeError
-		}
-		return web.BadRequest("Envoyez l’image dans le champ « file ».")
-	}
-	defer r.MultipartForm.RemoveAll()
-	defer file.Close()
-	if header.Size > maxUpload {
-		return tooLargeError
-	}
-	content, err := io.ReadAll(file)
+	content, err := web.FormFile(w, r, maxUpload, "Envoyez l’image dans le champ « file ».", "10 Mo au maximum par image.")
 	if err != nil {
 		return err
 	}
@@ -73,8 +58,6 @@ func (s Store) Upload(w http.ResponseWriter, r *http.Request) error {
 	web.WriteJSON(w, http.StatusCreated, map[string]string{"url": url})
 	return nil
 }
-
-var tooLargeError = &web.Error{Status: http.StatusRequestEntityTooLarge, Code: "too_large", Message: "10 Mo au maximum par image."}
 
 func (s Store) Serve(w http.ResponseWriter, r *http.Request) error {
 	name := r.PathValue("name")

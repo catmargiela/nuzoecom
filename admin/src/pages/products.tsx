@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { ExportButton } from "../components/export-button";
+import { ImportButton } from "../components/import-button";
 import { useSession } from "../components/session";
 import { Badge, Button, Card, EmptyState, ErrorBanner, Loading, Modal, Page, Pagination, SearchBox, Select, Tabs, Thumbnail } from "../components/ui";
 import { api } from "../lib/api";
@@ -24,6 +26,8 @@ export function ProductsPage() {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
   const bulk = useAction();
+  const exporting = useAction();
+  const exportQuery = new URLSearchParams({ q: list.get("q"), status: list.get("status"), sort: list.get("sort") });
   const rows = list.data?.items ?? [];
   // Only what is on screen: a filter must never leave hidden products selected.
   const selected = rows.filter((row) => picked.has(row.id)).map((row) => row.id);
@@ -38,7 +42,15 @@ export function ProductsPage() {
     if (done) { setPicked(new Set()); list.reload(); }
   };
   return (
-    <Page title="Produits" actions={<Link className="button button-primary" to="/products/new">Ajouter un produit</Link>}>
+    <Page title="Produits" actions={<>
+      <ExportButton path={`/products/export.csv?${exportQuery}`} fileName="produits.csv" action={exporting} />
+      <ImportButton title="Importer des produits" path="/products/import" onDone={list.reload}>
+        <p>Partez du fichier donné par « Exporter » : une ligne par variante, les textes du produit sur sa première ligne. Un identifiant nouveau crée un produit, sans photo.</p>
+        <p className="muted small">L’import ne supprime ni produit, ni variante, ni photo. Une cellule vidée efface le texte correspondant ; une colonne absente ne change rien.</p>
+      </ImportButton>
+      <Link className="button button-primary" to="/products/new">Ajouter un produit</Link>
+    </>}>
+      <ErrorBanner error={exporting.error} />
       <ErrorBanner error={bulk.error} />
       <Card flush>
         <div className="toolbar">

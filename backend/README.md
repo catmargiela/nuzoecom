@@ -48,10 +48,13 @@ The migrations here own the database schema from now on: `bun run db:migrate` (D
 | `GET` `PUT` `DELETE /api/admin/products/{id}` | `PUT` replaces the product; send its `version`, 409 if it is stale |
 | `POST /api/admin/products/{id}/duplicate` | copy as a draft |
 | `POST /api/admin/products/bulk` | `activate`, `draft`, `archive`, `delete` |
+| `GET /api/admin/products/export.csv` | one line per variant, same filters as the list, 5000 rows at most |
+| `POST /api/admin/products/import` | that file back (multipart `file`, `apply`), see below |
 | `GET` `POST /api/admin/collections`, `GET` `PUT` `DELETE /{id}` | collections and their products, in order; `PUT` needs `version` too |
 | `GET /api/admin/inventory` | variants and stock (`q`, `maxStock`) |
 | `POST /api/admin/inventory/adjustments` | `delta` or `set`, with a reason |
 | `GET /api/admin/inventory/{variantId}/adjustments` | history |
+| `GET /api/admin/inventory/export.csv`, `POST /inventory/import` | the same for the stock (`file`, `reason`, `apply`) |
 | `GET /api/admin/overview` | sales of the last 30 days, what is waiting |
 | `GET /api/admin/orders`, `/orders/{id}` | list (`q`, `status` comma-separated), detail |
 | `GET /api/admin/orders/export.csv` | same filters, 5000 rows at most |
@@ -83,5 +86,11 @@ among `orders`, `refunds` (with `orders`), `products`, `customers`, `discounts`,
 `settings`; `internal/staff/permissions.go` says which routes each one opens. A route missing there
 is for owners only. Answers sent to customers (in `/emails`) and customers'
 addresses (in `/reviews`) also need `customers`. Elsewhere the answer is 403 `forbidden`. Accounts made with `nuzo admin` are owners.
+
+Imports answer what they change (`created`, `updated`, `unchanged`, `changes`, `ignoredColumns`). Without
+`apply=true` they only say it: the same transaction is undone. They are all or nothing, with errors by
+line number in `fields`, and never delete anything. Products go by `Identifiant` (the handle), variants by
+their option values; a missing column changes nothing, an empty cell empties an optional field. A stock
+line is refused when `Stock actuel` no longer matches: something was sold since the export. Likewise for a product whose `Version` has moved.
 
 Errors: `{"error": {"code", "message", "fields"}}`. Amounts are in cents.
